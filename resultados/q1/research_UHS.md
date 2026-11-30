@@ -112,7 +112,7 @@ Factores:
    - Era el segmento de mayor margen (~19%-20%) y en el 3T26 bajó a 15,8%.
    - Talkspace, de menor margen, diluye [I].
    - Los pagadores de Medicaid son relevantes en conductual.
-6. **Litigios de responsabilidad civil** [H]: veredicto Cumberland (2024; USD 360 M antes de recortes, luego acuerdo confidencial "sustancialmente" cubierto por seguros) y un veredicto en Washoe County (Nevada) mencionado en el 10-K. Hay aumentos de reserva recurrentes.
+6. **Litigios de responsabilidad civil** [H]: veredicto Cumberland (2024; USD 360 M antes de recortes, luego acuerdo confidencial "sustancialmente" cubierto por seguros) y un veredicto en Washoe County (Nevada) mencionado en los factores de riesgo del comunicado del 4T25. Hay aumentos de reserva recurrentes.
 
 **Estimación de margen EBIT GAAP sostenible** [I]:
 - Punto de partida: 2026 normalizado ~10,4%.
@@ -137,7 +137,7 @@ Factores:
   - Tasas de interés (la deuda subió).
 
 ## 6. Balance y retorno al accionista (30-sep-2026)
-- **Deuda** [H, comunicado 3T26]: USD 5.707 M, contra 4.691 un año antes, por Talkspace (préstamo a plazo de USD 400 M) y la refinanciación del bono de USD 700 M de sep-2026.
+- **Deuda** [H, comunicado 3T26]: USD 5.707 M, contra 4.691 un año antes, por Talkspace (préstamo a plazo de USD 400 M) y préstamos a plazo adicionales. El bono 1,65% de USD 700 M venció el 01-sep-2026; que se haya pagado con el nuevo préstamo de USD 700 M es inferencia [I].
 - Caja 168,7. **Deuda neta ~5.540** [I].
 - Deuda / EBITDA neto de minoritarios: 2,07x. Deuda / capitalización: 42,9% [H].
 - Revolver de USD 1,5 mil M con 1.187 disponibles [H].
