@@ -53,6 +53,7 @@ class Ficha:
     ajustes: list = field(default_factory=list)   # [(monto USD sumado al EBIT/utilidad, motivo)]
     escenarios: list = field(default_factory=list)
     g_hist3: float | None = None
+    spread: float = 0.0125       # spread de la deuda sobre Rf (como el parámetro `spread` del screen)
     fecha_datos: str = ""
     notas: str = ""
 
@@ -73,7 +74,7 @@ def construir_co(f, rf):
     if f.modelo == "EQUITY":
         wacc, net_debt = ke, 0.0
     else:
-        kd = (rf + 0.0125) * (1 - f.tasa)
+        kd = (rf + f.spread) * (1 - f.tasa)
         wd = f.deuda / (f.deuda + mcap)
         wacc = (1 - wd) * ke + wd * kd
         net_debt = f.deuda - f.caja

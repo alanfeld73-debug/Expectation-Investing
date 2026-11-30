@@ -55,6 +55,7 @@ def hoja_fcf(wb, f, r, rf):
         (15, "Rf (UST 10 años)", rf, "0.00%", "FRED DGS10"),
         (16, "Beta 5 años", f.beta, "0.00", "TradingView"),
         (18, "Prima de riesgo de mercado", E_ERP, "0.0%", "Convención del modelo"),
+        (24, "Spread de la deuda sobre Rf", f.spread, "0.00%", "1,25% por defecto; mayor para deuda de grado especulativo"),
     ]
     for row, lab, val, fmt, com in filas:
         _celda(ws, f"A{row}", lab)
@@ -62,7 +63,7 @@ def hoja_fcf(wb, f, r, rf):
     calc = [(9, "EBIT normalizado", "=B7+B8", "#,##0"), (10, "Margen EBIT normalizado", "=B9/B6", "0.0%"),
             (17, "Beta usada (acotada 0,8-1,8)", "=MIN(MAX(B16,0.8),1.8)", "0.00"),
             (19, "Costo del equity (Ke)", "=B15+B17*B18", "0.0%"), (20, "Market cap", "=B4*B5", "#,##0"),
-            (21, "Costo de deuda después de impuestos", "=(B15+0.0125)*(1-B11)", "0.0%"),
+            (21, "Costo de deuda después de impuestos", "=(B15+B24)*(1-B11)", "0.0%"),
             (22, "Peso de la deuda", "=B13/(B13+B20)", "0.0%"), (23, "WACC", "=(1-B22)*B19+B22*B21", "0.0%")]
     for row, lab, fml, fmt in calc:
         _celda(ws, f"A{row}", lab)
