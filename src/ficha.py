@@ -58,6 +58,7 @@ class Ficha:
     escenarios: list = field(default_factory=list)
     g_hist3: float | None = None
     spread: float = 0.0125       # spread de la deuda sobre Rf (como el parámetro `spread` del screen)
+    crp: float = 0.0             # prima de riesgo país (convención del WACC; se suma a Ke y a Kd, como en el screen)
     fecha_datos: str = ""
     notas: str = ""
 
@@ -73,12 +74,12 @@ class Ficha:
 def construir_co(f, rf):
     E.RF = rf
     beta = min(max(f.beta, 0.8), 1.8)
-    ke = rf + beta * E.ERP
+    ke = rf + beta * E.ERP + f.crp
     mcap = f.precio * f.acciones
     if f.modelo == "EQUITY":
         wacc, net_debt = ke, 0.0
     else:
-        kd = (rf + f.spread) * (1 - f.tasa)
+        kd = (rf + f.spread + f.crp) * (1 - f.tasa)
         wd = f.deuda / (f.deuda + mcap)
         wacc = (1 - wd) * ke + wd * kd
         net_debt = f.deuda - f.caja

@@ -56,14 +56,15 @@ def hoja_fcf(wb, f, r, rf):
         (16, "Beta 5 años", f.beta, "0.00", "TradingView"),
         (18, "Prima de riesgo de mercado", E_ERP, "0.0%", "Convención del modelo"),
         (24, "Spread de la deuda sobre Rf", f.spread, "0.00%", "1,25% por defecto; mayor para deuda de grado especulativo"),
+        (25, "Prima de riesgo país", f.crp, "0.00%", "Convención del WACC: se suma a Ke y a Kd"),
     ]
     for row, lab, val, fmt, com in filas:
         _celda(ws, f"A{row}", lab)
         _input(ws, f"B{row}", val, fmt, com)
     calc = [(9, "EBIT normalizado", "=B7+B8", "#,##0"), (10, "Margen EBIT normalizado", "=B9/B6", "0.0%"),
             (17, "Beta usada (acotada 0,8-1,8)", "=MIN(MAX(B16,0.8),1.8)", "0.00"),
-            (19, "Costo del equity (Ke)", "=B15+B17*B18", "0.0%"), (20, "Market cap", "=B4*B5", "#,##0"),
-            (21, "Costo de deuda después de impuestos", "=(B15+B24)*(1-B11)", "0.0%"),
+            (19, "Costo del equity (Ke)", "=B15+B17*B18+B25", "0.0%"), (20, "Market cap", "=B4*B5", "#,##0"),
+            (21, "Costo de deuda después de impuestos", "=(B15+B24+B25)*(1-B11)", "0.0%"),
             (22, "Peso de la deuda", "=B13/(B13+B20)", "0.0%"), (23, "WACC", "=(1-B22)*B19+B22*B21", "0.0%")]
     for row, lab, fml, fmt in calc:
         _celda(ws, f"A{row}", lab)
@@ -146,13 +147,14 @@ def hoja_equity(wb, f, r, rf):
              (7, "Ajustes de normalización", sum(a for a, _ in f.ajustes) / MM, "#,##0",
               "\n".join(f"{a / MM:+,.0f}: {m}" for a, m in f.ajustes) or "Sin ajustes"),
              (9, "Rf (UST 10 años)", rf, "0.00%", "FRED DGS10"), (10, "Beta 5 años", f.beta, "0.00", "TradingView"),
-             (12, "Prima de riesgo de mercado", E_ERP, "0.0%", "Convención del modelo")]
+             (12, "Prima de riesgo de mercado", E_ERP, "0.0%", "Convención del modelo"),
+             (14, "Prima de riesgo país", f.crp, "0.00%", "Convención del WACC")]
     for row, lab, val, fmt, com in filas:
         _celda(ws, f"A{row}", lab)
         _input(ws, f"B{row}", val, fmt, com)
     for row, lab, fml, fmt in [(8, "Utilidad normalizada", "=B6+B7", "#,##0"),
                                (11, "Beta usada (acotada 0,8-1,8)", "=MIN(MAX(B10,0.8),1.8)", "0.00"),
-                               (13, "Costo del equity (Ke)", "=B9+B11*B12", "0.0%")]:
+                               (13, "Costo del equity (Ke)", "=B9+B11*B12+B14", "0.0%")]:
         _celda(ws, f"A{row}", lab)
         _celda(ws, f"B{row}", fml, fmt)
     ws["A13"].font = ws["B13"].font = BOLD
