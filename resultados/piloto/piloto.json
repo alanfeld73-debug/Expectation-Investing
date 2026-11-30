@@ -1,0 +1,399 @@
+{
+ "fecha": "2026-11-30",
+ "rf": 0.048499999999999995,
+ "rf_fecha": "2026-11-25",
+ "fichas": [
+  {
+   "ticker": "ACGL",
+   "nombre": "Arch Capital Group",
+   "modelo": "EQUITY",
+   "precio": 110.33,
+   "wacc": 0.0885,
+   "ke": 0.0885,
+   "m0": 0.0,
+   "ss_share": 1.1639173052483234,
+   "ajustes": [
+    [
+     -680000000.0,
+     "Normalización a ~3,7 mil M: pérdidas catastróficas por debajo del promedio (4,8% de las primas vs 7,3% en 2024), liberación de reservas de 662 M que viene bajando, ganancias de inversiones; se suman los 735 M de fondos por participación que son recurrentes"
+    ]
+   ],
+   "g_impl": -0.049636388757818686,
+   "escenarios": [
+    {
+     "nombre": "Bajista",
+     "prob": 0.3,
+     "g1": -0.12,
+     "g10": 0.03,
+     "margen": null,
+     "anios_margen": 3,
+     "inv": null,
+     "roe": 0.12,
+     "valor": 111.57554771591246,
+     "upside": 0.011289293174227,
+     "tesis": "El mercado blando se profundiza (property cat y reaseguro), se agotan las liberaciones de reservas y el hipotecario se normaliza: utilidad cae a ~3,2 mil M y el ROE a 12%.",
+     "mifp": 0.0
+    },
+    {
+     "nombre": "Base",
+     "prob": 0.45,
+     "g1": -0.04,
+     "g10": 0.04,
+     "margen": null,
+     "anios_margen": 3,
+     "inv": null,
+     "roe": 0.15,
+     "valor": 125.53545176014329,
+     "upside": 0.137817925860086,
+     "tesis": "Ablandamiento moderado compensado por casualty (+6%) y recompras: utilidad normal de ~3,7 mil M que cae algo en 2027 y luego crece con las primas.",
+     "mifp": 0.0
+    },
+    {
+     "nombre": "Alcista",
+     "prob": 0.25,
+     "g1": 0.03,
+     "g10": 0.045,
+     "margen": null,
+     "anios_margen": 3,
+     "inv": null,
+     "roe": 0.18,
+     "valor": 148.5959820679954,
+     "upside": 0.3468320680503527,
+     "tesis": "La disciplina de suscripción sostiene un combined ratio de ~82% en el ciclo blando y las tasas altas sostienen el ingreso por inversiones: ROE de 18%.",
+     "mifp": 0.0
+    }
+   ],
+   "valor_esperado": 127.11261312383706,
+   "upside_esperado": 0.1521128716018949,
+   "precio_entrada": 105.92717760319756,
+   "veredicto": "SEGUIMIENTO",
+   "turbina": {
+    "Crecimiento +1 pp por año": 0.03342646897956891,
+    "ROE incremental +2 pp": -0.002552098405498082,
+    "Costo de capital −0,5 pp": 0.05941454649876676
+   },
+   "mifp_base": 0.0
+  },
+  {
+   "ticker": "LYB",
+   "nombre": "LyondellBasell",
+   "modelo": "FCF",
+   "precio": 57.77,
+   "wacc": 0.07153329094292803,
+   "ke": 0.0885,
+   "m0": 0.09103991990989864,
+   "ss_share": 1.1078071043026474,
+   "ajustes": [
+    [
+     89000000.0,
+     "Deterioros de activos 9M26 (identified items)"
+    ],
+    [
+     60000000.0,
+     "Costos de cierre del JV europeo de PO y del Cash Improvement Plan (estimado)"
+    ]
+   ],
+   "g_impl": -0.026980215945440374,
+   "p_base_rate": 0.9183673469387755,
+   "base_rate_n": 49,
+   "base_rate_mediana": 0.03503685375201315,
+   "escenarios": [
+    {
+     "nombre": "Bajista",
+     "prob": 0.3,
+     "g1": -0.08,
+     "g10": 0.02,
+     "margen": 0.055,
+     "anios_margen": 2,
+     "inv": 0.5,
+     "roe": null,
+     "valor": 25.91405242683013,
+     "upside": -0.5514271693468906,
+     "tesis": "Vuelve la oferta de Medio Oriente y llega la ola china de PE en 2027: precios y márgenes caen hacia el valle; la mejora de costos no alcanza.",
+     "mifp": 0.0
+    },
+    {
+     "nombre": "Base",
+     "prob": 0.45,
+     "g1": -0.03,
+     "g10": 0.025,
+     "margen": 0.09,
+     "anios_margen": 3,
+     "inv": 0.5,
+     "roe": null,
+     "valor": 64.06444743544345,
+     "upside": 0.10895702675166086,
+     "tesis": "Los precios se normalizan y el margen converge al ciclo medio (9%); el Value Enhancement Program compensa parte de la presión china.",
+     "mifp": 0.0
+    },
+    {
+     "nombre": "Alcista",
+     "prob": 0.25,
+     "g1": 0.02,
+     "g10": 0.03,
+     "margen": 0.11,
+     "anios_margen": 3,
+     "inv": 0.5,
+     "roe": null,
+     "valor": 101.66016569536687,
+     "upside": 0.7597397558484831,
+     "tesis": "El corte de oferta dura más, Europa cierra capacidad y se cumplen los USD 1.500 M de EBITDA recurrente: margen de 11%, parte alta del ciclo medio.",
+     "mifp": 0.0
+    }
+   ],
+   "valor_esperado": 62.018258497840314,
+   "upside_esperado": 0.07353745019630109,
+   "precio_entrada": 51.681882081533594,
+   "veredicto": "SEGUIMIENTO",
+   "turbina": {
+    "Ventas +1 pp por año": 0.06125062511102852,
+    "Margen EBIT +1 pp": 0.16291992167074842,
+    "Inversión incremental +10 pp": 0.006404311042735644,
+    "Costo de capital −0,5 pp": 0.11114687384379707
+   },
+   "mifp_base": 0.0
+  },
+  {
+   "ticker": "T",
+   "nombre": "AT&T",
+   "modelo": "FCF",
+   "precio": 23.21,
+   "wacc": 0.06712388705051842,
+   "ke": 0.0885,
+   "m0": 0.20799379123011252,
+   "ss_share": 0.9911446124013108,
+   "ajustes": [
+    [
+     2600000000.0,
+     "Deterioro de México (3T26)"
+    ],
+    [
+     600000000.0,
+     "Baja de activos de espectro (2T26) y otros no recurrentes; las indemnizaciones (~0,9 mil M) quedan como costo porque se repiten todos los años"
+    ]
+   ],
+   "g_impl": 0.0017138690205987482,
+   "p_base_rate": 0.8478260869565217,
+   "base_rate_n": 46,
+   "base_rate_mediana": 0.03927030100325524,
+   "escenarios": [
+    {
+     "nombre": "Bajista",
+     "prob": 0.25,
+     "g1": 0.0,
+     "g10": 0.01,
+     "margen": 0.185,
+     "anios_margen": 3,
+     "inv": 0.8,
+     "roe": null,
+     "valor": 19.01312094091699,
+     "upside": -0.18082201891783756,
+     "tesis": "Guerra de precios en móvil y banda ancha (Verizon, T-Mobile, cable convergente), el legacy cae más rápido y la fibra no compensa: margen baja a 18,5%.",
+     "mifp": Infinity
+    },
+    {
+     "nombre": "Base",
+     "prob": 0.5,
+     "g1": 0.02,
+     "g10": 0.02,
+     "margen": 0.21,
+     "anios_margen": 3,
+     "inv": 0.8,
+     "roe": null,
+     "valor": 28.34001092369285,
+     "upside": 0.22102589072351786,
+     "tesis": "Se cumple la guía: EBITDA +3-5% por año, ahorro por el apagado del cobre, penetración de fibra en alza. Margen estable en ~21%.",
+     "mifp": 0.5282713720501673
+    },
+    {
+     "nombre": "Alcista",
+     "prob": 0.25,
+     "g1": 0.03,
+     "g10": 0.025,
+     "margen": 0.23,
+     "anios_margen": 4,
+     "inv": 0.6,
+     "roe": null,
+     "valor": 36.330542298682836,
+     "upside": 0.5652969538424315,
+     "tesis": "Fibra a 40-50% de penetración y convergencia móvil-fibra; el capex baja a 22 mil M y el margen sube a 23% con el fin del cobre.",
+     "mifp": 0.1783994209544577
+    }
+   ],
+   "valor_esperado": 28.00592127174638,
+   "upside_esperado": 0.20663167909290725,
+   "precio_entrada": 23.338267726455317,
+   "veredicto": "COMPRA",
+   "turbina": {
+    "Ventas +1 pp por año": 0.10167547210318806,
+    "Margen EBIT +1 pp": 0.08899639715225582,
+    "Inversión incremental +10 pp": -0.010410194163476216,
+    "Costo de capital −0,5 pp": 0.15398920540759975
+   },
+   "mifp_base": 0.5282713720501673
+  },
+  {
+   "ticker": "LUV",
+   "nombre": "Southwest Airlines",
+   "modelo": "FCF",
+   "precio": 47.21,
+   "wacc": 0.0955565010006671,
+   "ke": 0.10999999999999999,
+   "m0": 0.040576953558408624,
+   "ss_share": 0.3912866674056237,
+   "ajustes": [
+    [
+     285000000.0,
+     "Reversión de breakage (2T26), no recurrente"
+    ],
+    [
+     -272000000.0,
+     "Ganancias por venta de activos 9M26"
+    ],
+    [
+     -118000000.0,
+     "Ganancia por sale-leaseback (3T26)"
+    ]
+   ],
+   "g_impl": null,
+   "escenarios": [
+    {
+     "nombre": "Bajista",
+     "prob": 0.35,
+     "g1": 0.04,
+     "g10": 0.02,
+     "margen": 0.04,
+     "anios_margen": 3,
+     "inv": 0.8,
+     "roe": null,
+     "valor": 7.759829670092196,
+     "upside": -0.8356316528258378,
+     "tesis": "El combustible sigue caro, los costos laborales siguen altos y las iniciativas (asientos asignados, equipaje) rinden menos de lo prometido: margen se queda en ~4%.",
+     "mifp": Infinity
+    },
+    {
+     "nombre": "Base",
+     "prob": 0.45,
+     "g1": 0.06,
+     "g10": 0.03,
+     "margen": 0.08,
+     "anios_margen": 3,
+     "inv": 0.8,
+     "roe": null,
+     "valor": 30.897893424310823,
+     "upside": -0.34552227442679895,
+     "tesis": "Las iniciativas aportan ~USD 1.500 M de run-rate en 2027 y el combustible se normaliza: margen de 8%, la mitad del nivel pre-pandemia.",
+     "mifp": Infinity
+    },
+    {
+     "nombre": "Alcista",
+     "prob": 0.2,
+     "g1": 0.08,
+     "g10": 0.03,
+     "margen": 0.11,
+     "anios_margen": 3,
+     "inv": 0.8,
+     "roe": null,
+     "valor": 52.14863399830432,
+     "upside": 0.10460991311807488,
+     "tesis": "Se cumple el plan de transformación (meta de ~USD 4.000 M de EBIT incremental) y entra el MAX 7: margen de 11%.",
+     "mifp": 2.8282421276921275
+    }
+   ],
+   "valor_esperado": 27.049719225133003,
+   "upside_esperado": -0.4270341193574878,
+   "precio_entrada": 22.541432687610836,
+   "veredicto": "SEGUIMIENTO",
+   "turbina": {
+    "Ventas +1 pp por año": -0.01867982749878927,
+    "Margen EBIT +1 pp": 0.2331053830972727,
+    "Inversión incremental +10 pp": -0.07367946220386457,
+    "Costo de capital −0,5 pp": 0.09918769601648747
+   },
+   "mifp_base": Infinity
+  },
+  {
+   "ticker": "HPQ",
+   "nombre": "HP Inc.",
+   "modelo": "FCF",
+   "precio": 32.15,
+   "wacc": 0.094005565717272,
+   "ke": 0.10749999999999998,
+   "m0": 0.05362630100776474,
+   "ss_share": 0.8663043043119592,
+   "ajustes": [
+    [
+     361000000.0,
+     "Reestructuración FY26 (611 M) menos 250 M por año tratados como recurrentes"
+    ],
+    [
+     -300000000.0,
+     "Reembolsos de aranceles IEEPA en costo de ventas (no recurrente)"
+    ],
+    [
+     78000000.0,
+     "Litigios"
+    ]
+   ],
+   "g_impl": 0.02505134201772165,
+   "p_base_rate": 0.6739130434782609,
+   "base_rate_n": 46,
+   "base_rate_mediana": 0.03927030100325524,
+   "escenarios": [
+    {
+     "nombre": "Bajista",
+     "prob": 0.3,
+     "g1": -0.05,
+     "g10": 0.0,
+     "margen": 0.04,
+     "anios_margen": 2,
+     "inv": 0.1,
+     "roe": null,
+     "valor": 15.875838794153848,
+     "upside": -0.5061947497930374,
+     "tesis": "Sigue la pérdida de participación en PCs (−31% en unidades), la memoria cara comprime el margen y los suministros de impresión caen más rápido.",
+     "mifp": Infinity
+    },
+    {
+     "nombre": "Base",
+     "prob": 0.45,
+     "g1": -0.02,
+     "g10": 0.01,
+     "margen": 0.055,
+     "anios_margen": 3,
+     "inv": 0.1,
+     "roe": null,
+     "valor": 26.51906107887701,
+     "upside": -0.17514584513601839,
+     "tesis": "Unidades en baja compensadas por precio; el plan de ahorro de USD 1.000 M neutraliza la caída de impresión. Margen ~5,5%, en línea con la última década.",
+     "mifp": Infinity
+    },
+    {
+     "nombre": "Alcista",
+     "prob": 0.25,
+     "g1": 0.02,
+     "g10": 0.015,
+     "margen": 0.068,
+     "anios_margen": 3,
+     "inv": 0.1,
+     "roe": null,
+     "valor": 39.74286510894536,
+     "upside": 0.23616998783655863,
+     "tesis": "Renovación de PCs con IA, normaliza la memoria y llega buena parte del ahorro: margen vuelve a 6,8% (máximos de 2021-2022).",
+     "mifp": 1.4638651728179166
+    }
+   ],
+   "valor_esperado": 26.632045400977148,
+   "upside_esperado": -0.17163155828997978,
+   "precio_entrada": 22.193371167480958,
+   "veredicto": "SEGUIMIENTO",
+   "turbina": {
+    "Ventas +1 pp por año": 0.07023548730151097,
+    "Margen EBIT +1 pp": 0.21734362701260923,
+    "Inversión incremental +10 pp": 0.01166379997450706,
+    "Costo de capital −0,5 pp": 0.06713464042395745
+   },
+   "mifp_base": Infinity
+  }
+ ]
+}

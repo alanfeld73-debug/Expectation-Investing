@@ -55,6 +55,8 @@ def md_a_html(md):
             continue                      # el título va en el encabezado de la sección
         if ln.startswith("## "):
             out.append(f"<h3>{_inline(ln[3:])}</h3>")
+        elif ln.startswith("### ") or ln.startswith("#### "):
+            out.append(f"<h4>{_inline(ln.lstrip('#').strip())}</h4>")
         elif ln.startswith("|"):
             filas = []
             while i < len(L) and L[i].startswith("|"):

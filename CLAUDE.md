@@ -41,6 +41,9 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - `src/historico.py`: brecha point-in-time en cada rebalanceo con el mismo modelo del screen.
 - `src/backtest.py` / `src/reporte_backtest.py`: carteras, criterio pre-registrado y página de resultados.
 - `src/concentracion.py`: exploratorio, top N de brecha contra carteras al azar del Q1.
+- `src/sorteo.py`: sorteo reproducible de candidatos del Q1 (una por sector, semilla registrada).
+- `src/ficha.py` / `src/fichas_piloto.py` / `src/piloto.py`: fichas del método completo (normalización, escenarios,
+  turbina, veredicto); `src/excel_fichas.py` arma el Excel editable. Salida en resultados/piloto/.
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.
 
