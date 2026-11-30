@@ -152,5 +152,45 @@ FICHAS.update({
 })
 ENERGIA = ["FANG", "OXY", "COP"]
 
+# Segundo grupo (15-25% en el filtro sistemático), verificado a pedido del usuario el 2026-11-30.
+FICHAS.update({
+    "CTSH": fcf("CTSH", "Cognizant", 63.42, 28.351 * B, 21.891 * B, 3.442 * B, 1.552 * B, 1.552 * B, 0.83, 0.25, 0.15,
+                [(35 * M, "Project Leap (135 M) menos 100 M por año de reestructuración recurrente"),
+                 (-81 * M, "Reversión de un pasivo en India")],
+                "Margen histórico representativo (~15,5%). El crecimiento no: la guía 2026 (+4%) incluye compras (3Cloud, Astreya) "
+                "y reventa de bajo margen; orgánico ~1%, reservas -7%. Riesgo de deflación de precios por IA. Caja neta ~0.",
+                [S("Bajista", 0.30, -0.01, 0.01, margen=0.14, anios_margen=2, tesis="La IA deflaciona los precios de servicios: ventas en baja y margen de 14%."),
+                 S("Base", 0.50, 0.02, 0.025, margen=0.15, anios_margen=3, tesis="Crecimiento orgánico bajo y margen de 15%."),
+                 S("Alcista", 0.20, 0.04, 0.03, margen=0.16, anios_margen=3, tesis="La IA amplía la demanda de integración y el margen sube a 16%.")],
+                g_hist3=0.028),
+    "ADBE": fcf("ADBE", "Adobe", 234.79, 91.38 * B, 25.97 * B, 9.271 * B, 6.762 * B, 5.639 * B, 1.37, 0.21, 0.10,
+                [(92 * M, "Acuerdo con el DOJ"), (70 * M, "Deterioro de goodwill"), (26 * M, "Gastos de adquisición")],
+                "Margen GAAP normalizado 36,4%, en baja por el costo de cómputo de IA; sostenible ~34% (31-36%). Crecimiento orgánico "
+                "~8% (la meta de ARR no cambió tras sumar Semrush). Tasa impositiva 21% (el filtro usaba 14%). Nuevo CEO desde el "
+                "1-dic-2026; guía FY27 a mediados de diciembre. Riesgo de sustitución (Canva, Figma, modelos de IA).",
+                [S("Bajista", 0.30, 0.04, 0.03, margen=0.30, anios_margen=3, tesis="La IA generativa y Canva erosionan la base: crecimiento de 4% y margen de 30%."),
+                 S("Base", 0.50, 0.08, 0.04, margen=0.34, anios_margen=3, tesis="Crecimiento de ~8% que desacelera y margen de 34%."),
+                 S("Alcista", 0.20, 0.09, 0.05, margen=0.36, anios_margen=3, tesis="Monetiza la IA (Firefly, GenStudio) y sostiene el margen en 36%.")],
+                g_hist3=0.105),
+    "CLX": fcf("CLX", "Clorox", 111.26, 13.479 * B, 7.196 * B, 1.043 * B, 5.184 * B, 0.184 * B, 0.58, 0.23, 0.20,
+               [(27 * M, "Costos del ERP"), (84 * M, "Costos de la compra de GOJO")],
+               "La mediana de 10 años mezcla FY16-20 (18-19%) con FY21-24 (4-14%). Margen GAAP sostenible ~15,5% (14-17%) con la "
+               "amortización de GOJO. Ventas FY27 guiadas en ~7.630 M (incluye GOJO y el rebote del ERP); orgánico ~0-1%. Deuda neta "
+               "~5 mil M (3,5x), sin recompras. Nuevo CEO desde ene-2027.",
+               [S("Bajista", 0.30, 0.04, 0.02, margen=0.14, anios_margen=2, tesis="Marcas propias y costos de insumos: margen de 14%."),
+                S("Base", 0.50, 0.06, 0.03, margen=0.155, anios_margen=3, tesis="Se cumple la guía FY27 y el margen se estabiliza en 15,5%."),
+                S("Alcista", 0.20, 0.07, 0.03, margen=0.17, anios_margen=3, tesis="Sinergias de GOJO y eficiencia del ERP: margen de 17%.")],
+               g_hist3=0.0),
+    "VZ": fcf("VZ", "Verizon", 47.54, 197.034 * B, 139.387 * B, 29.13 * B, 166.4 * B, 4.678 * B, 0.27, 0.235, 0.90,
+              [(4.191 * B - 1.39 * B, "Ítems especiales (4,2 mil M) menos ~1 pp de ventas que se repite casi todos los años")],
+              "Margen GAAP sostenible ~23% (21,5-24,5%) tras los recortes de Schulman. Crecimiento orgánico ~0 (Frontier explica el "
+              "crecimiento reportado). Capex de 16-16,5 mil M más espectro aunque las ventas no crezcan: tasa de inversión 90% para "
+              "capturar esa inversión. Deuda neta ~161,7 mil M.",
+              [S("Bajista", 0.25, -0.01, 0.005, margen=0.215, anios_margen=3, tesis="Guerra de precios en móvil y caída de ARPA: margen de 21,5%."),
+               S("Base", 0.50, 0.01, 0.015, margen=0.23, anios_margen=3, tesis="Frontier y fixed wireless compensan el móvil: margen de 23%."),
+               S("Alcista", 0.25, 0.02, 0.02, margen=0.245, anios_margen=3, tesis="Convergencia fibra-móvil y más recortes: margen de 24,5%.")],
+              g_hist3=0.003),
+})
+
 for _t, _s in SPREADS.items():
     FICHAS[_t].spread = _s

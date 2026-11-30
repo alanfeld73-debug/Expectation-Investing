@@ -102,12 +102,7 @@
    "origen": "piloto"
   }
  ],
- "sin_verificar_15_25": [
-  "CTSH",
-  "CLX",
-  "VZ",
-  "ADBE"
- ],
+ "sin_verificar_15_25": [],
  "verificadas": [
   {
    "ticker": "CHTR",
@@ -206,6 +201,30 @@
    "origen": "piloto"
   },
   {
+   "ticker": "CTSH",
+   "nombre": "Cognizant",
+   "sector": "Information Technology",
+   "brecha_screen": 0.5267400980928274,
+   "upside_sistematico": 0.2421383000470753,
+   "upside_verificado": 0.11331742006117662,
+   "precio": 63.42,
+   "valor_esperado": 70.60659078027982,
+   "precio_entrada": 58.83882565023318,
+   "origen": "verificación Q1"
+  },
+  {
+   "ticker": "VZ",
+   "nombre": "Verizon",
+   "sector": "Communication Services",
+   "brecha_screen": 0.3392863075961334,
+   "upside_sistematico": 0.1830797392576244,
+   "upside_verificado": 0.07835437250435762,
+   "precio": 47.54,
+   "valor_esperado": 51.264966868857165,
+   "precio_entrada": 42.720805724047636,
+   "origen": "verificación Q1"
+  },
+  {
    "ticker": "LYB",
    "nombre": "LyondellBasell",
    "sector": "Materials",
@@ -251,6 +270,18 @@
    "precio": 458.3,
    "valor_esperado": 453.03101043809454,
    "precio_entrada": 377.52584203174547,
+   "origen": "verificación Q1"
+  },
+  {
+   "ticker": "ADBE",
+   "nombre": "Adobe",
+   "sector": "Information Technology",
+   "brecha_screen": 0.317474640888753,
+   "upside_sistematico": 0.1814062530538958,
+   "upside_verificado": -0.03957384228194227,
+   "precio": 234.79,
+   "valor_esperado": 225.49845757062278,
+   "precio_entrada": 187.91538130885232,
    "origen": "verificación Q1"
   },
   {
@@ -323,6 +354,18 @@
    "precio": 136.8,
    "valor_esperado": 101.55386895819221,
    "precio_entrada": 84.62822413182684,
+   "origen": "verificación Q1"
+  },
+  {
+   "ticker": "CLX",
+   "nombre": "Clorox",
+   "sector": "Consumer Staples",
+   "brecha_screen": -0.0078017844508729,
+   "upside_sistematico": 0.2122622079486387,
+   "upside_verificado": -0.27313899595182056,
+   "precio": 111.26,
+   "valor_esperado": 80.87055531040045,
+   "precio_entrada": 67.3921294253337,
    "origen": "verificación Q1"
   },
   {
