@@ -35,6 +35,7 @@ class Escenario:
     trayectoria: list | None = None  # crecimiento explícito de los años 1-10 (reemplaza g1 -> g10 lineal)
     valor_fijo: float | None = None  # valor por acción dado (p.ej. precio de una oferta de compra); omite el DCF
     extra: float = 0.0               # USD por acción sumados al DCF (p.ej. multa por ruptura de fusión)
+    tasa: float | None = None        # tasa impositiva del escenario (p.ej. GTBIF según la reprogramación del cannabis)
 
 
 @dataclass
@@ -94,6 +95,8 @@ def co_escenario(base, e):
         tray = list(e.trayectoria)
         assert len(tray) == 10, "la trayectoria tiene que tener 10 años"
         c.fade_path = lambda n=10, tray=tray: (tray + [tray[-1]] * max(0, n - 10))[:n]
+    if e.tasa is not None:
+        c.tax = e.tasa
     if c.model == "FCF":
         if e.margen is not None:
             c.m_target, c.ramp = e.margen, max(int(e.anios_margen), 1)
@@ -120,7 +123,7 @@ def calcular(f, rf):
         esc.append(dict(nombre=e.nombre, prob=e.prob, g1=e.g1, g10=e.g10, margen=e.margen, anios_margen=e.anios_margen,
                         inv=c.inv if f.modelo == "FCF" else None, roe=c.roe if f.modelo == "EQUITY" else None,
                         valor=v, upside=v / f.precio - 1, tesis=e.tesis, mifp=c.mifp(), trayectoria=e.trayectoria,
-                        valor_fijo=e.valor_fijo, extra=e.extra))
+                        valor_fijo=e.valor_fijo, extra=e.extra, tasa=c.tax))
     assert abs(sum(e.prob for e in f.escenarios) - 1) < 1e-9, f"{f.ticker}: las probabilidades no suman 1"
     ve = sum(e["prob"] * e["valor"] for e in esc)
     out.update(escenarios=esc, valor_esperado=ve, upside_esperado=ve / f.precio - 1,

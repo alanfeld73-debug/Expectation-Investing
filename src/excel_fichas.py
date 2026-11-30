@@ -82,6 +82,9 @@ def hoja_fcf(wb, f, r, rf):
         for j, e in enumerate(r["escenarios"]):
             v = e[k] if e[k] is not None else (r["m0"] if k == "margen" else None)
             _input(ws, f"{COLS_ESC[j]}{row}", v, fmt)
+    _celda(ws, "A34", "Tasa impositiva del escenario")
+    for j, e in enumerate(r["escenarios"]):
+        _input(ws, f"{COLS_ESC[j]}34", e.get("tasa") if e.get("tasa") is not None else f.tasa, "0.0%")
     _celda(ws, "A33", "Suma de probabilidades")
     _celda(ws, "B33", "=SUM(B27:D27)", "0%")
     ws.conditional_formatting.add("B33", FormulaRule(formula=["ROUND(B33,6)<>1"], fill=PatternFill("solid", fgColor="FFC7CE")))
@@ -109,7 +112,7 @@ def hoja_fcf(wb, f, r, rf):
                 _celda(ws, f"{col}{b + 1}", f"={p}$28+({p}$29-{p}$28)*({tt}-1)/9", "0.0%")
             _celda(ws, f"{col}{b + 2}", f"={prev}{b + 2}*(1+{col}{b + 1})", "#,##0")
             _celda(ws, f"{col}{b + 3}", f"=$B$10+({p}$30-$B$10)*MIN({tt}/{p}$31,1)", "0.0%")
-            _celda(ws, f"{col}{b + 4}", f"={col}{b + 2}*{col}{b + 3}*(1-$B$11)", "#,##0")
+            _celda(ws, f"{col}{b + 4}", f"={col}{b + 2}*{col}{b + 3}*(1-{p}$34)", "#,##0")
             _celda(ws, f"{col}{b + 5}", f"={p}$32*({col}{b + 2}-{prev}{b + 2})", "#,##0")
             _celda(ws, f"{col}{b + 6}", f"={col}{b + 4}-{col}{b + 5}", "#,##0")
             _celda(ws, f"{col}{b + 7}", f"=1/(1+$B$23)^{tt}", "0.000")
