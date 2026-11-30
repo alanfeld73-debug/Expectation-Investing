@@ -1,0 +1,54 @@
+{
+ "semilla": 20261130,
+ "n": 5,
+ "universo": 84,
+ "fecha_screen": "2026-11-24",
+ "procedimiento": "permutación aleatoria del Q1 ordenado por ticker; una compañía por sector",
+ "elegidas": [
+  {
+   "ticker": "ACGL",
+   "nombre": "Arch Capital Group",
+   "sector": "Financials",
+   "brecha": 0.1461,
+   "g_impl": -0.0863,
+   "g_ref": -0.1,
+   "mcap_bn": 35.9022
+  },
+  {
+   "ticker": "LYB",
+   "nombre": "LyondellBasell",
+   "sector": "Materials",
+   "brecha": 0.7795,
+   "g_impl": -0.0551,
+   "g_ref": 0.0852,
+   "mcap_bn": 18.4119
+  },
+  {
+   "ticker": "T",
+   "nombre": "AT&T",
+   "sector": "Communication Services",
+   "brecha": 0.6171,
+   "g_impl": -0.0004,
+   "g_ref": 0.035,
+   "mcap_bn": 154.7368
+  },
+  {
+   "ticker": "LUV",
+   "nombre": "Southwest Airlines",
+   "sector": "Industrials",
+   "brecha": -0.0338,
+   "g_impl": 0.1274,
+   "g_ref": 0.1932,
+   "mcap_bn": 22.4972
+  },
+  {
+   "ticker": "HPQ",
+   "nombre": "HP Inc.",
+   "sector": "Information Technology",
+   "brecha": 0.2155,
+   "g_impl": -0.0136,
+   "g_ref": 0.0112,
+   "mcap_bn": 28.0908
+  }
+ ]
+}
