@@ -174,3 +174,17 @@ def test_backtest_costo_por_rotacion():
     s = B.cartera(R, [(idx[0], ["A"]), (idx[1], ["B"])], "x")
     # Segundo rebalanceo: vende 100% de A y compra 100% de B -> volumen 2 x 20 pb = 40 pb
     assert s.iloc[1] == pytest.approx(-0.004)
+
+
+def test_ficha_trayectoria_explicita():
+    from ficha import Escenario, Ficha, calcular
+    tray = [1.0, 0.5, 0.3, 0.2, 0.15, 0.1, 0.08, 0.06, 0.05, 0.04]
+    f = Ficha("Z", "Z", "FCF", precio=10, acciones=1e8, ventas=1e9, ebit=-1e8, deuda=0, caja=0, beta=1.2, tasa=0.21, inv=1.0,
+              escenarios=[Escenario("Bajista", 0.3, 0.2, 0.03, margen=0.1, anios_margen=5),
+                          Escenario("Base", 0.5, 0.0, 0.0, margen=0.2, anios_margen=5, trayectoria=tray),
+                          Escenario("Alcista", 0.2, 0.3, 0.04, margen=0.25, anios_margen=4)])
+    r = calcular(f, 0.045)
+    import ficha as FI
+    c = FI.co_escenario(FI.construir_co(f, 0.045), f.escenarios[1])
+    assert c.fade_path() == tray and c.fade_path(12)[-1] == 0.04
+    assert r["escenarios"][1]["valor"] == pytest.approx(c.value_per_share(tray))

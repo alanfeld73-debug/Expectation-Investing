@@ -32,6 +32,9 @@ class Escenario:
     inv: float | None = None     # tasa de inversión incremental (FCF); None = la de la ficha
     roe: float | None = None     # ROE incremental (EQUITY)
     tesis: str = ""
+    trayectoria: list | None = None  # crecimiento explícito de los años 1-10 (reemplaza g1 -> g10 lineal)
+    valor_fijo: float | None = None  # valor por acción dado (p.ej. precio de una oferta de compra); omite el DCF
+    extra: float = 0.0               # USD por acción sumados al DCF (p.ej. multa por ruptura de fusión)
 
 
 @dataclass
@@ -87,6 +90,10 @@ def construir_co(f, rf):
 def co_escenario(base, e):
     c = copy.deepcopy(base)
     c.g_ref, c.g_term = e.g1, e.g10
+    if e.trayectoria:
+        tray = list(e.trayectoria)
+        assert len(tray) == 10, "la trayectoria tiene que tener 10 años"
+        c.fade_path = lambda n=10, tray=tray: (tray + [tray[-1]] * max(0, n - 10))[:n]
     if c.model == "FCF":
         if e.margen is not None:
             c.m_target, c.ramp = e.margen, max(int(e.anios_margen), 1)
@@ -109,10 +116,11 @@ def calcular(f, rf):
     esc = []
     for e in f.escenarios:
         c = co_escenario(base, e)
-        v = c.value_per_share(c.fade_path())
+        v = e.valor_fijo if e.valor_fijo is not None else c.value_per_share(c.fade_path()) + e.extra
         esc.append(dict(nombre=e.nombre, prob=e.prob, g1=e.g1, g10=e.g10, margen=e.margen, anios_margen=e.anios_margen,
                         inv=c.inv if f.modelo == "FCF" else None, roe=c.roe if f.modelo == "EQUITY" else None,
-                        valor=v, upside=v / f.precio - 1, tesis=e.tesis, mifp=c.mifp()))
+                        valor=v, upside=v / f.precio - 1, tesis=e.tesis, mifp=c.mifp(), trayectoria=e.trayectoria,
+                        valor_fijo=e.valor_fijo, extra=e.extra))
     assert abs(sum(e.prob for e in f.escenarios) - 1) < 1e-9, f"{f.ticker}: las probabilidades no suman 1"
     ve = sum(e["prob"] * e["valor"] for e in esc)
     out.update(escenarios=esc, valor_esperado=ve, upside_esperado=ve / f.precio - 1,

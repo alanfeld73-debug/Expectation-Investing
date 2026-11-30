@@ -112,7 +112,7 @@ Modelo: DCF de firma con el **margen bruto** como driver (TPV x take rate), no l
 - [H] Recompras: programa de USD 300 M (aprobado en mar-2026, vence en mar-2027 o al agotarse). Al 3T26 iba en ~9,1 M de acciones clase A por USD 120,1 M. Quedan ~USD 180 M (~4,9% de la market cap) [I].
 - [H] Dividendo de USD 57,2 M (USD 0,1939/acción) pagado el 10-jun-2026: 30% del FCF de 2025. [I] Con la misma política, en 2027 se pagarían ~USD 70-75 M (30% de ~240 M).
 - [H] Las acciones bajaron de 294,9 M (31-dic-2025, 20-F) a 286,5 M (23-oct-2026).
-- [H] General Atlantic: Schedule 13D/A n.º 4 del 19-nov-2026, con hechos al 17-nov-2026. Informa 24,0 M de acciones clase A (13,4% de la clase A). Una venta del 17-nov viene precedida de un Form 144. [I] Hay sobreoferta (overhang) de vendedores pre-OPI.
+- [H] General Atlantic: Schedule 13D/A n.º 4 del 19-nov-2026, con hechos al 17-nov-2026. Informa 24,0 M de acciones clase A (13,4% de la clase A). También hay un Form 144 del 17-nov-2026 presentado por el mismo agente. [I] Probablemente sean ventas: hay sobreoferta (overhang) de vendedores pre-OPI. No verifiqué el monto vendido.
 
 ## 7. Value triggers y qué vigilar
 - **Ventas (GP)**: GP/TPV trimestral (piso de 0,70%), crecimiento del TPV en moneda constante, retención neta, peso de pay-outs y local-to-local, Argentina (anticipos, brecha cambiaria), Egipto y Nigeria.
