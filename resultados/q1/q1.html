@@ -134,13 +134,20 @@ a.tk { color: var(--accent); font-family: var(--f-num); }
       <div><b>84</b><span>Quintil 1 del screen</span></div>
       <div><b>81</b><span>Analizadas con reglas fijas</span></div>
       <div><b>18</b><span>Upside &gt; 25% en el filtro sistemático</span></div>
-      <div><b>4</b><span>Upside &gt; 25% después de verificar</span></div>
+      <div><b>4 + 4</b><span>Upside &gt; 25% y entre 15-25% después de verificar</span></div>
     </div>
     <div class="panel"><h3>Lista final: upside esperado &gt; 25%</h3>
       <div class="scroll"><table><thead><tr><th>Ticker</th><th>Compañía</th><th>Sector</th><th class="r">Precio</th>
         <th class="r">Valor esperado</th><th class="r">Upside esperado</th><th class="r">Precio de entrada</th>
         <th class="r">Filtro sistemático</th><th class="r">Brecha screen</th></tr></thead><tbody><tr><td><a class="tk" href="#chtr">CHTR</a></td><td>Charter Communications</td><td>Communication Services</td><td class="r num">153,87</td><td class="r num">258,68</td><td class="r num pos"><b>68%</b></td><td class="r num">215,57</td><td class="r num">177%</td><td class="r num">508%</td></tr><tr><td><a class="tk" href="#ci">CI</a></td><td>The Cigna Group</td><td>Health Care</td><td class="r num">272,12</td><td class="r num">419,39</td><td class="r num pos"><b>54%</b></td><td class="r num">349,50</td><td class="r num">128%</td><td class="r num">33%</td></tr><tr><td><a class="tk" href="#dva">DVA</a></td><td>DaVita</td><td>Health Care</td><td class="r num">164,49</td><td class="r num">221,86</td><td class="r num pos"><b>35%</b></td><td class="r num">184,88</td><td class="r num">88%</td><td class="r num">96%</td></tr><tr><td><a class="tk" href="#cmcsa">CMCSA</a></td><td>Comcast</td><td>Communication Services</td><td class="r num">26,08</td><td class="r num">33,98</td><td class="r num pos"><b>30%</b></td><td class="r num">28,31</td><td class="r num">87%</td><td class="r num">37%</td></tr></tbody></table></div>
       <p class="note">Pediste 25 nombres: con la verificación quedan 4. No se completó la lista con nombres que no pasan.</p></div>
+    <div class="panel"><h3>Segundo grupo: upside esperado entre 15% y 25%</h3>
+      <div class="scroll"><table><thead><tr><th>Ticker</th><th>Compañía</th><th>Sector</th><th class="r">Precio</th>
+        <th class="r">Valor esperado</th><th class="r">Upside esperado</th><th class="r">Precio de entrada</th>
+        <th class="r">Filtro sistemático</th><th class="r">Brecha screen</th></tr></thead><tbody><tr><td><a class="tk" href="#cvs">CVS</a></td><td>CVS Health</td><td>Health Care</td><td class="r num">82,61</td><td class="r num">100,13</td><td class="r num pos"><b>21%</b></td><td class="r num">83,44</td><td class="r num">36%</td><td class="r num">28%</td></tr><tr><td><span class="tk">T</span></td><td>AT&T</td><td>Communication Services</td><td class="r num">23,21</td><td class="r num">28,01</td><td class="r num pos"><b>21%</b></td><td class="r num">23,34</td><td class="r num">-14%</td><td class="r num">62%</td></tr><tr><td><a class="tk" href="#gl">GL</a></td><td>Globe Life</td><td>Financials</td><td class="r num">157,21</td><td class="r num">187,52</td><td class="r num pos"><b>19%</b></td><td class="r num">156,27</td><td class="r num">59%</td><td class="r num">42%</td></tr><tr><td><span class="tk">ACGL</span></td><td>Arch Capital Group</td><td>Financials</td><td class="r num">110,33</td><td class="r num">127,11</td><td class="r num pos"><b>15%</b></td><td class="r num">105,93</td><td class="r num">-16%</td><td class="r num">15%</td></tr></tbody></table></div>
+      <p class="note">CVS y AT&amp;T pasan el margen de seguridad del método (20%); GL y ACGL no. AT&amp;T y ACGL vienen del
+        piloto (su ficha está en la página del piloto). Sin verificar: CTSH, CLX, VZ, ADBE daban entre
+        15% y 25% en el filtro sistemático pero no se investigaron (la verificación suele bajar el upside).</p></div>
     <div class="callout"><p><b>Por qué cae tanto.</b> El filtro sistemático usa la mediana de 10 años del margen y el consenso. La
       investigación encontró en casi todas un motivo para que esa historia no sirva: fusiones que inflan el consenso (FIS, BRO, CHTR),
       márgenes que no vuelven (CMCSA, LULU, UHS), petróleo caro en el TTM (FANG, OXY, COP), capex subestimado (UAL) o socios

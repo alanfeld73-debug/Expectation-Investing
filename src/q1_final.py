@@ -17,6 +17,7 @@ from fichas_q1 import FICHAS as F_Q1
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "resultados", "q1")
 UMBRAL = 0.25
+UMBRAL_2 = 0.15   # segundo grupo pedido por el usuario (2026-11-30)
 
 COMP = {
     "CHTR": ["Mayor cableoperador de EE.UU.; con Cox (cerró ago-2026) suma ~66 mil M de ventas.",
@@ -103,10 +104,13 @@ def main():
                           origen="piloto" if t in pil else "verificación Q1"))
     V = pd.DataFrame(filas).sort_values("upside_verificado", ascending=False)
     final = V[V.upside_verificado > UMBRAL]
+    grupo2 = V[(V.upside_verificado >= UMBRAL_2) & (V.upside_verificado <= UMBRAL)]
+    sin_verif = sist[(sist.upside_esperado >= UMBRAL_2) & (sist.upside_esperado <= UMBRAL) & ~sist.index.isin(V.ticker)]
     os.makedirs(OUT, exist_ok=True)
     V.to_csv(os.path.join(OUT, "q1_verificadas.csv"), index=False)
     with open(os.path.join(OUT, "q1_final.json"), "w") as fh:
         json.dump(dict(rf=rf, rf_fecha=rf_fecha, umbral=UMBRAL, final=final.to_dict("records"),
+                       grupo_15_25=grupo2.to_dict("records"), sin_verificar_15_25=list(sin_verif.index),
                        verificadas=V.to_dict("records")), fh, indent=1, default=str, ensure_ascii=False)
     orden = list(V.ticker[V.origen == "verificación Q1"])
     X.build([fichas[t] for t in orden], [res[t] for t in orden], rf, os.path.join(OUT, "q1_fichas.xlsx"))
@@ -114,6 +118,14 @@ def main():
     pct, num, pill = P.pct, P.num, P.pill
     n_sist = int(sist.upside_esperado.notna().sum())
     n_25 = int((sist.upside_esperado > UMBRAL).sum())
+    def link(t, origen):
+        return f'<a class="tk" href="#{t.lower()}">{t}</a>' if origen != "piloto" else f'<span class="tk">{t}</span>'
+    fil_g2 = "".join(
+        f'<tr><td>{link(r.ticker, r.origen)}</td><td>{r.nombre}</td><td>{r.sector}</td>'
+        f'<td class="r num">{num(r.precio)}</td><td class="r num">{num(r.valor_esperado)}</td>'
+        f'<td class="r num pos"><b>{pct(r.upside_verificado)}</b></td><td class="r num">{num(r.precio_entrada)}</td>'
+        f'<td class="r num">{pct(r.upside_sistematico)}</td><td class="r num">{pct(r.brecha_screen)}</td></tr>'
+        for r in grupo2.itertuples())
     fil_final = "".join(
         f'<tr><td><a class="tk" href="#{r.ticker.lower()}">{r.ticker}</a></td><td>{r.nombre}</td><td>{r.sector}</td>'
         f'<td class="r num">{num(r.precio)}</td><td class="r num">{num(r.valor_esperado)}</td>'
@@ -174,13 +186,20 @@ a.tk {{ color: var(--accent); font-family: var(--f-num); }}
       <div><b>84</b><span>Quintil 1 del screen</span></div>
       <div><b>{n_sist}</b><span>Analizadas con reglas fijas</span></div>
       <div><b>{n_25}</b><span>Upside &gt; 25% en el filtro sistemático</span></div>
-      <div><b>{len(final)}</b><span>Upside &gt; 25% después de verificar</span></div>
+      <div><b>{len(final)} + {len(grupo2)}</b><span>Upside &gt; 25% y entre 15-25% después de verificar</span></div>
     </div>
     <div class="panel"><h3>Lista final: upside esperado &gt; {pct(UMBRAL)}</h3>
       <div class="scroll"><table><thead><tr><th>Ticker</th><th>Compañía</th><th>Sector</th><th class="r">Precio</th>
         <th class="r">Valor esperado</th><th class="r">Upside esperado</th><th class="r">Precio de entrada</th>
         <th class="r">Filtro sistemático</th><th class="r">Brecha screen</th></tr></thead><tbody>{fil_final}</tbody></table></div>
       <p class="note">Pediste 25 nombres: con la verificación quedan {len(final)}. No se completó la lista con nombres que no pasan.</p></div>
+    <div class="panel"><h3>Segundo grupo: upside esperado entre {pct(UMBRAL_2)} y {pct(UMBRAL)}</h3>
+      <div class="scroll"><table><thead><tr><th>Ticker</th><th>Compañía</th><th>Sector</th><th class="r">Precio</th>
+        <th class="r">Valor esperado</th><th class="r">Upside esperado</th><th class="r">Precio de entrada</th>
+        <th class="r">Filtro sistemático</th><th class="r">Brecha screen</th></tr></thead><tbody>{fil_g2}</tbody></table></div>
+      <p class="note">CVS y AT&amp;T pasan el margen de seguridad del método (20%); GL y ACGL no. AT&amp;T y ACGL vienen del
+        piloto (su ficha está en la página del piloto). Sin verificar: {", ".join(sin_verif.index) or "ninguna"} daban entre
+        {pct(UMBRAL_2)} y {pct(UMBRAL)} en el filtro sistemático pero no se investigaron (la verificación suele bajar el upside).</p></div>
     <div class="callout"><p><b>Por qué cae tanto.</b> El filtro sistemático usa la mediana de 10 años del margen y el consenso. La
       investigación encontró en casi todas un motivo para que esa historia no sirva: fusiones que inflan el consenso (FIS, BRO, CHTR),
       márgenes que no vuelven (CMCSA, LULU, UHS), petróleo caro en el TTM (FANG, OXY, COP), capex subestimado (UAL) o socios

@@ -52,6 +52,62 @@
    "origen": "verificación Q1"
   }
  ],
+ "grupo_15_25": [
+  {
+   "ticker": "CVS",
+   "nombre": "CVS Health",
+   "sector": "Health Care",
+   "brecha_screen": 0.2782099813557142,
+   "upside_sistematico": 0.3581599569548215,
+   "upside_verificado": 0.21202200818682226,
+   "precio": 82.61,
+   "valor_esperado": 100.12513809631339,
+   "precio_entrada": 83.43761508026117,
+   "origen": "verificación Q1"
+  },
+  {
+   "ticker": "T",
+   "nombre": "AT&T",
+   "sector": "Communication Services",
+   "brecha_screen": 0.6170644477436193,
+   "upside_sistematico": -0.1413701819239762,
+   "upside_verificado": 0.20663167909290725,
+   "precio": 23.21,
+   "valor_esperado": 28.00592127174638,
+   "precio_entrada": 23.338267726455317,
+   "origen": "piloto"
+  },
+  {
+   "ticker": "GL",
+   "nombre": "Globe Life",
+   "sector": "Financials",
+   "brecha_screen": 0.4229097121823872,
+   "upside_sistematico": 0.5934362849249353,
+   "upside_verificado": 0.19281940987185253,
+   "precio": 157.21,
+   "valor_esperado": 187.52313942595393,
+   "precio_entrada": 156.2692828549616,
+   "origen": "verificación Q1"
+  },
+  {
+   "ticker": "ACGL",
+   "nombre": "Arch Capital Group",
+   "sector": "Financials",
+   "brecha_screen": 0.1461127642769222,
+   "upside_sistematico": -0.1595921948874334,
+   "upside_verificado": 0.1521128716018949,
+   "precio": 110.33,
+   "valor_esperado": 127.11261312383706,
+   "precio_entrada": 105.92717760319756,
+   "origen": "piloto"
+  }
+ ],
+ "sin_verificar_15_25": [
+  "CTSH",
+  "CLX",
+  "VZ",
+  "ADBE"
+ ],
  "verificadas": [
   {
    "ticker": "CHTR",
