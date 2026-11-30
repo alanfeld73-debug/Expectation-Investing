@@ -106,7 +106,10 @@ def barras_turbina(t):
     return s + "</svg>"
 
 
-def tab(f, r, screen):
+def tab(f, r, screen, competencia=None, vigilar=None, research_dir=None):
+    competencia = competencia or COMPETENCIA
+    vigilar = vigilar or VIGILAR
+    research_dir = research_dir or OUT
     t = f.ticker
     eq = f.modelo == "EQUITY"
     esc_rows = "".join(
@@ -134,7 +137,7 @@ def tab(f, r, screen):
         lectura.append(f"Históricamente, el <b>{pct(r['p_base_rate'])}</b> de las compañías de tamaño y crecimiento previo "
                        f"similares lograron al menos ese crecimiento (base rate, n = {r['base_rate_n']}).")
     lista = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
-    md_path = os.path.join(OUT, f"research_{t}.md")
+    md_path = os.path.join(research_dir, f"research_{t}.md")
     research = md_a_html(open(md_path, encoding="utf-8").read()) if os.path.exists(md_path) else ""
     return f"""
   <section class="tabpanel" id="{t.lower()}" data-tab="{t}" hidden>
@@ -167,8 +170,8 @@ def tab(f, r, screen):
     <div class="two">
       <div class="panel"><h3>2 · Turbina de value triggers</h3>{barras_turbina(r["turbina"])}
         <p class="note">Cambio del valor por acción del escenario base ante cada shock. Muestra qué variable importa.</p></div>
-      <div class="panel"><h3>2 · Análisis competitivo (borrador)</h3>{lista(COMPETENCIA[t])}
-        <h3 style="margin-top:14px">Qué vigilar</h3>{lista(VIGILAR[t])}</div>
+      <div class="panel"><h3>2 · Análisis competitivo (borrador)</h3>{lista(competencia[t])}
+        <h3 style="margin-top:14px">Qué vigilar</h3>{lista(vigilar[t])}</div>
     </div>
     <details class="panel research"><summary>Investigación completa con fuentes (research_{t}.md)</summary>{research}</details>
   </section>"""
