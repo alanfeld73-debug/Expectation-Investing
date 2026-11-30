@@ -44,6 +44,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - `src/sorteo.py`: sorteo reproducible de candidatos del Q1 (una por sector, semilla registrada).
 - `src/ficha.py` / `src/fichas_piloto.py` / `src/piloto.py`: fichas del método completo (normalización, escenarios,
   turbina, veredicto); `src/excel_fichas.py` arma el Excel editable. Salida en resultados/piloto/.
+- `src/q1_sistematico.py` / `src/fichas_q1.py` / `src/q1_final.py`: quintil 1 con reglas fijas, verificación con investigación y lista final (resultados/q1/).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.
 

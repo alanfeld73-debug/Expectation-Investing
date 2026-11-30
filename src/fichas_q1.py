@@ -123,6 +123,33 @@ FICHAS = {
                             S("Alcista", 0.25, 0.06, 0.045, roe=0.16, tesis="Se recupera la fuerza de ventas y la persistencia de pólizas.")]),
 }
 
+# Petroleras: escenarios por precio del petróleo (WTI). EBIT a cada precio según research_<T>.md (sensibilidad por USD 1);
+# el margen se expresa sobre las ventas del TTM (WTI realizado ~78-80) y converge en 2 años.
+def petrolera(t, nombre, precio, mcap, ventas, ebit_ttm, ebit_wti, deuda, caja, tasa, notas, acciones=None, g_alc=0.0):
+    m = {k: v / ventas for k, v in ebit_wti.items()}
+    return fcf(t, nombre, precio, mcap, ventas, ebit_ttm, deuda, caja, 0.8, tasa, 0.50, [], notas,
+               [S("Bajista", 0.30, 0.0, 0.01, margen=m[60], anios_margen=2, tesis="WTI de USD 60: excedente de oferta (IEA) y fin del shock de Ormuz."),
+                S("Base", 0.45, 0.0, 0.02, margen=m[68], anios_margen=2, tesis="WTI de USD 68, en línea con los futuros de 2027-28."),
+                S("Alcista", 0.25, g_alc, 0.02, margen=m[78], anios_margen=2, tesis="WTI de USD 78: la oferta de Medio Oriente sigue restringida.")],
+               acciones=acciones)
+
+
+FICHAS.update({
+    "FANG": petrolera("FANG", "Diamondback Energy", 182.26, 50.881 * B, 18.609 * B, 7.398 * B,
+                      {60: 4.35 * B, 68: 6.03 * B, 78: 8.23 * B}, 15.0 * B, 0.56 * B, 0.21,
+                      "Incluye la compra a Double Eagle (cierra 21-dic-2026): +15,56 M de acciones y deuda neta pro forma ~15 mil M. "
+                      "EBIT de ~5,4 mil M a WTI 65 y ~7,6 mil M a 75 (~210 M por USD 1). El precio descuenta un WTI de ~70-80.",
+                      acciones=50.881 * B / 182.26 + 15.56 * M),
+    "OXY": petrolera("OXY", "Occidental Petroleum", 54.17, 54.164 * B, 24.71 * B, 7.6 * B,
+                     {60: 3.5 * B, 68: 5.5 * B, 78: 8.0 * B}, 10.0 * B + 8.287 * B, 3.9 * B, 0.22,
+                     "Sin OxyChem (vendida a Berkshire en ene-2026). EBIT de ~4,75 mil M a WTI 65 y ~7,25 mil M a 75 (~250 M por USD 1). "
+                     "La preferente de Berkshire (8,3 mil M al 8%) se trata como deuda. El precio descuenta un WTI de ~71-81."),
+    "COP": petrolera("COP", "ConocoPhillips", 136.80, 161.743 * B, 67.68 * B, 18.4 * B,
+                     {60: 10.2 * B, 68: 14.4 * B, 78: 19.6 * B}, 23.262 * B, 9.929 * B, 0.30,
+                     "EBIT de ~12,8 mil M a WTI 65 y ~18 mil M a 75. Las ventas incluyen ~25 mil M de reventa. Plan de +7 mil M de FCF a "
+                     "2029 con WTI 70 (Willow, GNL): en el alcista se suma crecimiento. El precio descuenta un WTI de ~85-88 estático.",
+                     g_alc=0.03),
+})
 ENERGIA = ["FANG", "OXY", "COP"]
 
 for _t, _s in SPREADS.items():
