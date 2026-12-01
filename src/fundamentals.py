@@ -17,7 +17,7 @@ import pandas as pd
 
 from pit import CAMPOS, OUT
 
-FLOW = {"revenue", "ebit", "interest", "pretax", "tax", "net_income", "capex", "capex_sw", "capex_re", "da", "amort_intang",
+FLOW = {"revenue", "ebit", "interest", "rd", "sga", "pretax", "tax", "net_income", "capex", "capex_sw", "capex_re", "da", "amort_intang",
         "acquisitions", "sbc", "shares_dil"}
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "20-F", "40-F"}
 YEARS = 5

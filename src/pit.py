@@ -51,6 +51,10 @@ CAMPOS = {
     "debt_lt": ["LongTermDebtNoncurrent", "LongTermDebt", "LongTermDebtAndCapitalLeaseObligations"],
     "equity": ["StockholdersEquity",
                "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"],
+    # Versión 2 (PREREGISTRO_V2.md): capital empleado e intangibles
+    "assets": ["Assets"],
+    "rd": ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"],
+    "sga": ["SellingGeneralAndAdministrativeExpense"],
     "shares_dil": ["WeightedAverageNumberOfDilutedSharesOutstanding",
                    "WeightedAverageNumberOfShareOutstandingBasicAndDiluted"],
 }

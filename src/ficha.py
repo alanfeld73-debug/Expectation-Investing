@@ -146,3 +146,70 @@ def calcular(f, rf):
     out["turbina"] = {k: cb.value_per_share(**kw) / vb - 1 for k, kw in shocks.items()}
     out["mifp_base"] = cb.mifp()
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Versión 2 (PREREGISTRO_V2.md): período de ventaja competitiva (CAP) e intangibles en el residual
+# ---------------------------------------------------------------------------------------------------------------
+VIDA_RD, VIDA_SGA = 5, 3
+
+
+def f_amort(g, vida):
+    """Amortización / inversión del año N si la inversión venía creciendo a g: (1/L) Σ_{j=1..L} (1+g)^-j."""
+    return sum((1 + g) ** -j for j in range(1, vida + 1)) / vida
+
+
+def ajuste_intangibles(c, path, k_rd, k_sga):
+    """VP del aumento del residual por llevar la inversión en intangibles del año N a su nivel de mantenimiento."""
+    if c.model != "FCF" or (k_rd == 0 and k_sga == 0):
+        return 0.0
+    s = c.sales0
+    for g in path:
+        s *= 1 + g
+    g_n = path[-1]
+    extra = (1 - c.tax) * s * (k_rd * (1 - f_amort(g_n, VIDA_RD)) + k_sga * (1 - f_amort(g_n, VIDA_SGA)))
+    n = len(path)
+    return extra / c.wacc / (1 + c.wacc) ** n
+
+
+def valor_v2(c, e, n, k_rd, k_sga):
+    """Valor por acción con horizonte n años y residual con intangibles a nivel de mantenimiento."""
+    if e.valor_fijo is not None:
+        return e.valor_fijo
+    path = c.fade_path(n)
+    op = c.op_value(path) + ajuste_intangibles(c, path, k_rd, k_sga)
+    eq = op if c.model == "EQUITY" else op - c.net_debt
+    return eq / c.mcap * c.price + e.extra
+
+
+def mifp_v2(c, k_rd, k_sga, objetivo, max_n=40):
+    """Años de ventaja (con la trayectoria del escenario base) que exige el precio, con el residual de la v2."""
+    e0 = Escenario("x", 1.0, c.g_ref, c.g_term if c.g_term is not None else E.G_TERMINAL)
+    prev = None
+    for n in range(1, max_n + 1):
+        v = valor_v2(c, e0, n, k_rd, k_sga)
+        if v >= objetivo:
+            return n - 1 + ((objetivo - prev) / (v - prev) if prev is not None and v != prev else 0.0)
+        prev = v
+    return float("inf")
+
+
+def calcular_v2(f, rf, cap, k_rd=0.0, k_sga=0.0):
+    """Resultado v1 (calcular) más la v2: CAP por escenario (bajista 10, base cap, alcista cap+5 hasta 25)."""
+    r = calcular(f, rf)
+    base = construir_co(f, rf)
+    caps = {0: 10, 1: cap, 2: min(cap + 5, 25)}
+    esc2 = []
+    for i, e in enumerate(f.escenarios):
+        c = co_escenario(base, e)
+        n = caps.get(i, cap)
+        v = valor_v2(c, e, n, k_rd, k_sga)
+        esc2.append(dict(nombre=e.nombre, prob=e.prob, cap=n, valor=v, upside=v / f.precio - 1))
+    ve = sum(x["prob"] * x["valor"] for x in esc2)
+    eb = next(e for e in f.escenarios if e.nombre.lower().startswith("base"))
+    cb = co_escenario(base, eb)
+    r["v2"] = dict(cap=cap, k_rd=k_rd, k_sga=k_sga, escenarios=esc2, valor_esperado=ve, upside_esperado=ve / f.precio - 1,
+                   precio_entrada=ve / (1 + MARGEN_SEGURIDAD),
+                   veredicto="COMPRA" if ve / f.precio - 1 >= MARGEN_SEGURIDAD else "SEGUIMIENTO",
+                   mifp=mifp_v2(cb, k_rd, k_sga, f.precio) if eb.valor_fijo is None else None)
+    return r

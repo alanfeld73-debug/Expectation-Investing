@@ -44,3 +44,10 @@ crecimiento, ese gasto bajaría a su nivel de mantenimiento (la amortización).
 Estas reglas favorecen a compañías de ROIC alto. Para no fabricar la respuesta, no se modifican después de ver los
 valores. Si se quiere validar la v2 con datos, corresponde un backtest con las mismas reglas point-in-time y el mismo
 criterio de PREREGISTRO.md, informado como prueba nueva.
+
+## Aclaraciones de datos (2026-12-01, antes de publicar valores)
+- SG&A informado en partes (ventas y marketing + generales y administrativos, o marketing + G&A): se suman; es la misma
+  partida. Afecta a BKNG, V, UBER, MELI y emisores IFRS (gastos de distribución + administrativos).
+- Series de la SEC: se unen los tags por año (antes un cambio de tag cortaba la serie, p.ej. Visa en 2020).
+- Si el último ejercicio disponible en la SEC tiene más de 2 años, la intensidad de intangibles queda en 0 (NBIS
+  reporta datos de 2023 de la época de Yandex).

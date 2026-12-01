@@ -188,3 +188,26 @@ def test_ficha_trayectoria_explicita():
     c = FI.co_escenario(FI.construir_co(f, 0.045), f.escenarios[1])
     assert c.fade_path() == tray and c.fade_path(12)[-1] == 0.04
     assert r["escenarios"][1]["valor"] == pytest.approx(c.value_per_share(tray))
+
+
+def test_v2_con_cap_10_y_sin_intangibles_reproduce_v1():
+    from ficha import Escenario, Ficha, calcular_v2
+    f = Ficha("Z", "Z", "FCF", precio=50, acciones=4e8, ventas=30e9, ebit=3e9, deuda=10e9, caja=3e9, beta=1.1, tasa=0.22, inv=0.3,
+              escenarios=[Escenario("Bajista", 0.25, -0.02, 0.02, margen=0.08, anios_margen=3),
+                          Escenario("Base", 0.5, 0.04, 0.03, margen=0.10, anios_margen=3),
+                          Escenario("Alcista", 0.25, 0.06, 0.04, margen=0.12, anios_margen=3)])
+    r = calcular_v2(f, 0.045, cap=10)
+    # El alcista usa cap+5 = 15 años: solo bajista y base deben coincidir exactamente con la v1
+    for i in (0, 1):
+        assert r["v2"]["escenarios"][i]["valor"] == pytest.approx(r["escenarios"][i]["valor"])
+    assert r["v2"]["escenarios"][2]["valor"] > r["escenarios"][2]["valor"]
+
+
+def test_v2_intangibles_suben_el_residual_si_crece():
+    import ficha as FI
+    assert FI.f_amort(0.0, 5) == pytest.approx(1.0)
+    assert FI.f_amort(0.10, 5) < 1.0
+    f = FI.Ficha("Z", "Z", "FCF", precio=50, acciones=4e8, ventas=30e9, ebit=3e9, deuda=0, caja=0, beta=1.0, tasa=0.2, inv=0.2,
+                 escenarios=[FI.Escenario("Base", 1.0, 0.05, 0.05, margen=0.10, anios_margen=1)])
+    c = FI.co_escenario(FI.construir_co(f, 0.045), f.escenarios[0])
+    assert FI.ajuste_intangibles(c, c.fade_path(10), 0.10, 0.05) > 0

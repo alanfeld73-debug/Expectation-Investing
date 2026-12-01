@@ -106,6 +106,39 @@ def barras_turbina(t):
     return s + "</svg>"
 
 
+def _mifp_txt(m):
+    if m is None:
+        return "—"
+    return "más de 40 años" if m == float("inf") or m > 40 else f"{m:.0f} años".replace(".", ",")
+
+
+def panel_v2(r):
+    v2 = r.get("v2")
+    if not v2:
+        return ""
+    filas = "".join(
+        f'<tr><td>{e1["nombre"]}</td><td class="r num">{num(e1["valor"])}</td><td class="r num">{e2["cap"]}</td>'
+        f'<td class="r num">{num(e2["valor"])}</td><td class="r num {"pos" if e2["upside"] >= 0 else "neg"}">{pct(e2["upside"])}</td></tr>'
+        for e1, e2 in zip(r["escenarios"], v2["escenarios"]))
+    roic = "sin datos" if v2.get("roic") is None else pct(v2["roic"])
+    intang = ("no aplica (modelo de equity)" if r["modelo"] == "EQUITY" else
+              f'I+D {pct(v2["k_rd"], 1)} y SG&amp;A capitalizable {pct(v2["k_sga"], 1)} de las ventas')
+    vent = f' Ventaja documentada: {v2["ventaja"]}' if v2.get("ventaja") else ""
+    return f"""
+    <div class="panel v2"><h3>Versión 2 · período de ventaja e intangibles</h3>
+      <div class="kpis" style="margin-bottom:12px">
+        <div><span>Años que exige el precio (MIFP)</span><b class="num">{_mifp_txt(v2.get("mifp"))}</b></div>
+        <div><span>Años que justifica la regla (CAP)</span><b class="num">{v2["cap"]}</b></div>
+        <div><span>Valor esperado v2</span><b class="num">{num(v2["valor_esperado"])}</b></div>
+        <div><span>Upside v1 → v2</span><b class="num">{pct(r["upside_esperado"])} → {pct(v2["upside_esperado"])}</b></div>
+        <div><span>Veredicto v2</span>{pill(v2["veredicto"])}</div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Valor v1 (10 años)</th><th class="r">Años v2</th>
+        <th class="r">Valor v2</th><th class="r">vs precio</th></tr></thead><tbody>{filas}</tbody></table></div>
+      <p class="note">CAP: {v2.get("motivo_cap", "")}.{vent} Intangibles: {intang}. Reglas en
+        PREREGISTRO_V2.md: bajista 10 años, base CAP, alcista CAP + 5.</p></div>"""
+
+
 def tab(f, r, screen, competencia=None, vigilar=None, research_dir=None):
     competencia = competencia or COMPETENCIA
     vigilar = vigilar or VIGILAR
@@ -131,6 +164,8 @@ def tab(f, r, screen, competencia=None, vigilar=None, research_dir=None):
     else:
         lectura.append("Con el margen actual, ningún crecimiento justifica el precio: el mercado está pagando una "
                        "<b>recuperación de margen</b>, no crecimiento.")
+    lectura.append(f"Con la trayectoria del escenario base, el precio exige <b>{_mifp_txt(r.get('mifp_base'))}</b> de ventaja "
+                   f"competitiva (MIFP: años de crecimiento con retornos sobre el costo de capital).")
     lectura.append(f"El valor sin crecimiento explica el <b>{pct(r['ss_share'])}</b> del precio" +
                    (" (más de 100%: el precio descuenta deterioro)." if r["ss_share"] > 1 else "."))
     if r.get("p_base_rate") is not None:
@@ -154,12 +189,12 @@ def tab(f, r, screen, competencia=None, vigilar=None, research_dir=None):
     </header>
     <div class="two">
       <div class="panel"><h3>1 · Qué descuenta el precio</h3>{lista(lectura)}
-        <p class="note">{"Ke" if eq else "WACC"} {pct(r["ke"] if eq else r["wacc"], 1)}. En el screen automático tenía una brecha de
-        {pct(screen.get("brecha"))}; con datos normalizados y escenarios el upside esperado es {pct(r["upside_esperado"])}.</p></div>
+        <p class="note">{"Ke" if eq else "WACC"} {pct(r["ke"] if eq else r["wacc"], 1)}. {("En el screen automático tenía una brecha de " + pct(screen.get("brecha")) + "; con datos normalizados y escenarios el upside esperado es " + pct(r["upside_esperado"]) + ".") if screen.get("brecha") is not None else ""}</p></div>
       <div class="panel"><h3>Normalización</h3><p class="note" style="margin-top:0">{base_ebit}</p>
         <div class="scroll"><table><thead><tr><th class="r">USD M</th><th>Ajuste</th></tr></thead><tbody>{aj_rows}</tbody></table></div>
         <p class="note">{f.notas}</p></div>
     </div>
+    {panel_v2(r)}
     <div class="panel"><h3>3 · Escenarios (borrador para el analista)</h3>
       <div class="scroll"><table class="esc"><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">g año 1</th>
         <th class="r">g año 10</th><th class="r">{"ROE incremental" if eq else "Margen EBIT objetivo"}</th><th class="r">Valor</th>
