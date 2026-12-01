@@ -49,6 +49,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - `src/fichas_watchlist.py` / `src/watchlist.py`: la watchlist del usuario (21) con el método completo (resultados/watchlist/).
 - `PREREGISTRO_V2.md`: reglas de la versión 2 (CAP por ROIC e intangibles en el residual), fijadas antes de calcular.
 - `src/v2_datos.py` / `src/v2_calculo.py` / `src/v2_pagina.py` / `src/excel_v2.py`: versión 2 para las 29 compañías (resultados/v2/).
+- `src/burry.py` / `src/fichas_burry.py` / `src/burry_final.py`: portafolio de Burry con la versión 2 (resultados/burry/).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.
 
