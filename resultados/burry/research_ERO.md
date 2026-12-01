@@ -130,10 +130,10 @@ Fuente: AIF 2025 (anexo 99.1 del 40-F, 30-mar-2026) y comunicado de la PEA de Fu
 ### Escenarios sugeridos (horizonte 3-5 años) [I]
 | Escenario | Prob. | Cobre largo plazo | Supuestos | Valor por acción |
 |---|---|---|---|---|
-| Bajista | 30% | 4,25 | Tucumã con restricciones prolongadas (2027 en ~60 kt), BRL fuerte, sin Furnas | US$3-6 |
-| Base | 45% | 4,75-5,00 | 80-85 kt en 2028, residual a 15 años, Furnas al 35% de probabilidad | US$11-15 |
-| Alcista | 25% | 6,00 | Déficit de oferta (tesis de Burry), Furnas aprobada (PFS 2027), 85 kt más Furnas | US$32-40 |
-| Valor esperado | | | | ~US$14-16 contra US$21,5: **no cumple el margen de seguridad de 20%** |
+| Bajista | 30% | 4,25 | Tucumã con restricciones prolongadas (2027 en ~60 kt), BRL fuerte, sin Furnas | US$1-4 (central 2,5) |
+| Base | 45% | 4,75-5,00 | 80-85 kt en 2028, residual entre 15 años y perpetuo, Furnas al 35% de probabilidad (+US$3) | US$9-13 (central 11) |
+| Alcista | 25% | 6,00 | Déficit de oferta (tesis de Burry), Furnas aprobada (PFS 2027), 85 kt más Furnas | US$26-34 (central 30) |
+| Valor esperado | | | | ~US$13 contra US$21,5: **no cumple el margen de seguridad de 20%** (haría falta un precio ≤ US$10,5) |
 
 ## 5. Tesis pública de Burry sobre ERO
 
