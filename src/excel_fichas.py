@@ -124,7 +124,7 @@ def hoja_fcf(wb, f, r, rf):
         if e.get("valor_fijo") is not None:   # valor dado (oferta de compra): editable
             _input(ws, f"B{b + 10}", e["valor_fijo"], "#,##0.00", "Valor fijo del escenario (no sale del DCF)")
         else:
-            extra = f"+{e.get('extra', 0)}" if e.get("extra") else ""
+            extra = f"+({e.get('extra', 0)})" if e.get("extra") else ""
             _celda(ws, f"B{b + 10}", f"=(B{b + 9}-$B$13+$B$14)/$B$5{extra}", "#,##0.00", font=BOLD)
         filas_val.append(f"B{b + 10}")
     resumen_hoja(ws, r, filas_val, 72)
@@ -194,7 +194,11 @@ def hoja_equity(wb, f, r, rf):
         _celda(ws, f"A{b + 9}", "Valor del equity (VP + residual utilidad₁₀ / Ke)")
         _celda(ws, f"B{b + 9}", f"=SUM(C{b + 6}:L{b + 6})+L{b + 2}/$B$13*L{b + 5}", "#,##0")
         _celda(ws, f"A{b + 10}", "Valor por acción (USD)", font=BOLD)
-        _celda(ws, f"B{b + 10}", f"=B{b + 9}/$B$5", "#,##0.00", font=BOLD)
+        if e.get("valor_fijo") is not None:
+            _input(ws, f"B{b + 10}", e["valor_fijo"], "#,##0.00", "Valor fijo del escenario (no sale del DCF)")
+        else:
+            extra = f"+({e.get('extra', 0)})" if e.get("extra") else ""
+            _celda(ws, f"B{b + 10}", f"=B{b + 9}/$B$5{extra}", "#,##0.00", font=BOLD)
         filas_val.append(f"B{b + 10}")
     resumen_hoja(ws, r, filas_val, 72)
     ws.column_dimensions["A"].width = 44
