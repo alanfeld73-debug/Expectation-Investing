@@ -13,7 +13,7 @@ from ficha import calcular_v2
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def publicar(f, titulo, lede, comp, vig, sec_ticker=None, ventaja=None, nota_ventaja="", fecha="01-12-2026"):
+def publicar(f, titulo, lede, comp, vig, sec_ticker=None, ventaja=None, nota_ventaja="", fecha="01-12-2026", extra_html=""):
     t = f.ticker
     out = os.path.join(ROOT, "resultados", t.lower())
     rf = rates.rf10()[0]
@@ -43,6 +43,7 @@ def publicar(f, titulo, lede, comp, vig, sec_ticker=None, ventaja=None, nota_ven
     <p class="lede">{lede} Rf {P.pct(rf, 2)}.</p>
   </header>
   {panel}
+  {extra_html}
 </div>
 """
     with open(os.path.join(out, f"{t.lower()}.html"), "w") as fh:

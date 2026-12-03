@@ -2,20 +2,32 @@
 Cifras en EUR convertidas a USD con EURUSD 1,09 (FRED DEXUSEU, 23-nov-2026). Escenarios y probabilidades: BORRADOR.
 Uso: python asml.py
 """
+import contextlib
+import dataclasses as dc
+import io
+
+import betas as BT
+import ficha as FI
 import individual as I
+import piloto as P
+import rates
 from ficha import Escenario as S, Ficha
+
+PARES = ["AMAT", "LRCX", "KLAC", "TER", "ONTO", "NVMI", "ENTG", "ACLS"]   # equipos para semiconductores (EE.UU.)
+BETA_IND, BETAS = BT.beta_industria(PARES, "2026-11")
+K_RD, K_SGA = 0.1438, 0.01155   # intensidades de la SEC (v2_datos.metricas)
 
 B, M, FX = 1e9, 1e6, 1.09
 
 FICHA = Ficha(
     ticker="ASML", nombre="ASML Holding", modelo="FCF", fecha_datos="2026-12-03",
     precio=1363.67, acciones=381.5 * M, ventas=39.474 * B * FX, ebit=15.218 * B * FX,
-    deuda=3.02 * B * FX, caja=12.735 * B * FX + 5.9 * B, beta=1.84, tasa=0.17, inv=0.12,
+    deuda=3.02 * B * FX, caja=12.735 * B * FX + 5.9 * B, beta=BETA_IND, tasa=0.17, inv=0.12,
     notas=("Ventas TTM EUR 39.474 M y EBIT GAAP EUR 15.218 M (38,6%; 44,4% en el 3T26), crecimiento orgánico (guía 2026 subida "
            "tres veces a EUR 44-45 mil M; la meta mínima 2030 llega cuatro años antes). Servicio y upgrades: 27% de las ventas. "
            "China ~20% en 2026 (riesgo MATCH Act sobre DUV). Caja incluye US$5,9 mil M de activos no operativos (participación en "
            "Carl Zeiss SMT, préstamos a Zeiss y Mistral AI). Acciones ~381,5 M después de recompras de 2026. Tasa 17% (innovation "
-           "box). Inversión incremental baja porque los anticipos de clientes financian el inventario. Beta 1,84 acotada a 1,8."),
+           "box). Inversión incremental baja porque los anticipos de clientes financian el inventario. Beta: mediana de la industria (equipos para semiconductores, 60 meses vs SPY) por ventaja documentada; la propia es 1,84."),
     escenarios=[
         S("Bajista", 0.25, 0.30, 0.03, margen=0.33, anios_margen=2, inv=0.25,
           trayectoria=[0.30, 0.02, -0.15, -0.10, 0.08, 0.06, 0.05, 0.04, 0.03, 0.03],
@@ -36,13 +48,64 @@ VIG = ["Ventas y margen bruto vs guía (2026: EUR 44-45 mil M); capacidad +30% e
        "MATCH Act y servicio en China; adopción de High-NA (EXE)."]
 
 
+def _valor(f, cap=20, ke=None, rf=None):
+    if ke is not None:
+        f = dc.replace(f, beta=0.8, crp=ke - (rf + 0.8 * 0.05))   # costo del capital propio fijado (sin la regla de beta)
+    with contextlib.redirect_stdout(io.StringIO()):
+        return FI.calcular_v2(f, rf, cap, K_RD, K_SGA)["v2"]["valor_esperado"]
+
+
+def _base_perpetua(f, ke, rf, n=100):
+    f = dc.replace(f, beta=0.8, crp=ke - (rf + 0.8 * 0.05))
+    with contextlib.redirect_stdout(io.StringIO()):
+        c = FI.co_escenario(FI.construir_co(f, rf), f.escenarios[1])
+        return FI.valor_v2(c, f.escenarios[1], n, K_RD, K_SGA)
+
+
+def diagnostico():
+    rf = rates.rf10()[0]
+    lo, hi = 0.05, 0.15
+    for _ in range(40):   # costo del capital propio que iguala el valor esperado al precio
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _valor(FICHA, 20, mid, rf) > FICHA.precio else (lo, mid)
+    ke_impl = (lo + hi) / 2
+    pct, num = P.pct, P.num
+    filas_b = "".join(f"<tr><td>{t}</td><td class='r num'>{num(b, 2)}</td></tr>" for t, b in sorted(BETAS.items(), key=lambda x: -x[1]))
+    filas_k = "".join(f"<tr><td>{n}</td><td class='r num'>{pct(k, 1)}</td><td class='r num'>{num(_valor(FICHA, 20, k, rf))}</td></tr>"
+                      for n, k in [("Convención (beta de la industria)", rf + min(BETA_IND, 1.8) * 0.05),
+                                   ("Beta 1,0", rf + 0.05), ("Beta 0,8 (piso)", rf + 0.04), ("8%", 0.08), ("7%", 0.07)])
+    pp = [(k, _base_perpetua(FICHA, k, rf)) for k in (rf + min(BETA_IND, 1.8) * 0.05, rf + 0.04)]
+    html = f"""<section class="panel"><h3>¿El modelo se queda corto con un monopolio?</h3>
+  <p><b>1. Beta de la industria.</b> Mediana de {len(BETAS)} pares de equipos para semiconductores: <b>{num(BETA_IND, 2)}</b> (ASML
+    1,84). El mercado trata a toda la industria como cíclica, así que usar la beta de la industria casi no cambia el WACC.</p>
+  <div class="scroll"><table><thead><tr><th>Par</th><th class="r">Beta 60 meses</th></tr></thead><tbody>{filas_b}</tbody></table></div>
+  <p><b>2. ¿Qué costo de capital exige el precio?</b> Con estos escenarios y 20 años de ventaja, el valor esperado iguala a
+    US${num(FICHA.precio)} con un costo del capital propio de <b>{pct(ke_impl, 1)}</b>: apenas {pct(ke_impl - rf, 1)} sobre el bono
+    del Tesoro ({pct(rf, 2)}). Es, aproximadamente, el retorno anual que deja comprar hoy si se cumplen los escenarios.</p>
+  <div class="scroll"><table><thead><tr><th>Costo del capital propio</th><th class="r">Ke</th><th class="r">Valor esperado</th></tr></thead>
+    <tbody>{filas_k}</tbody></table></div>
+  <p><b>3. Monopolio para siempre.</b> Si la ventaja no se termina nunca (100 años de crecimiento de 4% con retornos altos, en lugar
+    del residual sin crecimiento), el escenario base vale US${num(pp[0][1])} con el WACC de la convención y US${num(pp[1][1])} con
+    beta 0,8. La duración de la ventaja no es lo que falta: falta crecimiento o un costo de capital mucho menor.</p>
+  <p><b>4. El P/E de 22x contra su promedio de 32x.</b> El promedio de 10 años se formó con el bono a ~2,95% (0,9% en 2020); hoy
+    está en {pct(rf, 2)}. El rendimiento de las ganancias (1/P/E) era 3,1% contra 2,95% del bono (+0,15 pp); hoy es 4,5% contra
+    {pct(rf, 2)} ({pct(1 / 22 - rf, 1)}): contra la tasa, ASML no está más barata que su promedio. Además, el P/E bajó de ~49x a 22x
+    porque el precio cayó 31% desde junio (US$1.989) mientras la ganancia esperada subió ~55%: es un múltiplo sobre ganancias de pico
+    de ciclo (margen EBIT de 44% en el 3T26 contra 24-36% histórico).</p>
+</section>"""
+    return html, ke_impl
+
+
 def main():
+    extra, ke = diagnostico()
+    print("beta industria", round(BETA_IND, 2), "Ke implícito", round(ke, 4))
     return I.publicar(FICHA, "ASML v2",
                       "Ficha completa con la versión 2 del método. Monopolio en EUV con costos de cambio documentados: la regla "
                       "de ROIC (mediana 36% en 10 años) más la ventaja da 20 años de horizonte en el base (10 bajista, 25 alcista). "
-                      "Escenarios con trayectorias explícitas que incluyen el ciclo; intangibles (I+D) en el residual.",
+                      "Escenarios con trayectorias explícitas que incluyen el ciclo; intangibles (I+D) en el residual. Beta de la "
+                      "industria por ventaja documentada.",
                       COMP, VIG, ventaja="costos_cambio", nota_ventaja="Monopolio EUV: costos de cambio documentados",
-                      fecha="03-12-2026")
+                      fecha="03-12-2026", extra_html=extra)
 
 
 if __name__ == "__main__":

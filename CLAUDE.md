@@ -15,7 +15,8 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - FCF = NOPAT - inversión incremental, con inversión = tasa x ΔVentas.
 - Residual de Rappaport: NOPAT_N / WACC, sin crecimiento después del horizonte (v1: 10 años; v2: CAP por regla de ROIC,
   con intangibles a nivel de mantenimiento en el residual; ver PREREGISTRO_V2.md).
-- WACC: Rf (UST 10 años) + beta 5 años (acotada 0,8-1,8) x ERP 5% + prima riesgo país.
+- WACC: Rf (UST 10 años) + beta 5 años (acotada 0,8-1,8) x ERP 5% + prima riesgo país. En compañías con ventaja
+  documentada (CAP >= 20) se usa la beta mediana de la industria (pares, 60 meses vs SPY; `src/betas.py`).
 - Modelos: FCF (estándar), RAMP (margen converge a objetivo), EQUITY (bancos y generadores sobre
   utilidad o FCF ajustado de guía, ROE incremental).
 - Base rates: CAGR de ventas a 10 años (SEC frames), por tamaño y crecimiento previo.
@@ -51,6 +52,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - `src/v2_datos.py` / `src/v2_calculo.py` / `src/v2_pagina.py` / `src/excel_v2.py`: versión 2 para las 29 compañías (resultados/v2/).
 - `src/burry.py` / `src/fichas_burry.py` / `src/burry_final.py`: portafolio de Burry con la versión 2 (resultados/burry/).
 - `src/individual.py`: armador de fichas individuales v2 (página, Excel, JSON en resultados/<ticker>/); `src/cohr.py`, `src/asml.py` lo usan.
+- `src/betas.py`: beta de la industria (mediana de pares, 60 meses vs SPY, precios de Yahoo).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.
 
