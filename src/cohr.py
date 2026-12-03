@@ -3,19 +3,9 @@
 Fuentes: TradingView (1-dic-2026) y resultados/cohr/research_COHR.md. Escenarios y probabilidades: BORRADOR.
 Uso: python cohr.py
 """
-import contextlib
-import io
-import json
-import os
+import individual as I
+from ficha import Escenario as S, Ficha
 
-import excel_v2 as X
-import piloto as P
-import rates
-import v2_datos as V
-from ficha import Escenario as S, Ficha, calcular_v2
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "resultados", "cohr")
 B, M = 1e9, 1e6
 
 FICHA = Ficha(
@@ -47,44 +37,10 @@ VIG = {"COHR": ["Ventas vs guía (US$2.550-2.750 M en el 2T; trimestre de US$3 m
 
 
 def main():
-    rf = rates.rf10()[0]
-    with contextlib.redirect_stdout(io.StringIO()):
-        m = V.metricas("COHR", FICHA.tasa)
-    cap, mot = V.cap_regla(m, None)
-    r = calcular_v2(FICHA, rf, cap, m["k_rd"], m["k_sga"])
-    r["v2"].update(roic=m["roic_mediano"], motivo_cap=mot, ventaja="")
-    os.makedirs(OUT, exist_ok=True)
-    X.build([FICHA], [r], rf, os.path.join(OUT, "cohr_ficha_v2.xlsx"))
-    v2 = r["v2"]
-    with open(os.path.join(OUT, "cohr.json"), "w") as fh:
-        json.dump(dict(rf=rf, cap=cap, motivo_cap=mot, k_rd=m["k_rd"], k_sga=m["k_sga"], roic=m["roic_mediano"],
-                       v1=dict(valor=r["valor_esperado"], upside=r["upside_esperado"], veredicto=r["veredicto"]),
-                       v2=dict(valor=v2["valor_esperado"], upside=v2["upside_esperado"], veredicto=v2["veredicto"],
-                               mifp=v2["mifp"], escenarios=v2["escenarios"])), fh, indent=1, default=str)
-    panel = P.tab(FICHA, r, {}, COMP, VIG, OUT).replace('hidden', '', 1)
-    estilo = open(os.path.join(ROOT, "src", "q1_final.py")).read().split("<style>{P.ESTILO}")[1].split("</style>")[0].replace("{{", "{").replace("}}", "}")
-    html = f"""<title>Coherent v2</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<style>{P.ESTILO}{estilo}.panel.v2 {{ border-color: var(--accent); }}</style>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Expectations Investing · versión 2 · 01-12-2026</div>
-    <h1>Coherent (COHR)</h1>
-    <p class="lede">Ficha completa con la versión 2 del método: escenarios con trayectorias explícitas (el consenso de +58% para el
-      FY27 es crecimiento orgánico por transceptores para IA), horizonte de ventaja por la regla de ROIC e intangibles en el residual.
-      Rf {P.pct(rf, 2)}.</p>
-  </header>
-  {panel}
-</div>
-"""
-    with open(os.path.join(OUT, "cohr.html"), "w") as fh:
-        fh.write(html)
-    print("CAP", cap, mot, "k", m["k_rd"], m["k_sga"])
-    print("v1", round(r["valor_esperado"], 1), round(r["upside_esperado"], 3), r["veredicto"], "g_impl", r.get("g_impl"), "mifp", r.get("mifp_base"))
-    print("v2", round(v2["valor_esperado"], 1), round(v2["upside_esperado"], 3), v2["veredicto"], "mifp", v2["mifp"])
-    for e in v2["escenarios"]:
-        print(e)
+    return I.publicar(FICHA, "Coherent v2",
+                      "Ficha completa con la versión 2 del método: escenarios con trayectorias explícitas (el consenso de +58% "
+                      "para el FY27 es crecimiento orgánico por transceptores para IA), horizonte de ventaja por la regla de ROIC "
+                      "e intangibles en el residual.", COMP["COHR"], VIG["COHR"])
 
 
 if __name__ == "__main__":
