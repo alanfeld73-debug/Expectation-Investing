@@ -35,14 +35,14 @@ FLUJOS = {"revenue", "ebit", "pretax", "interest", "rd", "sga", "sm", "ga"}
 FORMS = {"10-K", "10-K/A", "20-F", "20-F/A", "40-F", "40-F/A"}
 
 
-def _serie(facts, campo, moneda):
+def _serie(facts, campo, moneda, as_of=None):
     """{año fiscal (cierre): valor}: une los tags por año (gana el de mayor prioridad que tenga dato ese año)."""
     total = {}
     for tax, tag in TAGS[campo]:
         items = facts.get(tax, {}).get(tag, {}).get("units", {}).get(moneda, [])
         out = {}
         for x in items:
-            if x.get("form") not in FORMS:
+            if x.get("form") not in FORMS or (as_of is not None and x["filed"] > as_of):
                 continue
             if campo in FLUJOS:
                 if "start" not in x:
@@ -68,7 +68,8 @@ def _moneda(facts):
     return "USD"
 
 
-def metricas(ticker, tasa=0.21):
+def metricas(ticker, tasa=0.21, as_of=None):
+    """as_of (AAAA-MM-DD): solo datos presentados hasta esa fecha (sin look-ahead)."""
     c = sec.cik(ticker)
     if c is None:
         return None
@@ -77,7 +78,7 @@ def metricas(ticker, tasa=0.21):
     except Exception:
         return None
     mon = _moneda(facts)
-    s = {k: _serie(facts, k, mon) for k in TAGS}
+    s = {k: _serie(facts, k, mon, as_of) for k in TAGS}
     anios = sorted(s["revenue"])[-10:]
     roics = []
     for y in anios:
@@ -101,7 +102,8 @@ def metricas(ticker, tasa=0.21):
         sga = s["sga"].get(y) or ((s["sm"].get(y) or 0.0) + (s["ga"].get(y) or 0.0))
         # Control de antigüedad: con el último ejercicio de hace más de 2 años (p.ej. NBIS, datos de la época de Yandex)
         # la intensidad no representa a la compañía actual y queda en 0.
-        reciente = dt.date.fromisoformat(y) >= dt.date.today() - dt.timedelta(days=730)
+        hoy = dt.date.fromisoformat(as_of) if as_of else dt.date.today()
+        reciente = dt.date.fromisoformat(y) >= hoy - dt.timedelta(days=730)
         if v and v > 0 and reciente:
             out.update(k_rd=rd / v, k_sga=0.30 * sga / v, fy=y)
         else:

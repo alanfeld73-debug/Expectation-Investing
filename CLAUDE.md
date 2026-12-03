@@ -52,6 +52,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - `src/v2_datos.py` / `src/v2_calculo.py` / `src/v2_pagina.py` / `src/excel_v2.py`: versión 2 para las 29 compañías (resultados/v2/).
 - `src/burry.py` / `src/fichas_burry.py` / `src/burry_final.py`: portafolio de Burry con la versión 2 (resultados/burry/).
 - `src/individual.py`: armador de fichas individuales v2 (página, Excel, JSON en resultados/<ticker>/); `src/cohr.py`, `src/asml.py` lo usan.
+- `src/asml_pit.py` / `src/asml_pit_perfecto.py`: prueba point-in-time de ASML (¿el método castiga a los monopolios?).
 - `src/betas.py`: beta de la industria (mediana de pares, 60 meses vs SPY, precios de Yahoo).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.
@@ -65,6 +66,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - Generadores (CEG, VST, TLN): EBIT GAAP distorsionado por MTM de coberturas -> guía ajustada.
 - Ítems no recurrentes y M&A distorsionan TTM y consenso -> overrides documentados.
 - El residual castiga franquicias de ventaja larga (V, UBER): mirar MIFP.
+- Escenarios mecánicos con reversión a la media subestiman monopolios que siguen creciendo (prueba ASML 2014-2026).
 - Base rates con sesgo de supervivencia.
 - Microcaps con datos de TradingView sin validar.
 

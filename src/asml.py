@@ -96,8 +96,53 @@ def diagnostico():
     return html, ke_impl
 
 
+def pit_html():
+    """Panel con la prueba point-in-time (asml_pit.py y asml_pit_perfecto.py)."""
+    import json
+    import os
+    import pandas as pd
+    base = os.path.join(I.ROOT, "resultados", "asml")
+    if not os.path.exists(os.path.join(base, "asml_pit.csv")):
+        return ""
+    D = pd.read_csv(os.path.join(base, "asml_pit.csv"))
+    pf = json.load(open(os.path.join(base, "asml_pit_perfecto.json")))
+    pct, num = P.pct, P.num
+    fmt = lambda x: "—" if pd.isna(x) else f'<span class="{"pos" if x >= 0 else "neg"}">{pct(x)}</span>'
+    filas = "".join(
+        f"<tr><td>{r.fecha}</td><td>{r.tipo}</td><td class='r num'>{num(r.precio)}</td><td class='r num'>{num(r.pe_trailing, 0)}x</td>"
+        f"<td class='r num'>{pct(r.roic_mediano)}</td><td class='r num'>{int(r.cap_regla)}</td><td class='r num'>{fmt(r.upside_regla)}</td>"
+        f"<td class='r num'>{fmt(r.upside_cap20)}</td><td class='r num'>{fmt(r.exceso_12m)}</td><td class='r num'>{fmt(r.exceso_36m)}</td></tr>"
+        for r in D.itertuples())
+    filas_pf = "".join(
+        f"<tr><td>{k}</td><td class='r num'>{num(v['precio'])}</td><td class='r num'>{pct(v['cagr'], 1)}</td><td class='r num'>{pct(v['margen'], 1)}</td>"
+        + "".join(f"<td class='r num'>{fmt(x['upside'])}</td>" for x in v["res"][:2]) + f"<td class='r num'>{fmt(v['exceso36'])}</td></tr>"
+        for k, v in pf.items())
+    n36 = D.exceso_36m.notna().sum()
+    gana = int((D.exceso_36m > 0).sum())
+    return f"""<section class="panel"><h3>Prueba histórica: ¿el método castiga a los monopolios?</h3>
+  <p>El mismo modelo v2 en fechas pasadas, solo con datos presentados a la SEC hasta cada fecha y escenarios mecánicos (crecimiento =
+    CAGR de ventas de 5 años con desaceleración a 4%; margen p25 / mediana / p75 de 10 años). Reglas fijadas antes de ver resultados
+    (src/asml_pit.py).</p>
+  <div class="scroll"><table><thead><tr><th>Fecha</th><th>Momento</th><th class="r">Precio</th><th class="r">P/E hist.</th>
+    <th class="r">ROIC med.</th><th class="r">CAP regla</th><th class="r">Upside (regla)</th><th class="r">Upside (CAP 20)</th>
+    <th class="r">vs SPY 1 año</th><th class="r">vs SPY 3 años</th></tr></thead><tbody>{filas}</tbody></table></div>
+  <p><b>El modelo dijo "cara" en las {len(D)} fechas</b>, y ASML le ganó al SPY a 3 años en {gana} de {n36}. La regla v2 tampoco
+    habría reconocido el monopolio: hasta 2024 el ROIC mediano (con el goodwill de Cymer) daba 16-19% y CAP 10.</p>
+  <p><b>¿Falló el pronóstico o la valuación?</b> Con las ventas y márgenes que efectivamente ocurrieron (2026: guía; después, el
+    escenario base actual), la misma maquinaria da:</p>
+  <div class="scroll"><table><thead><tr><th>Fecha</th><th class="r">Precio</th><th class="r">CAGR ventas 10 años</th><th class="r">Margen prom.</th>
+    <th class="r">Upside CAP 10</th><th class="r">Upside CAP 20</th><th class="r">vs SPY 3 años</th></tr></thead><tbody>{filas_pf}</tbody></table></div>
+  <p><b>Lectura.</b> Con el futuro correcto, el modelo habría dicho "barata" (+109% a +122% en 2016-2019). El error estuvo en el
+    pronóstico mecánico, que supone que el crecimiento y el margen vuelven a la media: ASML creció 18% anual 2015-2025 y subió el
+    margen de 22% a 35%. Para un monopolio, la reversión a la media es el supuesto equivocado. Hoy, si ASML repitiera la década
+    (18% anual por 10 años, margen de 42%, 20 años de ventaja) valdría ~US$1.800 (+33%); con 15% anual, ~US$1.260 (-7%). El precio
+    descuenta, en los hechos, ~16% anual por 10 años; el escenario base de la ficha supone 8,5%.</p>
+</section>"""
+
+
 def main():
     extra, ke = diagnostico()
+    extra += pit_html()
     print("beta industria", round(BETA_IND, 2), "Ke implícito", round(ke, 4))
     return I.publicar(FICHA, "ASML v2",
                       "Ficha completa con la versión 2 del método. Monopolio en EUV con costos de cambio documentados: la regla "
