@@ -1,0 +1,23 @@
+{
+ "fecha_armado": "2026-12-03",
+ "ultima_fecha": "2026-12-03",
+ "dias": 0,
+ "retorno": {
+  "Cartera calidad + upside": -0.0020000000000000018,
+  "Universo de calidad (pesos iguales)": -0.0020000000000000018,
+  "SPY": 0.0,
+  "RSP": 0.0
+ },
+ "faltan": {
+  "Cartera calidad + upside": [],
+  "Universo de calidad (pesos iguales)": []
+ },
+ "curva": {
+  "2026-12-03": {
+   "Cartera calidad + upside": 0.998,
+   "Universo de calidad (pesos iguales)": 0.998,
+   "SPY": 1.0,
+   "RSP": 1.0
+  }
+ }
+}

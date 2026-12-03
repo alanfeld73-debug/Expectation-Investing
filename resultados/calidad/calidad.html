@@ -1,0 +1,158 @@
+<title>Calidad + upside</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: encabezado con veredicto, fila de conteos que filtran, quintiles + sectores, tabla completa. */
+:root {
+  --bg: #f6f7fa; --surface: #ffffff; --ink: #141a2a; --muted: #5b6478; --line: #dfe3ec;
+  --accent: #1f3864; --accent-soft: #e6ebf5;
+  --buy: #1d7a46; --buy-bg: #dff3e6; --hold: #8a5a00; --hold-bg: #fbefd2;
+  --sell: #b0263a; --sell-bg: #fbe3e6; --rev: #4d5566; --rev-bg: #e8eaef; --na: #8a90a0;
+  --f-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 75ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-family: var(--f-num); font-weight: 500; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* Conteos */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.count { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: left;
+  cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-left: 4px solid var(--c); }
+.count:hover { border-color: var(--c); }
+.count[aria-pressed="true"] { background: var(--cbg); border-color: var(--c); }
+.count .n { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--c); }
+.count .l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.count .d { font-size: 12px; color: var(--muted); }
+.c-COMPRA { --c: var(--buy); --cbg: var(--buy-bg); } .c-MANTENER { --c: var(--hold); --cbg: var(--hold-bg); }
+.c-VENTA { --c: var(--sell); --cbg: var(--sell-bg); } .c-REVISAR { --c: var(--rev); --cbg: var(--rev-bg); }
+.c-SIN { --c: var(--na); --cbg: var(--rev-bg); }
+/* Paneles */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+svg text { fill: var(--muted); font-family: var(--f-num); font-size: 11px; }
+svg .lbl { fill: var(--ink); font-family: var(--f-ui); font-size: 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+td.r, th.r { text-align: right; }
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filters input { flex: 1 1 220px; }
+.filters label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tabla th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+#tabla th[aria-sort="ascending"]::after { content: " ▲"; } #tabla th[aria-sort="descending"]::after { content: " ▼"; }
+#tabla tbody tr { cursor: pointer; }
+#tabla tbody tr:hover td { background: var(--accent-soft); }
+.tk { font-family: var(--f-num); font-weight: 500; }
+.nm { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px;
+  color: var(--c); background: var(--cbg); }
+.neg { color: var(--sell); } .pos { color: var(--buy); }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-family: var(--f-num);
+  font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.q1 { background: var(--buy-bg); color: var(--buy); font-weight: 600; } .q5 { background: var(--sell-bg); color: var(--sell); }
+tr.detail td { white-space: normal; background: var(--bg); color: var(--muted); font-size: 12.5px; }
+.tablewrap { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prereg { max-width: 100%; }
+.prereg h3 { font-size: 14px; margin: 18px 0 6px; color: var(--accent); }
+.prereg p, .prereg li { max-width: 92ch; color: var(--ink); }
+.prereg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.prereg code { font-family: var(--f-num); font-size: 12px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+table.md { margin: 6px 0; width: auto; } table.md td, table.md th { white-space: normal; }
+.foot { font-size: 12px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count:last-child { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); }
+.tabbtn { font-family: var(--f-num); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); text-decoration: none; background: var(--surface); }
+.tabbtn[aria-current="page"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.tabpanel { display: grid; gap: 20px; } .tabpanel[hidden] { display: none !important; }
+.chart-esc { max-width: 680px; }
+.tabhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
+.co { font-size: 26px; margin: 2px 0 0; } .co .tk { color: var(--muted); font-size: 18px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 18px; } .kpis div { display: grid; gap: 2px; }
+.kpis span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpis b { font-size: 20px; font-weight: 500; }
+.panel h3 { font-size: 15px; margin: 0 0 10px; } .panel ul { padding-left: 18px; margin: 0; display: grid; gap: 6px; }
+td.tesis { white-space: normal; min-width: 260px; color: var(--muted); font-size: 12.5px; }
+details.research summary { cursor: pointer; font-weight: 600; }
+details.research h3 { font-size: 14px; margin: 16px 0 6px; color: var(--accent); }
+details.research h4 { font-size: 13px; margin: 12px 0 4px; }
+details.research p, details.research li { max-width: 95ch; font-size: 13px; }
+.funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.funnel div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.funnel b { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--accent); }
+.funnel span { font-size: 12px; color: var(--muted); }
+.callout { border-left: 4px solid var(--hold); background: var(--hold-bg); border-radius: 10px; padding: 12px 16px; }
+.callout p { margin: 0; max-width: 90ch; }
+a.tk { color: var(--accent); font-family: var(--f-num); }
+@media (max-width: 760px) { .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+ .wrapt td,.wrapt th{white-space:normal}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Expectations Investing · estrategia pre-registrada · armada el 2026-12-03</div>
+    <h1>Calidad + upside</h1>
+    <p class="lede">Cartera sistemática: entre las franquicias del S&amp;P 500 (ROIC mediano ≥ 20% sostenido), el tercio con mayor
+      brecha entre el valor del modelo y el precio, con pesos iguales. Se sigue hacia adelante contra SPY, RSP y el universo de
+      calidad, sin cambiar reglas (PREREGISTRO_CALIDAD.md). Rebalanceo anual en diciembre; evaluación formal en diciembre de 2029.</p>
+  </header>
+  <div class="funnel">
+    <div><b>82</b><span>Franquicias en el universo</span></div>
+    <div><b>28</b><span>En la cartera (tercio de mayor brecha)</span></div>
+    <div><b>0</b><span>Días de seguimiento (al 2026-12-03)</span></div>
+    <div><b>-0,2%</b><span>Cartera menos SPY</span></div>
+  </div>
+  <section class="panel"><h3>Seguimiento</h3>
+    <div class="scroll"><table class="wrapt"><thead><tr><th>Desde el 2026-12-03</th><th class="r">Retorno total</th></tr></thead><tbody><tr><td>Cartera calidad + upside</td><td class='r num'><span class="neg">-0,2%</span></td></tr><tr><td>Universo de calidad (pesos iguales)</td><td class='r num'><span class="neg">-0,2%</span></td></tr><tr><td>SPY</td><td class='r num'><span class="pos">0,0%</span></td></tr><tr><td>RSP</td><td class='r num'><span class="pos">0,0%</span></td></tr></tbody></table></div>
+    <p class="note">Precios ajustados por dividendos (Yahoo); la cartera y el universo descuentan 20 pb de entrada. Para actualizar:
+      python src/calidad_seguimiento.py y python src/calidad_pagina.py.</p></section>
+  <section class="panel"><h3>Por qué esta estrategia</h3>
+    <p>En el backtest v3 (2015-2026, datos point-in-time) esta misma regla rindió <b>17,2%</b> anual contra
+      14,0% del universo de franquicias, 13,1% del SPY y 10,8% del RSP, con
+      alfa de 3,4% (t = 2,74) contra Fama-French 5 + momentum. Fue un hallazgo
+      no buscado sobre datos ya vistos: por eso se valida solo hacia adelante.</p>
+    <p><b>Criterio de éxito a 3 años (fijado hoy):</b> retorno acumulado neto mayor que SPY y que RSP, y mayor que el universo de
+      calidad con pesos iguales.</p></section>
+  <section class="panel"><h3>La cartera (28 acciones, 3,6% cada una)</h3>
+    <div class="scroll"><table><thead><tr><th>Ticker</th><th>Compañía</th><th>Sector</th><th class="r">Precio de entrada</th>
+      <th class="r">Brecha</th><th class="r">ROIC mediano</th><th class="r">CAP</th><th class="r">Crec. año 1</th><th class="r">Margen EBIT</th>
+      <th class="r">WACC</th></tr></thead><tbody><tr><td><b>FICO</b></td><td>Fair Isaac</td><td>Information Technology</td><td class='r num'>653,50</td><td class='r num'><span class="pos">180,9%</span></td><td class='r num'>40%</td><td class='r num'>15</td><td class='r num'>27,3%</td><td class='r num'>50%</td><td class='r num'>9,9%</td></tr><tr><td><b>LULU</b></td><td>Lululemon Athletica</td><td>Consumer Discretionary</td><td class='r num'>103,75</td><td class='r num'><span class="pos">134,9%</span></td><td class='r num'>42%</td><td class='r num'>20</td><td class='r num'>4,9%</td><td class='r num'>20%</td><td class='r num'>10,3%</td></tr><tr><td><b>DECK</b></td><td>Deckers Brands</td><td>Consumer Discretionary</td><td class='r num'>80,70</td><td class='r num'><span class="pos">110,0%</span></td><td class='r num'>43%</td><td class='r num'>20</td><td class='r num'>9,8%</td><td class='r num'>23%</td><td class='r num'>10,3%</td></tr><tr><td><b>ZTS</b></td><td>Zoetis</td><td>Health Care</td><td class='r num'>77,90</td><td class='r num'><span class="pos">47,6%</span></td><td class='r num'>24%</td><td class='r num'>15</td><td class='r num'>2,3%</td><td class='r num'>38%</td><td class='r num'>8,2%</td></tr><tr><td><b>INTU</b></td><td>Intuit</td><td>Information Technology</td><td class='r num'>267,30</td><td class='r num'><span class="pos">46,1%</span></td><td class='r num'>21%</td><td class='r num'>15</td><td class='r num'>13,9%</td><td class='r num'>27%</td><td class='r num'>9,6%</td></tr><tr><td><b>META</b></td><td>Meta Platforms</td><td>Communication Services</td><td class='r num'>633,04</td><td class='r num'><span class="pos">40,4%</span></td><td class='r num'>31%</td><td class='r num'>20</td><td class='r num'>22,2%</td><td class='r num'>41%</td><td class='r num'>8,9%</td></tr><tr><td><b>PAYX</b></td><td>Paychex</td><td>Industrials</td><td class='r num'>114,28</td><td class='r num'><span class="pos">38,7%</span></td><td class='r num'>40%</td><td class='r num'>20</td><td class='r num'>16,9%</td><td class='r num'>39%</td><td class='r num'>9,4%</td></tr><tr><td><b>ADBE</b></td><td>Adobe Inc.</td><td>Information Technology</td><td class='r num'>217,67</td><td class='r num'><span class="pos">37,8%</span></td><td class='r num'>35%</td><td class='r num'>20</td><td class='r num'>10,5%</td><td class='r num'>37%</td><td class='r num'>11,2%</td></tr><tr><td><b>BKNG</b></td><td>Booking Holdings</td><td>Consumer Discretionary</td><td class='r num'>148,31</td><td class='r num'><span class="pos">21,7%</span></td><td class='r num'>28%</td><td class='r num'>15</td><td class='r num'>13,4%</td><td class='r num'>33%</td><td class='r num'>9,8%</td></tr><tr><td><b>HPQ</b></td><td>HP Inc.</td><td>Information Technology</td><td class='r num'>31,57</td><td class='r num'><span class="pos">4,1%</span></td><td class='r num'>71%</td><td class='r num'>20</td><td class='r num'>3,2%</td><td class='r num'>6%</td><td class='r num'>10,1%</td></tr><tr><td><b>FDS</b></td><td>FactSet</td><td>Financials</td><td class='r num'>323,80</td><td class='r num'><span class="neg">-3,7%</span></td><td class='r num'>25%</td><td class='r num'>15</td><td class='r num'>6,7%</td><td class='r num'>28%</td><td class='r num'>8,6%</td></tr><tr><td><b>ACN</b></td><td>Accenture</td><td>Information Technology</td><td class='r num'>246,01</td><td class='r num'><span class="neg">-15,4%</span></td><td class='r num'>31%</td><td class='r num'>20</td><td class='r num'>6,5%</td><td class='r num'>15%</td><td class='r num'>11,3%</td></tr><tr><td><b>DPZ</b></td><td>Domino's</td><td>Consumer Discretionary</td><td class='r num'>350,16</td><td class='r num'><span class="neg">-15,9%</span></td><td class='r num'>69%</td><td class='r num'>20</td><td class='r num'>5,0%</td><td class='r num'>19%</td><td class='r num'>9,1%</td></tr><tr><td><b>YUM</b></td><td>Yum! Brands</td><td>Consumer Discretionary</td><td class='r num'>165,02</td><td class='r num'><span class="neg">-18,1%</span></td><td class='r num'>43%</td><td class='r num'>20</td><td class='r num'>8,8%</td><td class='r num'>31%</td><td class='r num'>9,2%</td></tr><tr><td><b>AZO</b></td><td>AutoZone</td><td>Consumer Discretionary</td><td class='r num'>3.151,13</td><td class='r num'><span class="neg">-19,2%</span></td><td class='r num'>38%</td><td class='r num'>20</td><td class='r num'>7,4%</td><td class='r num'>18%</td><td class='r num'>9,5%</td></tr><tr><td><b>ALLE</b></td><td>Allegion</td><td>Industrials</td><td class='r num'>190,95</td><td class='r num'><span class="neg">-19,7%</span></td><td class='r num'>21%</td><td class='r num'>15</td><td class='r num'>7,8%</td><td class='r num'>21%</td><td class='r num'>8,6%</td></tr><tr><td><b>MSFT</b></td><td>Microsoft</td><td>Information Technology</td><td class='r num'>468,27</td><td class='r num'><span class="neg">-20,7%</span></td><td class='r num'>38%</td><td class='r num'>20</td><td class='r num'>17,8%</td><td class='r num'>47%</td><td class='r num'>11,6%</td></tr><tr><td><b>GRMN</b></td><td>Garmin</td><td>Consumer Discretionary</td><td class='r num'>290,03</td><td class='r num'><span class="neg">-21,0%</span></td><td class='r num'>23%</td><td class='r num'>15</td><td class='r num'>15,1%</td><td class='r num'>26%</td><td class='r num'>9,3%</td></tr><tr><td><b>GOOG</b></td><td>Alphabet Inc. (Class C)</td><td>Communication Services</td><td class='r num'>288,42</td><td class='r num'><span class="neg">-21,3%</span></td><td class='r num'>30%</td><td class='r num'>20</td><td class='r num'>15,1%</td><td class='r num'>32%</td><td class='r num'>8,9%</td></tr><tr><td><b>GOOGL</b></td><td>Alphabet Inc. (Class A)</td><td>Communication Services</td><td class='r num'>291,90</td><td class='r num'><span class="neg">-22,2%</span></td><td class='r num'>30%</td><td class='r num'>20</td><td class='r num'>15,1%</td><td class='r num'>32%</td><td class='r num'>8,9%</td></tr><tr><td><b>LOW</b></td><td>Lowe's</td><td>Consumer Discretionary</td><td class='r num'>236,91</td><td class='r num'><span class="neg">-23,3%</span></td><td class='r num'>27%</td><td class='r num'>15</td><td class='r num'>3,1%</td><td class='r num'>12%</td><td class='r num'>8,2%</td></tr><tr><td><b>CPRT</b></td><td>Copart</td><td>Industrials</td><td class='r num'>28,16</td><td class='r num'><span class="neg">-24,0%</span></td><td class='r num'>25%</td><td class='r num'>15</td><td class='r num'>0,4%</td><td class='r num'>35%</td><td class='r num'>9,6%</td></tr><tr><td><b>VEEV</b></td><td>Veeva Systems</td><td>Health Care</td><td class='r num'>268,16</td><td class='r num'><span class="neg">-24,6%</span></td><td class='r num'>63%</td><td class='r num'>20</td><td class='r num'>16,3%</td><td class='r num'>29%</td><td class='r num'>9,1%</td></tr><tr><td><b>ROL</b></td><td>Rollins, Inc.</td><td>Industrials</td><td class='r num'>37,69</td><td class='r num'><span class="neg">-26,0%</span></td><td class='r num'>23%</td><td class='r num'>15</td><td class='r num'>11,0%</td><td class='r num'>19%</td><td class='r num'>8,9%</td></tr><tr><td><b>LRCX</b></td><td>Lam Research</td><td>Information Technology</td><td class='r num'>212,60</td><td class='r num'><span class="neg">-27,0%</span></td><td class='r num'>50%</td><td class='r num'>20</td><td class='r num'>26,0%</td><td class='r num'>35%</td><td class='r num'>11,6%</td></tr><tr><td><b>LII</b></td><td>Lennox International</td><td>Industrials</td><td class='r num'>360,35</td><td class='r num'><span class="neg">-28,8%</span></td><td class='r num'>34%</td><td class='r num'>20</td><td class='r num'>-2,7%</td><td class='r num'>20%</td><td class='r num'>9,4%</td></tr><tr><td><b>ULTA</b></td><td>Ulta Beauty</td><td>Consumer Discretionary</td><td class='r num'>648,20</td><td class='r num'><span class="neg">-29,6%</span></td><td class='r num'>32%</td><td class='r num'>20</td><td class='r num'>9,7%</td><td class='r num'>12%</td><td class='r num'>10,1%</td></tr><tr><td><b>CLX</b></td><td>Clorox</td><td>Consumer Staples</td><td class='r num'>111,94</td><td class='r num'><span class="neg">-30,2%</span></td><td class='r num'>24%</td><td class='r num'>15</td><td class='r num'>0,2%</td><td class='r num'>16%</td><td class='r num'>8,1%</td></tr></tbody></table></div>
+    <p class="note">Brecha = valor del modelo sistemático / precio - 1 (crecimiento del último ejercicio con desaceleración al base
+      rate, margen actual, sin escenarios investigados). No es la ficha completa: LULU, ADBE, DECK y ZTS tienen ficha investigada
+      con resultados distintos. Alphabet entra con sus dos clases (GOOG y GOOGL), como en el backtest: pesa el doble.</p></section>
+  <section class="panel"><h3>Sectores</h3>
+    <div class="scroll"><table><thead><tr><th>Sector</th><th class="r">En cartera</th><th class="r">Peso</th><th class="r">En el universo</th></tr></thead>
+      <tbody><tr><td>Consumer Discretionary</td><td class='r num'>9</td><td class='r num'>32%</td><td class='r num'>17</td></tr><tr><td>Information Technology</td><td class='r num'>7</td><td class='r num'>25%</td><td class='r num'>20</td></tr><tr><td>Industrials</td><td class='r num'>5</td><td class='r num'>18%</td><td class='r num'>17</td></tr><tr><td>Communication Services</td><td class='r num'>3</td><td class='r num'>11%</td><td class='r num'>4</td></tr><tr><td>Health Care</td><td class='r num'>2</td><td class='r num'>7%</td><td class='r num'>10</td></tr><tr><td>Consumer Staples</td><td class='r num'>1</td><td class='r num'>4%</td><td class='r num'>8</td></tr><tr><td>Financials</td><td class='r num'>1</td><td class='r num'>4%</td><td class='r num'>5</td></tr></tbody></table></div></section>
+  <section class="panel"><h3>Resto del universo de calidad (fuera de la cartera)</h3><p class="note" style="white-space:normal">AOS (-30%), TPL (-31%), NKE (-32%), V (-34%), PM (-34%), MSCI (-35%), WSM (-36%), ADP (-37%), BBY (-38%), LMT (-38%), TJX (-38%), HUM (-40%), MO (-41%), MNST (-41%), NTAP (-43%), CSCO (-45%), ANET (-45%), ROST (-46%), HD (-46%), OTIS (-46%), KMB (-47%), MAS (-48%), MCO (-48%), REGN (-49%), EW (-49%), AAPL (-51%), IDXX (-51%), ORLY (-52%), ALGN (-52%), EXPD (-54%), MA (-54%), FAST (-56%), ITW (-57%), MSI (-58%), MTD (-59%), GWW (-61%), KLAC (-61%), CL (-62%), ISRG (-65%), FTNT (-66%), HSY (-66%), ROK (-66%), CDNS (-68%), MPWR (-69%), AMAT (-69%), TXN (-69%), COST (-69%), QCOM (-70%), CHRW (-72%), ODFL (-74%), SBUX (-78%), TER (-80%), WAT (-81%), OMC (-98%)</p></section>
+</div>
