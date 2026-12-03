@@ -53,6 +53,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - `src/burry.py` / `src/fichas_burry.py` / `src/burry_final.py`: portafolio de Burry con la versión 2 (resultados/burry/).
 - `src/individual.py`: armador de fichas individuales v2 (página, Excel, JSON en resultados/<ticker>/); `src/cohr.py`, `src/asml.py` lo usan.
 - `src/asml_pit.py` / `src/asml_pit_perfecto.py`: prueba point-in-time de ASML (¿el método castiga a los monopolios?).
+- `PREREGISTRO_V3.md` / `src/v3_backtest.py` / `src/v3_reporte.py`: prueba de la regla de persistencia en franquicias (NO aprobada; resultados/v3_backtest.html).
 - `src/betas.py`: beta de la industria (mediana de pares, 60 meses vs SPY, precios de Yahoo).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.
@@ -74,6 +75,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - Semana 1: corrida cruda del S&P 500 con defaults por sector + base point-in-time (SEC, desde 2012).
 - Semana 2: normalización manual de 40-60 candidatos + backtest v1 (quintiles de brecha vs. SPY).
 - Backtest v1 (2026-11-26): NO aprobado. Ver PREREGISTRO.md y resultados/backtest_v1.html.
+- Backtest v3 (2026-12-03): NO aprobado (persistencia en franquicias). Exploratorio: la brecha actual elige bien dentro de franquicias.
 - Semana 3: resultados y decisión. Criterio definido ANTES de ver resultados: el quintil de mayor brecha
   le gana al SPY después de costos en la mayoría de los años y no se explica solo por value.
 

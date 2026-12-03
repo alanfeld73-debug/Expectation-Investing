@@ -1,0 +1,133 @@
+<title>Backtest v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: encabezado con veredicto, fila de conteos que filtran, quintiles + sectores, tabla completa. */
+:root {
+  --bg: #f6f7fa; --surface: #ffffff; --ink: #141a2a; --muted: #5b6478; --line: #dfe3ec;
+  --accent: #1f3864; --accent-soft: #e6ebf5;
+  --buy: #1d7a46; --buy-bg: #dff3e6; --hold: #8a5a00; --hold-bg: #fbefd2;
+  --sell: #b0263a; --sell-bg: #fbe3e6; --rev: #4d5566; --rev-bg: #e8eaef; --na: #8a90a0;
+  --f-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 75ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-family: var(--f-num); font-weight: 500; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* Conteos */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.count { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: left;
+  cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-left: 4px solid var(--c); }
+.count:hover { border-color: var(--c); }
+.count[aria-pressed="true"] { background: var(--cbg); border-color: var(--c); }
+.count .n { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--c); }
+.count .l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.count .d { font-size: 12px; color: var(--muted); }
+.c-COMPRA { --c: var(--buy); --cbg: var(--buy-bg); } .c-MANTENER { --c: var(--hold); --cbg: var(--hold-bg); }
+.c-VENTA { --c: var(--sell); --cbg: var(--sell-bg); } .c-REVISAR { --c: var(--rev); --cbg: var(--rev-bg); }
+.c-SIN { --c: var(--na); --cbg: var(--rev-bg); }
+/* Paneles */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+svg text { fill: var(--muted); font-family: var(--f-num); font-size: 11px; }
+svg .lbl { fill: var(--ink); font-family: var(--f-ui); font-size: 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+td.r, th.r { text-align: right; }
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filters input { flex: 1 1 220px; }
+.filters label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tabla th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+#tabla th[aria-sort="ascending"]::after { content: " ▲"; } #tabla th[aria-sort="descending"]::after { content: " ▼"; }
+#tabla tbody tr { cursor: pointer; }
+#tabla tbody tr:hover td { background: var(--accent-soft); }
+.tk { font-family: var(--f-num); font-weight: 500; }
+.nm { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px;
+  color: var(--c); background: var(--cbg); }
+.neg { color: var(--sell); } .pos { color: var(--buy); }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-family: var(--f-num);
+  font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.q1 { background: var(--buy-bg); color: var(--buy); font-weight: 600; } .q5 { background: var(--sell-bg); color: var(--sell); }
+tr.detail td { white-space: normal; background: var(--bg); color: var(--muted); font-size: 12.5px; }
+.tablewrap { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prereg { max-width: 100%; }
+.prereg h3 { font-size: 14px; margin: 18px 0 6px; color: var(--accent); }
+.prereg p, .prereg li { max-width: 92ch; color: var(--ink); }
+.prereg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.prereg code { font-family: var(--f-num); font-size: 12px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+table.md { margin: 6px 0; width: auto; } table.md td, table.md th { white-space: normal; }
+.foot { font-size: 12px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count:last-child { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+ .pill.compra{background:var(--pos-bg,#e3f4e8);color:var(--pos,#1a7f37)} 
+.wrapt td,.wrapt th{white-space:normal;min-width:70px} .pill.venta{background:var(--neg-bg,#fbe4e4);color:var(--neg,#b42318)}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Expectations Investing · prueba pre-registrada · 03-12-2026</div>
+    <h1>Backtest v3: persistencia en franquicias</h1>
+    <p class="lede">¿Mejora la selección suponer que las franquicias siguen creciendo como en los últimos 10 años (R1) en lugar de
+      volver a la media (R0)? Universo mecánico: miembros del S&amp;P 500 con ROIC mediano ≥ 20% y ≥ 12% en el 80% de los años, con
+      datos de la SEC presentados hasta cada fecha (28 a 90 compañías por año). Tercio de mayor brecha, pesos iguales, 12 meses, 20 pb
+      por lado. Reglas y criterio fijados antes de calcular (PREREGISTRO_V3.md).</p>
+  </header>
+  <section class="panel"><h3>Veredicto: la v3 no se adopta</h3>
+    <div class="scroll"><table class="wrapt"><thead><tr><th>Criterio pre-registrado</th><th>Resultado</th><th></th></tr></thead><tbody>
+      <tr><td>1. R1 le gana al universo de franquicias en ≥ 60% de los años y en CAGR</td><td>6 de 11 años; CAGR 15,6% vs 14,0%</td><td><span class="pill venta">No cumple</span></td></tr>
+      <tr><td>2. R1 con mayor CAGR que R0</td><td>15,6% vs 17,2%</td><td><span class="pill venta">No cumple</span></td></tr>
+      <tr><td>3. Alfa de R1 sobre el universo (FF5 + momentum) con t ≥ 1,5</td><td>2,0% anual, t = 1,37</td><td><span class="pill venta">No cumple</span></td></tr>
+    </tbody></table></div>
+    <p>La lección de ASML no se generaliza: suponer que cada franquicia mantiene su crecimiento pasado lleva a comprar las que más
+      crecieron, y en promedio no le ganan a las demás franquicias. La reversión a la media es real en el promedio (es lo que dicen
+      los base rates del libro); ASML fue la excepción, y la elegimos sabiendo que ganó.</p></section>
+  <section class="panel"><h3>Retornos anuales (años completos)</h3>
+    <div class="scroll"><table><thead><tr><th>Año</th><th class='r'>R1 tercio 1</th><th class='r'>R0 tercio 1</th><th class='r'>Franquicias (pesos iguales)</th><th class='r'>SPY</th><th class='r'>RSP</th></tr></thead><tbody><tr><td>2015</td><td class='r num'><span class="neg">-11,9%</span></td><td class='r num'><span class="neg">-2,8%</span></td><td class='r num'><span class="neg">-2,3%</span></td><td class='r num'><span class="pos">1,2%</span></td><td class='r num'><span class="neg">-2,7%</span></td></tr><tr><td>2016</td><td class='r num'><span class="pos">25,9%</span></td><td class='r num'><span class="pos">22,6%</span></td><td class='r num'><span class="pos">13,4%</span></td><td class='r num'><span class="pos">12,0%</span></td><td class='r num'><span class="pos">14,5%</span></td></tr><tr><td>2017</td><td class='r num'><span class="pos">23,8%</span></td><td class='r num'><span class="pos">30,5%</span></td><td class='r num'><span class="pos">27,3%</span></td><td class='r num'><span class="pos">21,7%</span></td><td class='r num'><span class="pos">18,5%</span></td></tr><tr><td>2018</td><td class='r num'><span class="pos">2,2%</span></td><td class='r num'><span class="pos">0,9%</span></td><td class='r num'><span class="neg">-0,2%</span></td><td class='r num'><span class="neg">-4,6%</span></td><td class='r num'><span class="neg">-7,8%</span></td></tr><tr><td>2019</td><td class='r num'><span class="pos">28,1%</span></td><td class='r num'><span class="pos">37,1%</span></td><td class='r num'><span class="pos">31,0%</span></td><td class='r num'><span class="pos">31,2%</span></td><td class='r num'><span class="pos">28,9%</span></td></tr><tr><td>2020</td><td class='r num'><span class="pos">34,6%</span></td><td class='r num'><span class="pos">29,1%</span></td><td class='r num'><span class="pos">30,5%</span></td><td class='r num'><span class="pos">18,3%</span></td><td class='r num'><span class="pos">12,7%</span></td></tr><tr><td>2021</td><td class='r num'><span class="pos">46,3%</span></td><td class='r num'><span class="pos">40,5%</span></td><td class='r num'><span class="pos">37,1%</span></td><td class='r num'><span class="pos">28,7%</span></td><td class='r num'><span class="pos">29,4%</span></td></tr><tr><td>2022</td><td class='r num'><span class="neg">-12,7%</span></td><td class='r num'><span class="neg">-14,8%</span></td><td class='r num'><span class="neg">-18,5%</span></td><td class='r num'><span class="neg">-18,2%</span></td><td class='r num'><span class="neg">-11,6%</span></td></tr><tr><td>2023</td><td class='r num'><span class="pos">18,1%</span></td><td class='r num'><span class="pos">25,0%</span></td><td class='r num'><span class="pos">20,9%</span></td><td class='r num'><span class="pos">26,2%</span></td><td class='r num'><span class="pos">13,7%</span></td></tr><tr><td>2024</td><td class='r num'><span class="pos">4,9%</span></td><td class='r num'><span class="pos">11,2%</span></td><td class='r num'><span class="pos">9,8%</span></td><td class='r num'><span class="pos">24,9%</span></td><td class='r num'><span class="pos">12,8%</span></td></tr><tr><td>2025</td><td class='r num'><span class="pos">12,4%</span></td><td class='r num'><span class="pos">13,0%</span></td><td class='r num'><span class="pos">10,3%</span></td><td class='r num'><span class="pos">17,7%</span></td><td class='r num'><span class="pos">11,2%</span></td></tr><tr><td><b>CAGR</b></td><td class='r num'><b><span class="pos">15,6%</span></b></td><td class='r num'><b><span class="pos">17,2%</span></b></td><td class='r num'><b><span class="pos">14,0%</span></b></td><td class='r num'><b><span class="pos">13,1%</span></b></td><td class='r num'><b><span class="pos">10,8%</span></b></td></tr></tbody></table></div>
+    <p class="note">Período 2014-05 a 2026-11. El universo arranca en 2014 porque el ROIC necesita 6 ejercicios en la base
+      point-in-time (XBRL desde 2009).</p></section>
+  <section class="panel"><h3>Hallazgo exploratorio (no pre-registrado)</h3>
+    <p>El modelo actual (R0) <b>sí</b> eligió bien dentro de las franquicias: su tercio de mayor brecha rindió 17,2%
+      anual contra 14,0% del universo, con alfa de 3,4% anual (t =
+      2,74) contra Fama-French 5 + momentum. Y las franquicias con pesos iguales le ganaron al SPY
+      (14,0% vs 13,1%). Sugiere un uso del método: <b>filtrar por calidad
+      y elegir por brecha dentro de ese grupo</b>. Como no estaba pre-registrado, es una hipótesis para una prueba nueva, no una
+      conclusión.</p>
+    <p>Tasa de acierto a 3 años (franquicias con brecha ≥ 0 que después le ganaron al SPY): R0 46% (n = 303),
+      R1 47% (n = 311), todas las franquicias 46% (n = 583).</p></section>
+  <section class="panel"><h3>¿R1 declara barato a todo?</h3>
+    <div class="scroll"><table><thead><tr><th>Fecha</th><th class="r">Franquicias</th><th class="r">Brecha mediana R0</th>
+      <th class="r">Brecha mediana R1</th><th class="r">Con brecha ≥ 20% R0</th><th class="r">Con brecha ≥ 20% R1</th></tr></thead>
+      <tbody><tr><td>2014-04</td><td class='r num'>28</td><td class='r num'>18%</td><td class='r num'>21%</td><td class='r num'>12</td><td class='r num'>15</td></tr><tr><td>2015-04</td><td class='r num'>47</td><td class='r num'>20%</td><td class='r num'>39%</td><td class='r num'>23</td><td class='r num'>30</td></tr><tr><td>2016-04</td><td class='r num'>55</td><td class='r num'>13%</td><td class='r num'>28%</td><td class='r num'>24</td><td class='r num'>33</td></tr><tr><td>2017-04</td><td class='r num'>62</td><td class='r num'>-6%</td><td class='r num'>6%</td><td class='r num'>15</td><td class='r num'>22</td></tr><tr><td>2018-04</td><td class='r num'>54</td><td class='r num'>-4%</td><td class='r num'>-10%</td><td class='r num'>12</td><td class='r num'>17</td></tr><tr><td>2019-04</td><td class='r num'>62</td><td class='r num'>-4%</td><td class='r num'>-8%</td><td class='r num'>19</td><td class='r num'>19</td></tr><tr><td>2020-04</td><td class='r num'>71</td><td class='r num'>31%</td><td class='r num'>69%</td><td class='r num'>44</td><td class='r num'>51</td></tr><tr><td>2021-04</td><td class='r num'>69</td><td class='r num'>-35%</td><td class='r num'>-14%</td><td class='r num'>13</td><td class='r num'>10</td></tr><tr><td>2022-04</td><td class='r num'>63</td><td class='r num'>11%</td><td class='r num'>-14%</td><td class='r num'>28</td><td class='r num'>17</td></tr><tr><td>2023-04</td><td class='r num'>72</td><td class='r num'>-12%</td><td class='r num'>-13%</td><td class='r num'>20</td><td class='r num'>27</td></tr><tr><td>2024-04</td><td class='r num'>84</td><td class='r num'>-40%</td><td class='r num'>-31%</td><td class='r num'>6</td><td class='r num'>12</td></tr><tr><td>2025-04</td><td class='r num'>89</td><td class='r num'>-37%</td><td class='r num'>-25%</td><td class='r num'>8</td><td class='r num'>14</td></tr><tr><td>2026-04</td><td class='r num'>86</td><td class='r num'>-35%</td><td class='r num'>-31%</td><td class='r num'>10</td><td class='r num'>14</td></tr></tbody></table></div>
+    <p class="note">R1 sube la brecha en los años de crecimiento previo alto, pero no convierte a todo en barato: desde 2024 la
+      mediana sigue en -25% a -31%.</p></section>
+</div>
