@@ -56,8 +56,9 @@ def path_r1(g, gt, n):
     return (p + [gt] * max(0, n - 10))[:n]
 
 
-def fecha(t, u, px):
-    mes = t.to_period("M")
+def fecha(t, u, px, precios=None, mes_px=None):
+    """precios (ticker -> precio) y mes_px: para armar una cartera en vivo con precios del día y betas/splits hasta mes_px."""
+    mes = mes_px if mes_px is not None else t.to_period("M")
     E.RF = rf_en(t)
     miembros = u[(u.fecha == t.date().isoformat()) & u.ticker.notna()]
     met = F.metricas_compania(as_of=t).set_index("ticker")
@@ -76,7 +77,8 @@ def fecha(t, u, px):
     paneles = dict(tuple(panel.groupby("ticker")))
     filas = []
     for r in miembros.itertuples():
-        if r.ticker not in p_mes.index or r.ticker not in met.index or r.ticker not in paneles:
+        tiene_px = (r.ticker in precios.index) if precios is not None else (r.ticker in p_mes.index)
+        if not tiene_px or r.ticker not in met.index or r.ticker not in paneles:
             continue
         if r.subindustria in SP.EQUITY_SUBIND or r.sector in SP.EQUITY_SECTOR:
             continue
@@ -90,7 +92,7 @@ def fecha(t, u, px):
         if not (rmed >= 0.20 and f12 >= 0.8):
             continue
         cap = 20 if (rmed >= 0.30 and f15 >= 0.9) else 15
-        precio = float(p_mes.loc[r.ticker, "close"] * p_mes.loc[r.ticker, "factor_split"])
+        precio = float(precios[r.ticker]) if precios is not None else float(p_mes.loc[r.ticker, "close"] * p_mes.loc[r.ticker, "factor_split"])
         acc = None
         if r.ticker in acc_bal.index:
             acc = ajustar_acciones(acc_bal.loc[r.ticker, "val"], acc_bal.loc[r.ticker, "end"], mes, fs, r.ticker)
