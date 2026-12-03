@@ -1,0 +1,42 @@
+{
+ "rf": 0.0506,
+ "cap": 20,
+ "motivo_cap": "ROIC mediano 35%, ventaja: costos_cambio",
+ "k_rd": 0.14383802763007655,
+ "k_sga": 0.01155100054182623,
+ "roic": 0.34894046193882544,
+ "v1": {
+  "valor": 550.0058738241515,
+  "upside": -0.5966723079453595,
+  "veredicto": "SEGUIMIENTO"
+ },
+ "v2": {
+  "valor": 595.592639081388,
+  "upside": -0.5632428380169777,
+  "veredicto": "SEGUIMIENTO",
+  "mifp": Infinity,
+  "escenarios": [
+   {
+    "nombre": "Bajista",
+    "prob": 0.25,
+    "cap": 10,
+    "valor": 318.2688662156434,
+    "upside": -0.7666085884300136
+   },
+   {
+    "nombre": "Base",
+    "prob": 0.5,
+    "cap": 20,
+    "valor": 611.3003043212701,
+    "upside": -0.5517241676349336
+   },
+   {
+    "nombre": "Alcista",
+    "prob": 0.25,
+    "cap": 25,
+    "valor": 841.5010814673683,
+    "upside": -0.38291442836803025
+   }
+  ]
+ }
+}
