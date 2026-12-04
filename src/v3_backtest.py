@@ -25,6 +25,7 @@ from pit import ROOT
 from universo_bt import FECHAS
 
 DIR = os.path.join(ROOT, "data", "backtest")
+MIN_ANIOS = 6   # ejercicios mínimos de ROIC (pre-registro); calidad_backtest.py usa 3 para extender a 2011-2013 (exploratorio)
 
 
 def roic_hist(g, tasa):
@@ -86,7 +87,7 @@ def fecha(t, u, px, precios=None, mes_px=None):
         pt = paneles[r.ticker].sort_values("end")
         tasa = m.tax_rate if pd.notna(m.get("tax_rate")) else float(sec.loc[r.sector, "tax_default"])
         ro = roic_hist(pt, tasa)
-        if len(ro) < 6:
+        if len(ro) < MIN_ANIOS:
             continue
         rmed, f12, f15 = float(np.median(ro)), float((ro >= 0.12).mean()), float((ro >= 0.15).mean())
         if not (rmed >= 0.20 and f12 >= 0.8):
@@ -119,7 +120,9 @@ def fecha(t, u, px, precios=None, mes_px=None):
         k_sga = 0.30 * (last.sga / last.revenue) if pd.notna(last.sga) and last.revenue > 0 else 0.0
         g10 = cagr10(pt)
         if g10 is None:
-            continue
+            if MIN_ANIOS >= 6:
+                continue
+            g10 = c.g_ref   # extensión exploratoria: R1 no se evalúa, solo hace falta para no descartar a la compañía
         g1 = float(np.clip(g10, 0.0, 0.25))
         gterm = E.G_TERMINAL if c.g_term is None else c.g_term
         try:

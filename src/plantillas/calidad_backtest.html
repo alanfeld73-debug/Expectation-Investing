@@ -1,0 +1,249 @@
+<title>Calidad + upside backtest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: informe de backtest para decidir
+   IDEA página de mercados de un diario financiero: la curva manda
+   PICTURE crecimiento de US$100 de las cuatro carteras, 2011-2026, con la extensión exploratoria sombreada
+   COLOUR blanco y negro, campo menta para la cifra clave; la estrategia en tinta, referencias en grises
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT laptop: título y campo menta arriba, gráfico a todo el ancho; teléfono: título, cifra, gráfico */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d0e);--ink:light-dark(#111214,#f1f2f3);--mute:light-dark(#5b6068,#a3a8b0);--rule:light-dark(#e3e5e8,#2a2d31);--mint:light-dark(#b8f5d0,#123a28);--mintink:light-dark(#0b3b25,#b8f5d0);--c:light-dark(#111214,#f1f2f3);--u:light-dark(#7b818a,#9aa0a8);--s:light-dark(#7b818a,#9aa0a8);--r:light-dark(#b3b8bf,#5f646b);--pos:light-dark(#11865a,#4fd197);--neg:light-dark(#c2410c,#ff8a5c);--shade:light-dark(#f3f4f6,#17191b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:12px;max-width:32ch}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:var(--mute);margin-top:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:stretch}
+.field{background:var(--mint);color:var(--mintink);padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.big{font-size:clamp(48px,7vw,76px)}
+.field .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:14px}
+.field .row b{display:block;font:700 22px/1.1 "Space Grotesk",sans-serif}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--rule);border-block:1px solid var(--rule);margin-top:22px}
+.kpis div{background:var(--bg);padding:12px 4px 12px 0}
+.kpis b{display:block;font:700 24px/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kpis span{font-size:14px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:20px 0 8px;font-size:14px}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:22px;height:0;border-top:2px solid}
+.seg{margin-left:auto;display:inline-flex;border:1px solid var(--rule)}
+.seg button{font:500 14px Inter,sans-serif;background:none;color:var(--ink);border:0;padding:8px 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fig{position:relative;height:clamp(320px,46vw,500px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig2{position:relative;height:260px}
+.fig2>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);padding:8px 10px;font-size:13px;line-height:1.45;white-space:nowrap;display:none;z-index:2}
+.note{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px)}
+.steps{display:grid;gap:14px;counter-reset:s}
+.step{border-top:2px solid var(--ink);padding-top:10px}
+.step b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:left}
+th{font-weight:600;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+tr.ex td{color:var(--mute)}
+.callout{background:var(--mint);color:var(--mintink);padding:16px 18px;margin-top:8px}
+.callout p{margin:0}
+@media(max-width:860px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.seg{margin-left:0}.field .row b{font-size:19px}}
+</style>
+
+<section class="band"><div class="in">
+  <div class="top">
+    <div>
+      <h1>Calidad + upside convirtió US$100 en US$__FC__ desde 2011; el SPY, en US$__FS__</h1>
+      <p class="lede">Backtest de la cartera que armamos el 3 de diciembre: entre las franquicias del S&amp;P 500 (ROIC mediano de 20% o más,
+        sostenido), el tercio con mayor brecha entre el valor del modelo y el precio, con pesos iguales, rebalanceo cada abril y costos
+        de 20 pb por lado. Datos de la SEC presentados hasta cada fecha: el modelo nunca ve el futuro.</p>
+    </div>
+    <div class="field">
+      <div><div class="big">__CC__</div><div>anual, mayo 2011 a noviembre 2026 (__DIF__ por año contra el SPY)</div></div>
+      <div class="row"><div><b>__CU__</b>Franquicias</div><div><b>__CS__</b>SPY</div><div><b>__CR__</b>RSP</div></div>
+    </div>
+  </div>
+  <div class="kpis">
+    <div><b>__GS__ de __NY__</b><span>años completos que le ganó al SPY</span></div>
+    <div><b>__GR__ de __NY__</b><span>años que le ganó al RSP</span></div>
+    <div><b>__GU__ de __NY__</b><span>años que le ganó a las franquicias</span></div>
+    <div><b>__DDC__</b><span>peor caída (SPY: __DDS__)</span></div>
+  </div>
+
+  <div class="bar" role="group" aria-label="Series">
+    <span class="key"><i style="border-color:var(--c);border-top-width:3px"></i>Calidad + upside</span>
+    <span class="key"><i style="border-color:var(--u)"></i>Franquicias (pesos iguales)</span>
+    <span class="key"><i style="border-color:var(--s);border-top-style:dashed"></i>SPY</span>
+    <span class="key"><i style="border-color:var(--r);border-top-style:dotted;border-top-width:3px"></i>RSP</span>
+    <span class="seg"><button id="bLog" aria-pressed="true">Escala logarítmica</button><button id="bLin" aria-pressed="false">Lineal</button></span>
+  </div>
+  <div class="fig" id="f1"><div class="tip" id="tip"></div></div>
+  <p class="note">Valor de US$100 invertidos en abril de 2011, con dividendos reinvertidos. La zona gris (2011 a abril de 2014) es una
+    extensión exploratoria: la base de la SEC arranca en 2009 y para esos años el filtro de calidad usa 3 ejercicios de ROIC en lugar
+    de 6, con carteras de 7 a 18 acciones. Con las reglas completas (mayo 2014 en adelante): __CC14__ anual contra __CU14__ de las
+    franquicias, __CS14__ del SPY y __CR14__ del RSP.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+  <h2>Le ganó al SPY en 10 de 14 años, pero perdió los últimos tres años completos</h2>
+  <div class="fig2" id="f2"><div class="tip" id="tip2"></div></div>
+  <p class="note">Retorno de la cartera menos el del SPY, por año calendario. 2011 y 2026 son años parciales (mayo a diciembre y enero a
+    noviembre). En 2023-2025 el S&amp;P 500 lo empujaron unas pocas megacaps; una cartera de pesos iguales no las tiene en ese peso.</p>
+</div></section>
+
+<section class="band" style="background:var(--shade)"><div class="in">
+  <h2>Qué significa el alfa de __AU14__ (__AU__ desde 2011) con Fama-French y momentum</h2>
+  <div class="two">
+    <div class="steps">
+      <div class="step"><b>1. Hay "recetas" conocidas para ganarle al mercado.</b>
+        <p>Décadas de estudios encontraron seis ingredientes que explican casi todo lo que rinde una cartera: cuánto se mueve con el
+          mercado, si son empresas chicas, si están baratas (value), si son muy rentables, si invierten con prudencia y si vienen
+          subiendo (momentum). Cualquiera puede comprar esas recetas con un ETF barato. Esos son los factores de Fama-French más momentum.</p></div>
+      <div class="step"><b>2. El alfa es lo que queda después de descontar las recetas.</b>
+        <p>Es como un plato muy rico: si el sabor sale de la manteca y el azúcar, no hay mérito del cocinero. La regresión mide cuánto de
+          cada ingrediente tiene la cartera y resta lo que esos ingredientes habrían rendido solos. Lo que sobra es el alfa: el sabor
+          que no se explica por la receta.</p></div>
+      <div class="step"><b>3. Nuestra cartera rinde __AU__ por año más que las franquicias, y no por las recetas.</b>
+        <p>Comparada con el universo de franquicias (la misma calidad, sin elegir por brecha), casi no tiene más mercado (__L_MKT__), ni
+          más value (__L_HML__), y tiene momentum negativo (__L_UMD__): compra las que vienen cayendo, que es lo contrario de la receta
+          de momentum. El extra sale de la brecha del modelo.</p></div>
+      <div class="step"><b>4. ¿Puede ser suerte? Es poco probable, pero no imposible.</b>
+        <p>El estadístico t es __TU__. Como regla, un t mayor que 2 significa que, si la cartera no tuviera ninguna ventaja real, un
+          resultado así saldría por azar menos de 1 vez cada 100 (corregido por meses superpuestos, con Newey-West).</p></div>
+    </div>
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>Receta (factor)</th><th class="n">Cuánto tiene</th><th>Lectura</th></tr></thead>
+        <tbody>
+          <tr><td>Mercado</td><td class="n">__L_MKT__</td><td>Igual que las franquicias</td></tr>
+          <tr><td>Empresas chicas (SMB)</td><td class="n">__L_SMB__</td><td>Un poco más chicas</td></tr>
+          <tr><td>Baratas, value (HML)</td><td class="n">__L_HML__</td><td>Casi nada de value</td></tr>
+          <tr><td>Rentables (RMW)</td><td class="n">__L_RMW__</td><td>Algo más rentables</td></tr>
+          <tr><td>Inversión prudente (CMA)</td><td class="n">__L_CMA__</td><td>Neutral</td></tr>
+          <tr><td>Momentum (UMD)</td><td class="n">__L_UMD__</td><td>Al revés: compra rezagadas</td></tr>
+          <tr><td><b>Alfa (lo que sobra)</b></td><td class="n"><b>__AU__</b></td><td><b>t = __TU__</b></td></tr>
+        </tbody></table></div>
+      <p class="note">Regresión mensual de (cartera menos universo de franquicias) contra los seis factores, mayo 2011 a noviembre 2026.
+        Solo con las reglas completas (2014-2026): __AU14__, t = __TU14__.</p>
+      <div class="scroll" style="margin-top:14px"><table>
+        <thead><tr><th>Otra forma de medirlo</th><th class="n">Alfa anual</th><th class="n">t</th></tr></thead>
+        <tbody>
+          <tr><td>Cartera, en términos absolutos</td><td class="n">__AABS__</td><td class="n">__TABS__</td></tr>
+          <tr><td>Universo de franquicias solo</td><td class="n">__AUNI__</td><td class="n">__TUNI__</td></tr>
+        </tbody></table></div>
+      <div class="callout"><p><b>La parte clave:</b> las franquicias solas no tienen alfa (__AUNI__): que le ganen al SPY se explica por
+        las recetas (son rentables, __U_RMW__, y algo más chicas, __U_SMB__). Lo que no explica ninguna receta es elegir, dentro de
+        ellas, las de mayor brecha.</p></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:16px"><b>Cuidado:</b> este resultado lo encontramos mirando datos que ya existían (no estaba
+    pre-registrado), son 15 años con un solo período de tasas bajas y suba de calidad, y la extensión 2011-2014 usa menos historia de
+    ROIC. Por eso la cartera se sigue hacia adelante desde el 3 de diciembre con reglas fijas.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Retorno por año</h2>
+  <div class="scroll"><table id="tA"><thead><tr><th>Año</th><th class="n">Calidad + upside</th><th class="n">Franquicias</th><th class="n">SPY</th><th class="n">RSP</th><th class="n">Acciones (abril)</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">En gris, años parciales. Acciones: tamaño de la cartera armada en abril de ese año (de un universo que pasó de 19 a 89 franquicias).</p>
+</div></section>
+
+<script>
+{
+const D = __DATA__;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x, d = 1) => (x * 100).toFixed(d).replace('.', ',') + '%';
+const sgn = x => (x >= 0 ? '+' : '−') + fmt(Math.abs(x));
+const money = x => 'US$' + Math.round(x).toLocaleString('es-AR');
+const S = [{k: 'C', n: 'Calidad + upside', v: '--c', w: 3, d: ''}, {k: 'U', n: 'Franquicias', v: '--u', w: 2, d: ''},
+           {k: 'S', n: 'SPY', v: '--s', w: 2, d: '6 4'}, {k: 'R', n: 'RSP', v: '--r', w: 2.5, d: '1 4'}];
+let logScale = true;
+const f1 = document.getElementById('f1'), tip = document.getElementById('tip');
+const svg1 = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+f1.prepend(svg1);
+const toX = m => { const [y, mo] = m.split('-').map(Number); return y + (mo - 1) / 12; };
+function draw1() {
+  const W = f1.clientWidth, H = f1.clientHeight, mL = 52, mR = W < 520 ? 74 : 156, mT = 12, mB = 28;
+  const xs = D.curva.map(p => toX(p.m)), x0 = xs[0], x1 = xs[xs.length - 1];
+  const vmax = Math.max(...D.curva.map(p => p.C)), vmin = Math.min(...D.curva.flatMap(p => [p.C, p.U, p.S, p.R]));
+  const f = v => logScale ? Math.log(v) : v;
+  const lo = logScale ? Math.log(Math.max(60, vmin * 0.92)) : 0, hi = f(vmax * 1.05);
+  const X = x => mL + (x - x0) / (x1 - x0) * (W - mL - mR), Y = v => mT + (1 - (f(v) - lo) / (hi - lo)) * (H - mT - mB);
+  const ticks = logScale ? [100, 200, 400, 800, 1200].filter(t => t <= vmax * 1.05) : [0, 200, 400, 600, 800, 1000, 1200].filter(t => t <= vmax * 1.05);
+  let s = `<rect x="${X(2011.25)}" y="${mT}" width="${X(2014.25) - X(2011.25)}" height="${H - mT - mB}" fill="${css('--shade')}"/>`;
+  s += `<text x="${X(2011.35)}" y="${mT + 16}">Extensión exploratoria</text>`;
+  ticks.forEach(t => { s += `<line x1="${mL}" x2="${W - mR}" y1="${Y(t)}" y2="${Y(t)}" stroke="${css('--rule')}"/><text x="${mL - 8}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`; });
+  for (let y = 2012; y <= 2026; y += (W < 520 ? 3 : 2)) s += `<text x="${X(y)}" y="${H - 6}" text-anchor="middle">${y}</text>`;
+  s += `<line x1="${mL}" x2="${W - mR}" y1="${H - mB}" y2="${H - mB}" stroke="${css('--ink')}"/>`;
+  const ends = [];
+  [...S].reverse().forEach(se => {
+    const d = D.curva.map((p, i) => (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(p[se.k]).toFixed(1)).join('');
+    s += `<path d="${d}" fill="none" stroke="${css(se.v)}" stroke-width="${se.w}" stroke-dasharray="${se.d}" stroke-linejoin="round"/>`;
+    ends.push({y: Y(D.curva[D.curva.length - 1][se.k]), t: (W < 520 ? '' : se.n + ' ') + money(D.curva[D.curva.length - 1][se.k]), c: se.k === 'C'});
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+  ends.forEach(e => { s += `<text x="${W - mR + 8}" y="${e.y + 4}" style="fill:${css('--ink')};font-weight:${e.c ? 700 : 400}">${e.t}</text>`; });
+  s += `<line id="ch" y1="${mT}" y2="${H - mB}" stroke="${css('--ink')}" stroke-width="1" visibility="hidden"/>`;
+  svg1.innerHTML = s;
+  f1.onpointermove = ev => {
+    const r = f1.getBoundingClientRect(), px = ev.clientX - r.left;
+    const xv = x0 + (px - mL) / (W - mL - mR) * (x1 - x0);
+    let i = xs.findIndex(x => x >= xv); if (i < 0) i = xs.length - 1; if (i < 0 || px < mL || px > W - mR) { f1.onpointerleave(); return; }
+    const p = D.curva[i], ch = svg1.querySelector('#ch');
+    ch.setAttribute('x1', X(xs[i])); ch.setAttribute('x2', X(xs[i])); ch.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<b>${p.m}</b><br>` + S.map(se => `${se.n}: ${money(p[se.k])}`).join('<br>');
+    tip.style.display = 'block';
+    const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(0, X(xs[i]) + 12), W - tw) + 'px'; tip.style.top = '20px';
+  };
+  f1.onpointerleave = () => { tip.style.display = 'none'; const ch = svg1.querySelector('#ch'); if (ch) ch.setAttribute('visibility', 'hidden'); };
+}
+const f2 = document.getElementById('f2'), tip2 = document.getElementById('tip2');
+const svg2 = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+f2.prepend(svg2);
+function draw2() {
+  const W = f2.clientWidth, H = f2.clientHeight, mL = 44, mR = 8, mT = 22, mB = 26, A = D.anual;
+  const ex = A.map(a => a.C - a.S), m = Math.max(...ex.map(Math.abs)) * 1.15;
+  const bw = (W - mL - mR) / A.length, Y = v => mT + (1 - (v + m) / (2 * m)) * (H - mT - mB);
+  let s = '';
+  [-0.1, 0, 0.1].forEach(t => { s += `<line x1="${mL}" x2="${W - mR}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t ? css('--rule') : css('--ink')}"/><text x="${mL - 6}" y="${Y(t) + 4}" text-anchor="end">${t ? sgn(t).replace(',0', '') : '0'}</text>`; });
+  A.forEach((a, i) => {
+    const v = ex[i], x = mL + i * bw + bw * 0.18, w = bw * 0.64, y = v >= 0 ? Y(v) : Y(0), h = Math.abs(Y(v) - Y(0));
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h, 1)}" rx="2" fill="${css(v >= 0 ? '--pos' : '--neg')}" opacity="${a.completo ? 1 : 0.45}"><title>${a.y}: ${sgn(v)}</title></rect>`;
+    if (W >= 520 || i % 2 === 0) s += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle">${W < 520 ? String(a.y).slice(2) : a.y}</text>`;
+    if (W >= 640) s += `<text x="${x + w / 2}" y="${v >= 0 ? Y(v) - 6 : Y(v) + 14}" text-anchor="middle">${sgn(v).replace('%', '')}</text>`;
+  });
+  svg2.innerHTML = s;
+  f2.onpointermove = ev => {
+    const r = f2.getBoundingClientRect(), i = Math.floor((ev.clientX - r.left - mL) / bw);
+    if (i < 0 || i >= A.length) { tip2.style.display = 'none'; return; }
+    const a = A[i];
+    tip2.innerHTML = `<b>${a.y}${a.completo ? '' : ' (parcial)'}</b><br>Cartera ${fmt(a.C)} · SPY ${fmt(a.S)}<br>Diferencia ${sgn(a.C - a.S)}`;
+    tip2.style.display = 'block';
+    tip2.style.left = Math.min(Math.max(0, mL + i * bw), W - tip2.offsetWidth) + 'px'; tip2.style.top = '0px';
+  };
+  f2.onpointerleave = () => { tip2.style.display = 'none'; };
+}
+const nc = Object.fromEntries(Object.entries(D.nc).map(([k, v]) => [k.slice(0, 4), v]));
+document.querySelector('#tA tbody').innerHTML = D.anual.map(a => {
+  const c = (x, b) => `<td class="n ${b === undefined ? '' : (x >= b ? 'pos' : 'neg')}">${fmt(x)}</td>`;
+  return `<tr class="${a.completo ? '' : 'ex'}"><td>${a.y}${a.completo ? '' : ' (parcial)'}</td>${c(a.C, a.S)}${c(a.U)}${c(a.S)}${c(a.R)}<td class="n">${nc[a.y] ?? '—'}</td></tr>`;
+}).join('');
+const bLog = document.getElementById('bLog'), bLin = document.getElementById('bLin');
+bLog.onclick = () => { logScale = true; bLog.setAttribute('aria-pressed', 'true'); bLin.setAttribute('aria-pressed', 'false'); draw1(); };
+bLin.onclick = () => { logScale = false; bLin.setAttribute('aria-pressed', 'true'); bLog.setAttribute('aria-pressed', 'false'); draw1(); };
+const ro1 = new ResizeObserver(draw1); ro1.observe(f1);
+const ro2 = new ResizeObserver(draw2); ro2.observe(f2);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { draw1(); draw2(); });
+new MutationObserver(() => { draw1(); draw2(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+}
+</script>
