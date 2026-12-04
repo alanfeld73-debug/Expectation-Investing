@@ -78,3 +78,13 @@ todo cambio a ellos se anota acá.
 | 2026-12-03 | Hallazgo exploratorio (no pre-registrado): dentro de las franquicias, el tercio de mayor brecha con la regla actual (R0) rindió 17,2% anual vs 14,0% del universo, alfa 3,4% con t 2,74 contra FF5 + momentum; las franquicias con pesos iguales le ganaron al SPY (14,0% vs 13,1%). Hipótesis para una prueba nueva: filtrar por calidad y elegir por brecha dentro del grupo. | — |
 | 2026-12-03 | Estrategia calidad + upside (PREREGISTRO_CALIDAD.md, commiteado antes de armar la cartera): franquicias del S&P 500 actual (82), tercio de mayor brecha con la regla R0 del backtest v3 (28 acciones, pesos iguales), precios de entrada del cierre del 3-dic-2026 (TradingView, conciliados contra el cierre de noviembre de Yahoo: sin splits pendientes), betas hasta nov-2026. Seguimiento con retorno total de Yahoo contra SPY, RSP y el universo de calidad (src/calidad.py, calidad_seguimiento.py, calidad_pagina.py; resultados/calidad/). Alphabet entra con dos clases (GOOG y GOOGL), igual que en el backtest. Rebalanceo anual en diciembre; evaluación en dic-2029. v3_backtest.fecha acepta precios del día (precios, mes_px). | Pedido del usuario. |
 | 2026-12-04 | Backtest de la estrategia calidad + upside (src/calidad_backtest.py, calidad_backtest_pagina.py; resultados/calidad/backtest.html). 2014-2026 con las reglas del pre-registro; 2011-2013 como extensión exploratoria con 3 ejercicios mínimos de ROIC (v3_backtest.MIN_ANIOS; la base de la SEC arranca en 2009, 2010 queda afuera). Resultado 2011-2026: 17,3% anual vs 14,1% franquicias, 13,2% SPY, 11,4% RSP; alfa vs franquicias 3,2% (t 2,9), 3,4% (t 2,7) en 2014-2026; franquicias solas sin alfa (0,4%, t 0,4). Perdió contra el SPY en 2023, 2024 y 2025. | Pedido del usuario. |
+
+## 2026-12-04 — Composición de la cartera calidad + upside contra el SPY (src/calidad_composicion.py)
+- Pesos del SPY aproximados por capitalización de mercado de TradingView (4-dic-2026), no por capitalización flotante; las
+  clases de Alphabet, Fox y News Corp se unen por compañía.
+- Múltiplos de carteras de pesos iguales = inversa del rendimiento promedio (E/P, FCF/P, EBIT/EV); SPY = agregados por
+  capitalización. Datos TTM de TradingView sin conciliar contra la SEC (es descriptivo, no entra al modelo).
+- Tracking error ex ante = desvío anualizado de la diferencia mensual cartera de hoy - SPY en los últimos 60 meses (Yahoo).
+  Histórico = desvío de la diferencia mensual del backtest. Sharpe con RF de Fama-French; IR = exceso de CAGR / TE.
+- "Franquicias" es nuestro universo construido (pesos iguales), no un índice. Se agregan como referencias invertibles
+  MOAT, QUAL y SPHQ (Yahoo, retornos ajustados) desde que hay datos. Solo descriptivo: no cambia el criterio pre-registrado.
