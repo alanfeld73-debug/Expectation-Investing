@@ -1,0 +1,330 @@
+{
+ "tabla": [
+  {
+   "tramo": "2011-2026",
+   "variante": "Tercio, pesos iguales (regla actual)",
+   "cagr": 0.17344594424205106,
+   "vol": 0.16685793964031093,
+   "sharpe": 0.9565149139339794,
+   "max_dd": -0.26378782013091073,
+   "te_spy": 0.0877401927431864,
+   "gana_spy": 12,
+   "anios": 16,
+   "alfa": 0.03214072218000642,
+   "t": 2.883741407091304
+  },
+  {
+   "tramo": "2011-2026",
+   "variante": "Tercio, doble relativo (>=20% pesa 2x)",
+   "cagr": 0.17271743568195252,
+   "vol": 0.16646798176587904,
+   "sharpe": 0.9546132436821806,
+   "max_dd": -0.26571770249727145,
+   "te_spy": 0.0898163296193646,
+   "gana_spy": 12,
+   "anios": 16,
+   "alfa": 0.03386951315807245,
+   "t": 2.9400268309167346
+  },
+  {
+   "tramo": "2011-2026",
+   "variante": "Tercio, >=20% a 2/N y resto parejo (propuesta)",
+   "cagr": 0.17135067885831679,
+   "vol": 0.16699423616622647,
+   "sharpe": 0.9450480632083815,
+   "max_dd": -0.2693472306864545,
+   "te_spy": 0.09315552241456793,
+   "gana_spy": 12,
+   "anios": 16,
+   "alfa": 0.03503190585281999,
+   "t": 2.9201263655849354
+  },
+  {
+   "tramo": "2011-2026",
+   "variante": "Franquicias (pesos iguales)",
+   "cagr": 0.14055130577403285,
+   "vol": 0.14951502923373713,
+   "sharpe": 0.8569611825297232,
+   "max_dd": -0.27100836477129586,
+   "te_spy": 0.057252383993406375,
+   "gana_spy": 9,
+   "anios": 16,
+   "alfa": null,
+   "t": null
+  },
+  {
+   "tramo": "2011-2026",
+   "variante": "SPY",
+   "cagr": 0.13185905629814987,
+   "vol": 0.14194960901074152,
+   "sharpe": 0.8406455943369838,
+   "max_dd": -0.23927179551072697,
+   "te_spy": 0.0,
+   "gana_spy": 0,
+   "anios": 16,
+   "alfa": null,
+   "t": null
+  },
+  {
+   "tramo": "2014-2026",
+   "variante": "Tercio, pesos iguales (regla actual)",
+   "cagr": 0.17169624375974268,
+   "vol": 0.17471947633495838,
+   "sharpe": 0.8918644019760931,
+   "max_dd": -0.26378782013091073,
+   "te_spy": 0.09162215642682987,
+   "gana_spy": 9,
+   "anios": 13,
+   "alfa": 0.03357971212448616,
+   "t": 2.7388645641014873
+  },
+  {
+   "tramo": "2014-2026",
+   "variante": "Tercio, doble relativo (>=20% pesa 2x)",
+   "cagr": 0.1707954629588042,
+   "vol": 0.17425749478560953,
+   "sharpe": 0.8893282523104568,
+   "max_dd": -0.26571770249727145,
+   "te_spy": 0.09408373662665119,
+   "gana_spy": 9,
+   "anios": 13,
+   "alfa": 0.03554167361863481,
+   "t": 2.7781015254125188
+  },
+  {
+   "tramo": "2014-2026",
+   "variante": "Tercio, >=20% a 2/N y resto parejo (propuesta)",
+   "cagr": 0.16910586568370323,
+   "vol": 0.17488042234930976,
+   "sharpe": 0.8784065159095095,
+   "max_dd": -0.2693472306864543,
+   "te_spy": 0.09802732575658168,
+   "gana_spy": 9,
+   "anios": 13,
+   "alfa": 0.03677176851176651,
+   "t": 2.730517697017956
+  },
+  {
+   "tramo": "2014-2026",
+   "variante": "Franquicias (pesos iguales)",
+   "cagr": 0.140344913746711,
+   "vol": 0.15582484767664612,
+   "sharpe": 0.8042311964784051,
+   "max_dd": -0.27100836477129586,
+   "te_spy": 0.05808647992740268,
+   "gana_spy": 7,
+   "anios": 13,
+   "alfa": null,
+   "t": null
+  },
+  {
+   "tramo": "2014-2026",
+   "variante": "SPY",
+   "cagr": 0.1306499321348793,
+   "vol": 0.1461616003681958,
+   "sharpe": 0.7887479070676094,
+   "max_dd": -0.23927179551072675,
+   "te_spy": 0.0,
+   "gana_spy": 0,
+   "anios": 13,
+   "alfa": null,
+   "t": null
+  }
+ ],
+ "por_fecha": {
+  "2011-04-30": {
+   "n": 7,
+   "k": 7,
+   "peso_alto_propuesta": 0.9999999999999998
+  },
+  "2012-04-30": {
+   "n": 13,
+   "k": 13,
+   "peso_alto_propuesta": 0.9999999999999998
+  },
+  "2013-04-30": {
+   "n": 18,
+   "k": 18,
+   "peso_alto_propuesta": 1.0
+  },
+  "2014-04-30": {
+   "n": 10,
+   "k": 10,
+   "peso_alto_propuesta": 1.0
+  },
+  "2015-04-30": {
+   "n": 16,
+   "k": 16,
+   "peso_alto_propuesta": 1.0
+  },
+  "2016-04-30": {
+   "n": 19,
+   "k": 19,
+   "peso_alto_propuesta": 0.9999999999999998
+  },
+  "2017-04-30": {
+   "n": 21,
+   "k": 15,
+   "peso_alto_propuesta": 0.9999999999999999
+  },
+  "2018-04-30": {
+   "n": 18,
+   "k": 12,
+   "peso_alto_propuesta": 1.0
+  },
+  "2019-04-30": {
+   "n": 21,
+   "k": 19,
+   "peso_alto_propuesta": 0.9999999999999998
+  },
+  "2020-04-30": {
+   "n": 24,
+   "k": 24,
+   "peso_alto_propuesta": 1.0
+  },
+  "2021-04-30": {
+   "n": 23,
+   "k": 13,
+   "peso_alto_propuesta": 0.9999999999999998
+  },
+  "2022-04-30": {
+   "n": 21,
+   "k": 21,
+   "peso_alto_propuesta": 1.0000000000000002
+  },
+  "2023-04-30": {
+   "n": 24,
+   "k": 20,
+   "peso_alto_propuesta": 1.0000000000000002
+  },
+  "2024-04-30": {
+   "n": 28,
+   "k": 6,
+   "peso_alto_propuesta": 0.4285714285714285
+  },
+  "2025-04-30": {
+   "n": 30,
+   "k": 8,
+   "peso_alto_propuesta": 0.5333333333333333
+  },
+  "2026-04-30": {
+   "n": 29,
+   "k": 10,
+   "peso_alto_propuesta": 0.6896551724137931
+  }
+ },
+ "anual": {
+  "2011": {
+   "Tercio, pesos iguales (regla actual)": -0.03653565191549546,
+   "Tercio, doble relativo (>=20% pesa 2x)": -0.03653565191549546,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": -0.03653565191549546,
+   "Franquicias (pesos iguales)": -0.05291439858714975,
+   "SPY": -0.06487792404492065
+  },
+  "2012": {
+   "Tercio, pesos iguales (regla actual)": 0.1695790764745504,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.1695790764745504,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.1695790764745504,
+   "Franquicias (pesos iguales)": 0.16095878189730195,
+   "SPY": 0.15990355717062377
+  },
+  "2013": {
+   "Tercio, pesos iguales (regla actual)": 0.4575913753974956,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.4575913753974956,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.4575913753974956,
+   "Franquicias (pesos iguales)": 0.3614312787877756,
+   "SPY": 0.3230778615455854
+  },
+  "2014": {
+   "Tercio, pesos iguales (regla actual)": 0.1447446361570759,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.1447446361570759,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.1447446361570759,
+   "Franquicias (pesos iguales)": 0.11344001511172852,
+   "SPY": 0.13463775295628944
+  },
+  "2015": {
+   "Tercio, pesos iguales (regla actual)": -0.027972697483475084,
+   "Tercio, doble relativo (>=20% pesa 2x)": -0.027972697483475084,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": -0.027972697483475084,
+   "Franquicias (pesos iguales)": -0.023052729218546508,
+   "SPY": 0.012343211891173267
+  },
+  "2016": {
+   "Tercio, pesos iguales (regla actual)": 0.22635718652231795,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.22635718652231795,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.22635718652231795,
+   "Franquicias (pesos iguales)": 0.13363693595160697,
+   "SPY": 0.11997868646768683
+  },
+  "2017": {
+   "Tercio, pesos iguales (regla actual)": 0.3050765578522734,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.3054863767018796,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.30591115448088835,
+   "Franquicias (pesos iguales)": 0.27296005452144856,
+   "SPY": 0.2170539888260945
+  },
+  "2018": {
+   "Tercio, pesos iguales (regla actual)": 0.008791313538796253,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.007101987129025655,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.004504843237749467,
+   "Franquicias (pesos iguales)": -0.001966472850879475,
+   "SPY": -0.04568975159215327
+  },
+  "2019": {
+   "Tercio, pesos iguales (regla actual)": 0.3715000794317138,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.3687478954549763,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.3657284304354469,
+   "Franquicias (pesos iguales)": 0.31015086066218855,
+   "SPY": 0.3122385109717458
+  },
+  "2020": {
+   "Tercio, pesos iguales (regla actual)": 0.2908374774389739,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.2892475494604152,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.2874816122011852,
+   "Franquicias (pesos iguales)": 0.30510821520478104,
+   "SPY": 0.18331594144019037
+  },
+  "2021": {
+   "Tercio, pesos iguales (regla actual)": 0.4050662457240459,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.40924953403509656,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.41629849157793863,
+   "Franquicias (pesos iguales)": 0.3713036832420118,
+   "SPY": 0.28728773716883627
+  },
+  "2022": {
+   "Tercio, pesos iguales (regla actual)": -0.14832460427470384,
+   "Tercio, doble relativo (>=20% pesa 2x)": -0.15055715811314418,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": -0.1547559202925043,
+   "Franquicias (pesos iguales)": -0.1852448149506737,
+   "SPY": -0.18175374511131448
+  },
+  "2023": {
+   "Tercio, pesos iguales (regla actual)": 0.2503233680030481,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.25197812765718663,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.25394208226731796,
+   "Franquicias (pesos iguales)": 0.20860506974158577,
+   "SPY": 0.2617580925621512
+  },
+  "2024": {
+   "Tercio, pesos iguales (regla actual)": 0.11234939050036563,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.10889242217806427,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.10134012197837583,
+   "Franquicias (pesos iguales)": 0.09806410582933256,
+   "SPY": 0.2488645466498156
+  },
+  "2025": {
+   "Tercio, pesos iguales (regla actual)": 0.12985508984219796,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.13980068706364523,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.1424060290906244,
+   "Franquicias (pesos iguales)": 0.10264928370360415,
+   "SPY": 0.17719063776702582
+  },
+  "2026": {
+   "Tercio, pesos iguales (regla actual)": 0.23083383241525546,
+   "Tercio, doble relativo (>=20% pesa 2x)": 0.2156701140780266,
+   "Tercio, >=20% a 2/N y resto parejo (propuesta)": 0.20431164153561454,
+   "Franquicias (pesos iguales)": 0.1840980288533367,
+   "SPY": 0.059212133370521336
+  }
+ }
+}

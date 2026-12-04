@@ -59,6 +59,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
   `src/calidad_backtest.py` / `src/calidad_backtest_pagina.py` (plantilla en src/plantillas/): backtest 2011-2026 y su página.
   `src/calidad_composicion.py`: composición vs SPY, métricas, tracking error y Sharpe (composicion.json, sección de calidad.html).
   `src/calidad_umbral.py`: exploratorio, umbral de brecha >= 20% y rebalanceo bienal (umbral.json).
+  `src/calidad_sobrepeso.py`: exploratorio, sobrepeso a brecha >= 20% dentro del tercio (sobrepeso.json).
 - `src/betas.py`: beta de la industria (mediana de pares, 60 meses vs SPY, precios de Yahoo).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.

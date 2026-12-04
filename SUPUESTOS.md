@@ -95,3 +95,9 @@ todo cambio a ellos se anota acá.
 - Bienal con dos arranques (2011 y 2012) para no depender de la fase. Tramo común 2012-05 a 2026-11.
 - Resultado: tercio anual 17,9%; brecha >= 20% anual 16,7%; bienales 15,3-16,7%; franquicias 14,6%; SPY 13,8%.
 - Corrección: los años de la tabla "anual" son calendario (no carteras abril-abril); se corrigió el texto de calidad.html.
+
+## 2026-12-04 — Exploratorio: sobreponderar brecha >= 20% dentro del tercio (src/calidad_sobrepeso.py)
+- Pedido del usuario. No pre-registrado; no cambia la cartera seguida.
+- Dos reglas: doble relativo (2x contra 1x) y propuesta del usuario (2/N cada una de brecha >= 20%, resto parejo; si
+  2/N x cantidad > 100%, solo esas con pesos iguales: pasó en 2011-2023 cuando casi todo el tercio superaba 20%).
+- Resultado 2011-2026: 17,3% (igual), 17,3% (doble relativo), 17,1% (propuesta). Sin diferencia relevante.
