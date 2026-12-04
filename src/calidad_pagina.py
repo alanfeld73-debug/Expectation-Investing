@@ -87,7 +87,7 @@ def bloque_composicion(pct, num):
     <p>De mayo de 2011 a noviembre de 2026 la regla rindió {pct(sp1['cagr'], 1)} anual con Sharpe {num(sp1['sharpe'], 2)}, contra
       {num(sp1['sharpe_ref'], 2)} del SPY y {num(fr1['sharpe_ref'], 2)} de nuestro universo de franquicias. Más retorno con volatilidad parecida
       (beta 1,0): el exceso no vino de tomar más riesgo de mercado. El costo es un tracking error de {pct(sp1['te'], 1)}: en años
-      malos se queda muy atrás del SPY (cartera armada en abril de 2024: +11% contra +25%; abril de 2015: −3% contra +1%).</p>
+      malos se queda muy atrás del SPY (año calendario 2024: +11% contra +25%; 2015: −3% contra +1%).</p>
     <div class="scroll"><table><thead><tr><th>Calidad + upside contra…</th><th class="r">Desde</th><th class="r">CAGR cartera</th><th class="r">CAGR ref.</th>
       <th class="r">Sharpe cartera</th><th class="r">Sharpe ref.</th><th class="r">Tracking error</th><th class="r">Inf. ratio</th><th class="r">Beta</th></tr></thead>
       <tbody>{filas_r(R1)}</tbody></table></div>

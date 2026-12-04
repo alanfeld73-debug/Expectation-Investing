@@ -88,3 +88,10 @@ todo cambio a ellos se anota acá.
   Histórico = desvío de la diferencia mensual del backtest. Sharpe con RF de Fama-French; IR = exceso de CAGR / TE.
 - "Franquicias" es nuestro universo construido (pesos iguales), no un índice. Se agregan como referencias invertibles
   MOAT, QUAL y SPHQ (Yahoo, retornos ajustados) desde que hay datos. Solo descriptivo: no cambia el criterio pre-registrado.
+
+## 2026-12-04 — Exploratorio: umbral de brecha >= 20% y rebalanceo cada 2 años (src/calidad_umbral.py)
+- Pedido del usuario. No pre-registrado (datos ya vistos): no cambia la estrategia seguida hacia adelante.
+- Mismo universo de franquicias 2011-2026; si ninguna pasa el umbral, la cartera queda en caja (RF de Fama-French).
+- Bienal con dos arranques (2011 y 2012) para no depender de la fase. Tramo común 2012-05 a 2026-11.
+- Resultado: tercio anual 17,9%; brecha >= 20% anual 16,7%; bienales 15,3-16,7%; franquicias 14,6%; SPY 13,8%.
+- Corrección: los años de la tabla "anual" son calendario (no carteras abril-abril); se corrigió el texto de calidad.html.
