@@ -119,3 +119,8 @@ todo cambio a ellos se anota acá.
   para microcaps. Tasas: 26,5% (BRM, CTZ) y 24% (TCW, efectiva 2025).
 - TCW: margen de ciclo constante por escenario (el modelo no simula el ciclo año a año); deuda neta con leases cargada como deuda.
 - piloto.py: montos menores a mil millones se muestran en millones (antes "0,00 mil M").
+
+## 2026-12-09 — Ficha v2 de CTEK en CAD (src/canada_fichas.py)
+- Pedido del usuario. Reemplaza la de la watchlist (30-nov, en USD): base = TTM al 3T26 (C$17,25 M de ventas, EBIT C$3,57 M) en lugar
+  de ventas FY2026E de C$20 M con margen TTM; precio C$0,67; beta 2,16 acotada a 1,8. Investigación de la watchlist (sin resultados nuevos).
+- Resultado: valor esperado C$0,68 (+2%), seguimiento; la ficha de la watchlist daba +30% por partir de ventas 2026E.

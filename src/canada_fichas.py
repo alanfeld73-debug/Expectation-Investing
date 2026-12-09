@@ -98,6 +98,35 @@ VIG["TCW"] = ["Presupuesto de capex 2027 y guía de actividad.",
 LEDE["TCW"] = ("Ficha del método completo (versión 2) de una small cap de servicios petroleros, control del quintil 1 'value' del screen "
                "de Canadá. La pregunta es qué margen de ciclo descuenta el precio frente al historial de la industria.")
 
+FICHAS["CTEK"] = Ficha(
+    ticker="CTEK", nombre="Cleantek Industries Inc.", modelo="FCF", fecha_datos="2026-12-09",
+    precio=0.67, acciones=29.49 * M, ventas=17.25 * M, ebit=3.57 * M, deuda=10.97 * M, caja=1.39 * M,
+    beta=1.8, tasa=0.23, inv=0.40,
+    notas=("CAD. Ventas TTM al 3T26 C$17,25 M (+47%: incluye la venta de equipos HALO del contrato de EAU, un solo contrato por hasta "
+           "60 unidades), EBIT C$3,57 M (20,7%; FY25 15,8%). Alquiler y servicio +12% en el 3T26. Guía 2026: ventas C$21,5-22,5 M y "
+           "EBITDA ajustado C$7,2-7,5 M (riesgo de no cumplir la de ventas). Deuda C$10,97 M (BDC, incluye arrendamientos) y caja C$1,39 M. "
+           "FCF TTM C$0,3 M por capital de trabajo y capex del contrato. Beta 2,16 acotada a 1,8. Muy ilíquida (~C$35 mil por día). "
+           "Investigación: resultados/watchlist/research_CTEK.md (30-nov-2026; sin resultados nuevos desde el 3T26)."),
+    escenarios=[
+        S("Bajista", 0.30, 0.0, 0.02, margen=0.10, anios_margen=2, inv=0.55,
+          trayectoria=[0.0, -0.15, -0.05, 0.03, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02],
+          tesis="El contrato de EAU termina sin repetirse y baja la actividad en Canadá: ventas vuelven a ~C$14 M y margen de 10%."),
+        S("Base", 0.50, 0.12, 0.03, margen=0.17, anios_margen=3,
+          trayectoria=[0.12, 0.05, 0.06, 0.06, 0.05, 0.05, 0.04, 0.04, 0.03, 0.03],
+          tesis="Se completa EAU y el alquiler HALO crece ~10% y compensa la baja de equipos: margen de 17%."),
+        S("Alcista", 0.20, 0.25, 0.04, margen=0.22, anios_margen=3, inv=0.30,
+          trayectoria=[0.25, 0.25, 0.12, 0.10, 0.08, 0.07, 0.06, 0.05, 0.04, 0.04],
+          tesis="Segundo contrato internacional y escala en alquiler: ventas de ~C$45 M en 10 años y margen de 22%."),
+    ])
+COMP["CTEK"] = ["Tecnología propia de iluminación solar/híbrida (HALO) y deshidratación de aguas (ZeroE) que baja diésel y emisiones.",
+                "Nicho chico frente a grandes empresas de alquiler; depende de los equipos de perforación activos en la WCSB.",
+                "Un solo contrato explica el salto de 2026: ventaja no probada fuera de Canadá."]
+VIG["CTEK"] = ["Cumplimiento de la guía 2026 (resultados ~abr-2027) y guía 2027 (~feb-2027).",
+               "Segundo contrato internacional o extensión del de EAU; cobro de EAU.",
+               "Utilización y tarifas de la flota HALO; capex y deuda."]
+LEDE["CTEK"] = ("Ficha del método completo (versión 2) de una microcap de servicios petroleros de la TSX Venture de la watchlist. El screen "
+                "la excluyó por crecimiento de +47% (un solo contrato en EAU): la pregunta es cuánto de ese salto se repite.")
+
 
 def main(tickers):
     out = {}
@@ -135,9 +164,9 @@ def pagina():
 <div class="wrap">
   <header>
     <div class="eyebrow">Expectations Investing · versión 2 · 09-12-2026 · montos en CAD</div>
-    <h1>Fichas de Canadá: BRM, CTZ y TCW</h1>
+    <h1>Fichas de Canadá: BRM, CTZ, TCW y CTEK</h1>
     <p class="lede">Las tres compañías elegidas del screen de small y micro caps canadienses: Biorem y NamSys (ROIC alto y brecha grande,
-      la combinación que funcionó en el S&amp;P 500) y Trican como control del quintil "value". Escenarios con probabilidades,
+      la combinación que funcionó en el S&amp;P 500) Trican como control del quintil "value", y Cleantek, de la watchlist. Escenarios con probabilidades,
       margen de seguridad de 20%. Sin historia de ROIC en la SEC: CAP 10 por regla (15 en el escenario alcista).</p>
   </header>
   <section class="panel"><h3>Resumen</h3>
@@ -145,7 +174,7 @@ def pagina():
       <th class="r">Upside</th><th>Veredicto</th><th>Escenarios (upside)</th></tr></thead><tbody>{filas}</tbody></table></div>
     <p class="note">Datos de TradingView y extractos de comunicados: SEDAR+ y los sitios de las compañías no fueron accesibles. Escenarios en
       borrador. Beta acotada a 0,8 por convención: en microcaps ilíquidas subestima el riesgo y no se suma prima por iliquidez.
-      Investigaciones completas en resultados/brm, resultados/ctz y resultados/tcw.</p></section>
+      Investigaciones completas en resultados/brm, resultados/ctz, resultados/tcw y resultados/watchlist (CTEK).</p></section>
   {cuerpos}
 </div>
 """
