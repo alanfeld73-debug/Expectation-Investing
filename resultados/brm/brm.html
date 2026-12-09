@@ -1,0 +1,232 @@
+<title>Biorem Inc. v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: encabezado con veredicto, fila de conteos que filtran, quintiles + sectores, tabla completa. */
+:root {
+  --bg: #f6f7fa; --surface: #ffffff; --ink: #141a2a; --muted: #5b6478; --line: #dfe3ec;
+  --accent: #1f3864; --accent-soft: #e6ebf5;
+  --buy: #1d7a46; --buy-bg: #dff3e6; --hold: #8a5a00; --hold-bg: #fbefd2;
+  --sell: #b0263a; --sell-bg: #fbe3e6; --rev: #4d5566; --rev-bg: #e8eaef; --na: #8a90a0;
+  --f-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 75ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-family: var(--f-num); font-weight: 500; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* Conteos */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.count { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: left;
+  cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-left: 4px solid var(--c); }
+.count:hover { border-color: var(--c); }
+.count[aria-pressed="true"] { background: var(--cbg); border-color: var(--c); }
+.count .n { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--c); }
+.count .l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.count .d { font-size: 12px; color: var(--muted); }
+.c-COMPRA { --c: var(--buy); --cbg: var(--buy-bg); } .c-MANTENER { --c: var(--hold); --cbg: var(--hold-bg); }
+.c-VENTA { --c: var(--sell); --cbg: var(--sell-bg); } .c-REVISAR { --c: var(--rev); --cbg: var(--rev-bg); }
+.c-SIN { --c: var(--na); --cbg: var(--rev-bg); }
+/* Paneles */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+svg text { fill: var(--muted); font-family: var(--f-num); font-size: 11px; }
+svg .lbl { fill: var(--ink); font-family: var(--f-ui); font-size: 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+td.r, th.r { text-align: right; }
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filters input { flex: 1 1 220px; }
+.filters label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tabla th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+#tabla th[aria-sort="ascending"]::after { content: " ▲"; } #tabla th[aria-sort="descending"]::after { content: " ▼"; }
+#tabla tbody tr { cursor: pointer; }
+#tabla tbody tr:hover td { background: var(--accent-soft); }
+.tk { font-family: var(--f-num); font-weight: 500; }
+.nm { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px;
+  color: var(--c); background: var(--cbg); }
+.neg { color: var(--sell); } .pos { color: var(--buy); }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-family: var(--f-num);
+  font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.q1 { background: var(--buy-bg); color: var(--buy); font-weight: 600; } .q5 { background: var(--sell-bg); color: var(--sell); }
+tr.detail td { white-space: normal; background: var(--bg); color: var(--muted); font-size: 12.5px; }
+.tablewrap { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prereg { max-width: 100%; }
+.prereg h3 { font-size: 14px; margin: 18px 0 6px; color: var(--accent); }
+.prereg p, .prereg li { max-width: 92ch; color: var(--ink); }
+.prereg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.prereg code { font-family: var(--f-num); font-size: 12px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+table.md { margin: 6px 0; width: auto; } table.md td, table.md th { white-space: normal; }
+.foot { font-size: 12px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count:last-child { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); }
+.tabbtn { font-family: var(--f-num); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); text-decoration: none; background: var(--surface); }
+.tabbtn[aria-current="page"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.tabpanel { display: grid; gap: 20px; } .tabpanel[hidden] { display: none !important; }
+.chart-esc { max-width: 680px; }
+.tabhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
+.co { font-size: 26px; margin: 2px 0 0; } .co .tk { color: var(--muted); font-size: 18px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 18px; } .kpis div { display: grid; gap: 2px; }
+.kpis span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpis b { font-size: 20px; font-weight: 500; }
+.panel h3 { font-size: 15px; margin: 0 0 10px; } .panel ul { padding-left: 18px; margin: 0; display: grid; gap: 6px; }
+td.tesis { white-space: normal; min-width: 260px; color: var(--muted); font-size: 12.5px; }
+details.research summary { cursor: pointer; font-weight: 600; }
+details.research h3 { font-size: 14px; margin: 16px 0 6px; color: var(--accent); }
+details.research h4 { font-size: 13px; margin: 12px 0 4px; }
+details.research p, details.research li { max-width: 95ch; font-size: 13px; }
+.funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.funnel div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.funnel b { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--accent); }
+.funnel span { font-size: 12px; color: var(--muted); }
+.callout { border-left: 4px solid var(--hold); background: var(--hold-bg); border-radius: 10px; padding: 12px 16px; }
+.callout p { margin: 0; max-width: 90ch; }
+a.tk { color: var(--accent); font-family: var(--f-num); }
+@media (max-width: 760px) { .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel.v2 { border-color: var(--accent); }</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Expectations Investing · versión 2 · 09-12-2026</div>
+    <h1>Biorem Inc. (BRM)</h1>
+    <p class="lede">Ficha del método completo (versión 2) de una microcap de la TSX Venture que salió en el quintil 1 del screen de Canadá con ROIC alto. La clave es si el margen de 18,5% de los últimos 12 meses es sostenible o un pico de mezcla de proyectos. Rf 5,01%.</p>
+  </header>
+  
+  <section class="tabpanel" id="brm" data-tab="BRM" >
+    <header class="tabhead">
+      <div><div class="eyebrow">FCF · flujo libre · datos al 2026-12-09</div>
+        <h2 class="co">Biorem Inc. <span class="tk">BRM</span></h2></div>
+      <div class="kpis">
+        <div><span>Precio</span><b class="num">4,59</b></div>
+        <div><span>Valor esperado</span><b class="num">4,97</b></div>
+        <div><span>Upside esperado</span><b class="num pos">8%</b></div>
+        <div><span>Precio de entrada</span><b class="num">4,14</b></div>
+        <div><span>Veredicto</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+    </header>
+    <div class="two">
+      <div class="panel"><h3>1 · Qué descuenta el precio</h3><ul><li>Con datos normalizados, el precio descuenta un crecimiento de ventas de <b>-1,5%</b> anual por 10 años con margen constante.</li><li>Con la trayectoria del escenario base, el precio exige <b>7 años</b> de ventaja competitiva (MIFP: años de crecimiento con retornos sobre el costo de capital).</li><li>El valor sin crecimiento explica el <b>110%</b> del precio (más de 100%: el precio descuenta deterioro).</li></ul>
+        <p class="note">WACC 8,9%. </p></div>
+      <div class="panel"><h3>Normalización</h3><p class="note" style="margin-top:0">EBIT TTM GAAP 0,01 mil M → normalizado 0,01 mil M (margen 18,4% sobre ventas de 0,1 mil M)</p>
+        <div class="scroll"><table><thead><tr><th class="r">USD M</th><th>Ajuste</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">CAD. Ventas TTM al 3T26 C$56,1 M (+61%), EBIT C$10,35 M (18,5%; promedio de margen EBITDA 2015-2023 ~8%: el TTM es pico por mezcla de proyectos). FCF TTM casi cero por consumo de anticipos de 2025 (FCF 2025 C$7,3 M > utilidad): timing, no deterioro. Backlog C$74,5 M (estancado desde mar-26, book-to-bill ~1,07). Caja neta C$5,6 M. Acciones diluidas 18,24 M. Beta acotada a 0,8 (microcap ilíquida: la beta medida subestima el riesgo; la convención no suma prima por iliquidez). Datos de TradingView y extractos de comunicados; SEDAR+ no accesible.</p></div>
+    </div>
+    
+    <div class="panel v2"><h3>Versión 2 · período de ventaja e intangibles</h3>
+      <div class="kpis" style="margin-bottom:12px">
+        <div><span>Años que exige el precio (MIFP)</span><b class="num">0 años</b></div>
+        <div><span>Años que justifica la regla (CAP)</span><b class="num">10</b></div>
+        <div><span>Valor esperado v2</span><b class="num">5,17</b></div>
+        <div><span>Upside v1 → v2</span><b class="num">8% → 13%</b></div>
+        <div><span>Veredicto v2</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Valor v1 (10 años)</th><th class="r">Años v2</th>
+        <th class="r">Valor v2</th><th class="r">vs precio</th></tr></thead><tbody><tr><td>Bajista</td><td class="r num">2,30</td><td class="r num">10</td><td class="r num">2,30</td><td class="r num neg">-50%</td></tr><tr><td>Base</td><td class="r num">4,83</td><td class="r num">10</td><td class="r num">4,83</td><td class="r num pos">5%</td></tr><tr><td>Alcista</td><td class="r num">7,91</td><td class="r num">15</td><td class="r num">8,72</td><td class="r num pos">90%</td></tr></tbody></table></div>
+      <p class="note">CAP: sin datos suficientes en la SEC. Intangibles: I+D 0,0% y SG&amp;A capitalizable 0,0% de las ventas. Reglas en
+        PREREGISTRO_V2.md: bajista 10 años, base CAP, alcista CAP + 5.</p></div>
+    <div class="panel"><h3>3 · Escenarios (borrador para el analista)</h3>
+      <div class="scroll"><table class="esc"><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">g año 1</th>
+        <th class="r">g año 10</th><th class="r">Margen EBIT objetivo</th><th class="r">Valor</th>
+        <th class="r">vs precio</th><th>Tesis</th></tr></thead><tbody><tr><td><b>Bajista</b></td><td class="r num">25%</td><td class="r num">-15,0%</td><td class="r num">3,0%</td><td class="r num">8,0% en 2 años</td><td class="r num">2,30</td><td class="r num neg">-50%</td><td class="tesis">Se ejecuta el backlog sin reponerlo: ventas vuelven a ~C$50 M y el margen al promedio histórico de 8%.</td></tr><tr><td><b>Base</b></td><td class="r num">50%</td><td class="r num">3,0%</td><td class="r num">4,0%</td><td class="r num">13,0% en 3 años</td><td class="r num">4,83</td><td class="r num pos">5%</td><td class="tesis">Biogás, residuos en Medio Oriente y aguas residuales sostienen ~6% de crecimiento; margen de 13%, mitad de camino del pico.</td></tr><tr><td><b>Alcista</b></td><td class="r num">25%</td><td class="r num">15,0%</td><td class="r num">5,0%</td><td class="r num">17,0% en 3 años</td><td class="r num">7,91</td><td class="r num pos">72%</td><td class="tesis">Regulación de emisiones y RNG empujan pedidos por encima de la ejecución: ventas de ~C$140 M y margen de 17%.</td></tr></tbody></table></div>
+      <div class="chart-esc"><svg viewBox="0 0 520 160" width="100%" role="img" aria-label="Valor por escenario contra precio"><text class="lbl" x="82" y="25" text-anchor="end">Bajista · 25%</text><rect x="90" y="12" width="86.1" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="182.1" y="26" style="fill:var(--ink)">2,30</text><text class="lbl" x="82" y="59" text-anchor="end">Base · 50%</text><rect x="90" y="46" width="180.5" height="20" rx="3" fill="var(--buy)" opacity=".85"/><text x="276.5" y="60" style="fill:var(--ink)">4,83</text><text class="lbl" x="82" y="93" text-anchor="end">Alcista · 25%</text><rect x="90" y="80" width="295.7" height="20" rx="3" fill="var(--buy)" opacity=".85"/><text x="391.7" y="94" style="fill:var(--ink)">7,91</text><text class="lbl" x="82" y="127" text-anchor="end">Esperado</text><rect x="90" y="114" width="185.7" height="20" rx="3" fill="var(--accent)" opacity=".85"/><text x="281.7" y="128" style="fill:var(--ink)">4,97</text><line x1="261.6" x2="261.6" y1="2" y2="144" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="261.6" y="157" text-anchor="middle" style="fill:var(--ink)">precio 4,59</text><line x1="244.8" x2="244.8" y1="2" y2="144" stroke="var(--hold)" stroke-dasharray="2 3"/></svg></div>
+      <p class="note">Línea negra: precio actual. Línea punteada amarilla: precio de entrada con margen de seguridad de
+        20%. Los supuestos se editan en la hoja BRM del Excel.</p></div>
+    <div class="two">
+      <div class="panel"><h3>2 · Turbina de value triggers</h3><svg viewBox="0 0 520 128" width="100%" role="img" aria-label="Turbina de value triggers"><line x1="365.0" x2="365.0" y1="0" y2="128" stroke="var(--muted)"/><text class="lbl" x="200" y="20" text-anchor="end">Margen EBIT +1 pp</text><rect x="365.0" y="8" width="91.2" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="462.2" y="21" text-anchor="start" style="fill:var(--ink)">+7,4%</text><text class="lbl" x="200" y="50" text-anchor="end">Costo de capital −0,5 pp</text><rect x="365.0" y="38" width="76.2" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="447.2" y="51" text-anchor="start" style="fill:var(--ink)">+6,2%</text><text class="lbl" x="200" y="80" text-anchor="end">Ventas +1 pp por año</text><rect x="365.0" y="68" width="73.5" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="444.5" y="81" text-anchor="start" style="fill:var(--ink)">+6,0%</text><text class="lbl" x="200" y="110" text-anchor="end">Inversión incremental +10 pp</text><rect x="336.0" y="98" width="29.0" height="18" rx="3" fill="var(--sell)" opacity=".8"/><text x="330.0" y="111" text-anchor="end" style="fill:var(--ink)">-2,4%</text></svg>
+        <p class="note">Cambio del valor por acción del escenario base ante cada shock. Muestra qué variable importa.</p></div>
+      <div class="panel"><h3>2 · Análisis competitivo (borrador)</h3><ul><li>Know-how y más de 450 instalaciones de biofiltración; sin patentes fuertes ni escala dominante.</li><li>Negocio de proyectos: ingresos irregulares (caídas anuales de hasta -45%), pérdidas en 2006-2012, 2014 y 2019.</li><li>Ventaja estrecha: no califica para CAP largo.</li></ul>
+        <h3 style="margin-top:14px">Qué vigilar</h3><ul><li>Backlog trimestral y book-to-bill (estancado en ~C$75 M desde mar-26).</li><li>Margen bruto vs 26-30% histórico; si el 18% de margen EBIT era pico.</li><li>Recuperación del FCF (consumo de anticipos) y caja neta.</li></ul></div>
+    </div>
+    <details class="panel research"><summary>Investigación completa con fuentes (research_BRM.md)</summary><p>Fecha de corte: 9 de diciembre de 2026. Moneda: <b>CAD</b> (la compañía reporta en dólares canadienses; NIIF/IFRS). Ejercicio fiscal = año calendario. Marcas: <b>[H]</b> hecho con fuente · <b>[I]</b> inferencia propia · <b>[TV]</b> dato del scanner de TradingView (consultado el 9-dic-2026, sin validar).</p>
+<p>&gt; Aviso de método: casi todos los sitios primarios estaban bloqueados (ver "Límites de acceso"). Las cifras de los comunicados &gt; salen de extractos de buscador de esos comunicados, y las cifras contables por año y trimestre salen de las series históricas del &gt; scanner de TradingView. Concilié las dos fuentes cuando pude (ventas y utilidad trimestrales coinciden al miles de CAD). Nada de esto &gt; reemplaza leer los estados financieros y el MD&amp;A en SEDAR+.</p>
+<p>---</p>
+<h3>0. Datos de mercado (9-dic-2026)</h3>
+<div class="scroll"><table class="md"><thead><tr><th>Concepto</th><th>Valor</th><th>Fuente</th></tr></thead><tbody><tr><td>Precio</td><td>C$4,59</td><td>[TV]</td></tr><tr><td>Capitalización</td><td>C$81,5 M (17,75 M acciones según TV)</td><td>[TV]</td></tr><tr><td>Acciones diluidas (último trimestre)</td><td>18,24 M</td><td>[TV]</td></tr><tr><td>Valor empresa (EV)</td><td>C$75,9 M (caja neta C$5,6 M)</td><td>[TV]</td></tr><tr><td>P/U TTM</td><td>11,0x; EV/EBIT TTM ≈ 7,3x</td><td>[TV] / [I]</td></tr><tr><td>Rango 52 semanas</td><td>C$2,26 – C$4,97; +80% en 12 meses, +70% en lo que va del año</td><td>[TV]</td></tr><tr><td>Beta 1 año / 5 años</td><td>0,48 / 0,70 → con la regla del proyecto queda en el piso de 0,8</td><td>[TV] / [I]</td></tr><tr><td>Volumen</td><td>~24.900 acciones/día ≈ C$114 mil/día (muy ilíquida)</td><td>[TV]</td></tr><tr><td>Cobertura</td><td>1 analista, compra, precio objetivo C$5,00</td><td>[TV]</td></tr><tr><td>Próximos resultados (anuales 2026)</td><td>~abril de 2027</td><td>[TV]</td></tr></tbody></table></div>
+<p>---</p>
+<h3>1. Cifras (C$ millones)</h3>
+<h4>1.1 Anuales</h4>
+<p>Fuente de la tabla: series históricas <code>*_fy_h</code> de [TV]; las ventas y utilidades de 2023, 2024 y 2025 coinciden con los comunicados [H] (ver notas).</p>
+<div class="scroll"><table class="md"><thead><tr><th>Año</th><th>Ventas</th><th>Crec.</th><th>Margen bruto</th><th>EBITDA</th><th>Margen EBITDA</th><th>Utilidad neta</th><th>Margen neto</th><th>FCF</th></tr></thead><tbody><tr><td>2021</td><td>24,48</td><td>+0,4%</td><td>25,5%</td><td>2,65</td><td>10,8%</td><td>1,30</td><td>5,3%</td><td>3,71</td></tr><tr><td>2022</td><td>28,86</td><td>+17,9%</td><td>30,1%</td><td>3,23</td><td>11,2%</td><td>1,61</td><td>5,6%</td><td>1,24</td></tr><tr><td>2023</td><td>25,17</td><td>−12,8%</td><td>27,6%</td><td>3,47</td><td>13,8%</td><td>2,18</td><td>8,7%</td><td>−0,06</td></tr><tr><td>2024</td><td>37,42</td><td>+48,7%</td><td>26,2%</td><td>4,87</td><td>13,0%</td><td>3,04</td><td>8,1%</td><td>3,31</td></tr><tr><td>2025</td><td>42,36</td><td>+13,2%</td><td>29,7%</td><td>7,05</td><td>16,6%</td><td>4,82</td><td>11,4%</td><td>7,27</td></tr><tr><td><b>TTM 3T-2026</b></td><td><b>56,08</b></td><td><b>+61,5%</b></td><td><b>31,9%</b></td><td><b>10,76</b></td><td><b>19,2%</b></td><td><b>7,75</b></td><td><b>13,8%</b></td><td><b>0,05</b></td></tr></tbody></table></div>
+<ul><li>2025: EBIT (resultado operativo) C$6,57 M (margen 15,5%), flujo operativo C$7,64 M, capex C$0,37 M, FCF C$7,27 M [TV]. Ventas de C$42,4 M (+13%) y utilidad neta de C$4,817 M contra C$3,044 M en 2024 (+60%); UPA C$0,30 básica y C$0,26 diluida. Comunicado del 20-abr-2026: "Biorem Reports Record Revenues and Earnings before tax for 2025" (investingnews.com/biorem-reports-record-revenues-and-earnings-before-tax-for-2025/) [H].</li><li>2023: ventas C$25,2 M (C$28,9 M en 2022), utilidad C$2,2 M (C$1,6 M), UPA C$0,14 básica; los gastos operativos bajaron de C$6,2 M a C$4,0 M; caja de cierre ≈ C$2,3 M; en el año se repagaron C$775 mil del préstamo operativo y C$525 mil de deuda de largo plazo. Comunicado del 11-abr-2024 (sg.finance.yahoo.com/news/biorem-reports-2023-financial-results-152000935.html) [H].</li><li>No obtuve el EBIT ni el capex de cada año 2021-2024 por separado: TV solo da el EBITDA. La D&amp;A es chica (≈ C$0,4-0,5 M/año: EBITDA − EBIT de 2025 y del TTM) [TV] [I], así que el EBIT ≈ EBITDA − 0,4/0,5.</li></ul>
+<h4>1.2 Trimestrales [TV], conciliados con los comunicados [H]</h4>
+<div class="scroll"><table class="md"><thead><tr><th>Trimestre</th><th>Ventas</th><th>Margen bruto</th><th>EBITDA</th><th>Utilidad neta</th><th>FCF</th></tr></thead><tbody><tr><td>1T-25</td><td>4,73</td><td>23,5%</td><td>0,21</td><td>0,04</td><td>+4,60</td></tr><tr><td>2T-25</td><td>9,43</td><td>27,0%</td><td>1,17</td><td>0,74</td><td>−1,59</td></tr><tr><td>3T-25</td><td>11,25</td><td>28,1%</td><td>1,73</td><td>1,16</td><td>+0,90</td></tr><tr><td>4T-25</td><td>16,94</td><td>35,1%</td><td>3,94</td><td>2,88</td><td>+3,35</td></tr><tr><td>1T-26</td><td>6,82</td><td>20,4%</td><td>0,28</td><td>0,20</td><td>−1,40</td></tr><tr><td>2T-26</td><td>15,69</td><td>31,3%</td><td>2,79</td><td>1,98</td><td>−2,84</td></tr><tr><td>3T-26</td><td>16,63</td><td>33,9%</td><td>3,75</td><td>2,69</td><td>+0,94</td></tr><tr><td><b>TTM</b></td><td><b>56,08</b></td><td><b>31,9%</b></td><td><b>10,76</b></td><td><b>7,75</b></td><td><b>0,05</b></td></tr></tbody></table></div>
+<ul><li>3T-26 (comunicado del 4-nov-2026): ventas C$16,6 M (+48% contra C$11,3 M), utilidad C$2,7 M, UPA C$0,16; 9 meses: ventas C$39,1 M contra C$25,4 M; capital de trabajo C$19,5 M (+C$2,6 M en el trimestre); caja C$7,9 M. Título: "Biorem reports record third quarter earnings of $2.7 million and $0.16 EPS…" (cantechletter.com/newswires/biorem-reports-record-third-quarter-earnings-…) [H].</li><li>2T-26 (28-jul-2026): ventas C$15,7 M (+66%), margen bruto 31%, EBITDA C$2,8 M, utilidad ≈ C$2,0 M, UPA C$0,12 básica y C$0,11 diluida; caja C$7,2 M (C$11,5 M al 31-dic-2025); C$40 mil usados en recompras (investingnews.com/biorem-reports-second-quarter-earnings-of-2-million-and-0-12-eps-…; stockwatch.com, nota del 28-jul-2026) [H]. Un resumen de buscador decía C$2,7 M de utilidad en el 2T: no cuadra con UPA de 0,12 ni con [TV] (1,98). Uso C$2,0 M.</li><li>1T-26 (14-may-2026): ventas C$6,8 M (+44%), margen bruto 20%, utilidad C$201 mil, capital de trabajo C$14,5 M; la gerencia atribuye la debilidad del 1T a la estacionalidad de la construcción (biospace.com y quartr.com, resumen del 1T-2026) [H].</li><li>La estacionalidad es fuerte: el 1T es siempre el más débil y el 4T suele ser el más fuerte [TV] [I].</li></ul>
+<h4>1.3 Por qué el FCF TTM es casi cero</h4>
+<ul><li>Flujo operativo TTM de C$0,48 M contra utilidad de C$7,75 M y D&amp;A de ≈ C$0,4 M [TV]: el capital de trabajo absorbió ≈ <b>C$7,5-8 M</b> en 12 meses [I]. El capex es irrelevante (C$0,43 M TTM) [TV].</li><li>En 9 meses de 2026 el FCF fue −C$3,3 M con utilidad de C$4,9 M [TV]. La caja bajó de C$11,5 M a C$7,9 M (−3,6) [H]. La conciliación cierra: FCF −3,3; deuda/leases −0,5 (2,83 → 2,31 [TV]); recompras −0,04 [H]; el resto, ≈ +0,3, serían opciones ejercidas [I].</li><li>Mecanismo [I]: Biorem vende proyectos de equipo con precio fijo y reconoce ingresos por avance (NIIF 15). En 2025 cobró anticipos e hitos antes de ejecutar: el FCF de 2025 fue C$7,27 M, mayor que la utilidad de C$4,82 M, con FCF de +4,6 en el 1T-25 y +3,35 en el 4T-25. En 2026 ejecuta el backlog récord (ventas +54% en 9 meses), lo que consume esos anticipos y acumula activos contractuales y cuentas por cobrar. Es una reversión de timing, no un deterioro: el FCF de 2025 y el de 2026 tomados juntos (C$7,3 M + C$0,05 M TTM superpuesto) ≈ utilidad acumulada. <b>No pude verificar</b> el desglose (activos y pasivos contractuales, anticipos de clientes) porque no tuve acceso al balance detallado del MD&amp;A.</li><li>Prueba de largo plazo: entre 2016 y 2025 la suma de FCF (C$20,2 M) ≈ la suma de utilidades (C$20,5 M) [TV] [I]. Con ventas casi planas o en baja, el negocio convierte la utilidad en caja. Con ventas creciendo rápido, consume capital de trabajo.</li></ul>
+<p>---</p>
+<h3>2. Balance (30-sep-2026)</h3>
+<div class="scroll"><table class="md"><thead><tr><th>Concepto</th><th>Valor</th><th>Fuente</th></tr></thead><tbody><tr><td>Caja</td><td>C$7,94 M (C$11,50 M al 31-dic-2025)</td><td>[TV] / [H]</td></tr><tr><td>Deuda total (incluye leases según la definición de TV)</td><td>C$2,31 M: CP 0,71 + LP 1,60</td><td>[TV]</td></tr><tr><td>Caja neta</td><td>C$5,63 M</td><td>[TV]</td></tr><tr><td>Leases (NIIF 16) por separado</td><td><b>No encontrado.</b> La serie de deuda de TV salta de 0,8 a 5,7 M en 2022 y desde ahí baja de forma regular, lo que sugiere un lease de planta o un préstamo amortizable tomado en 2022 [I]</td><td>[TV] / [I]</td></tr><tr><td>Activo corriente / pasivo corriente</td><td>C$33,65 M / C$14,22 M (ratio de 2,37)</td><td>[TV]</td></tr><tr><td>Capital de trabajo</td><td>C$19,5 M</td><td>[H] (comunicado del 3T-26)</td></tr><tr><td>Patrimonio</td><td>C$20,41 M (C$14,93 M al 31-dic-2025)</td><td>[TV]</td></tr><tr><td>Activo total</td><td>C$36,2 M</td><td>[TV]</td></tr><tr><td>Acciones</td><td>Básicas ≈ 16,2-16,5 M según los agregadores (chartmill: 16,22 M); 17,75 M según TV (capitalización / precio); <b>diluidas 18,24 M</b> [TV]. Para la ficha uso 18,24 M</td><td>[TV] / chartmill.com [H]</td></tr></tbody></table></div>
+<ul><li>El patrimonio subió C$5,5 M en 9 meses con una utilidad de C$4,9 M, lo que sugiere ejercicio de opciones [I]. Las opciones diluyen ≈ 3% sobre 17,75 M y ≈ 11% sobre 16,4 M básicas [I].</li></ul>
+<p>---</p>
+<h3>3. Backlog, clientes y mercados</h3>
+<h4>3.1 Evolución del backlog (cartera de pedidos)</h4>
+<div class="scroll"><table class="md"><thead><tr><th>Fecha</th><th>Backlog</th><th>Pedidos del período</th><th>Fuente</th></tr></thead><tbody><tr><td>31-dic-2022</td><td>C$38 M</td><td>2022: récord (≈ C$37,6 M, deducido de que 2023 fue −3%) [I]</td><td>comunicado del 11-abr-2024 [H]</td></tr><tr><td>30-sep-2023</td><td>C$54,5 M</td><td>–</td><td>jaminvest.substack.com (cita del MD&amp;A) [H]</td></tr><tr><td>31-dic-2023</td><td>C$50,1 M</td><td>2023: C$36,5 M (−3%)</td><td>sg.finance.yahoo.com, 11-abr-2024 [H]</td></tr><tr><td>31-dic-2024</td><td>C$56,1 M (dic-2024: "≈ C$58 M" tras un pedido en Medio Oriente)</td><td>2024: C$41,3 M</td><td>investingnews.com ("$65.3 Million Order Backlog", 20-abr-2026); newswire.ca, dic-2024 [H]</td></tr><tr><td>31-mar-2025</td><td>C$68 M (récord)</td><td>–</td><td>biospace.com [H]</td></tr><tr><td>30-sep-2025</td><td>C$71 M (récord)</td><td>3T-25: C$17 M</td><td>finance.yahoo.com ("Record Order Backlog…$11.3 Million") [H]</td></tr><tr><td>31-dic-2025</td><td><b>C$65,3 M</b> (corregido: el primer comunicado del 20-abr-2026 tenía el dato mal)</td><td>2025: C$54,4 M (+32%); 4T-25 ≈ C$11,2 M [I]</td><td>investingnews.com, 20-abr-2026 [H]</td></tr><tr><td>31-mar-2026</td><td>C$77 M (récord)</td><td>1T-26: C$18,7 M (18 proyectos: Canadá, EE.UU., Medio Oriente)</td><td>resumen del 1T-26 [H]</td></tr><tr><td>30-jun-2026</td><td>C$75,5 M</td><td>2T-26: C$14,8 M (20 proyectos, todos de Norteamérica)</td><td>stockwatch.com, 28-jul-2026 [H]</td></tr><tr><td>30-sep-2026</td><td><b>C$74,5 M</b></td><td>3T-26: C$15,1 M; 9 meses: C$48,6 M</td><td>comunicado del 4-nov-2026 [H]</td></tr></tbody></table></div>
+<ul><li>Book-to-bill TTM ≈ (11,2 + 48,6) / 56,1 ≈ <b>1,07</b> [I]. El backlog se estancó en ≈ C$75 M desde marzo: los pedidos (≈ C$15 M por trimestre) ya solo igualan a las ventas (≈ C$16 M por trimestre) [I].</li><li>Backlog / ventas TTM = 1,33x. La gerencia dice que ≈ 75% del backlog se convierte en 12-18 meses (briefing de Derek Webb, CEO, con GEO Investing, abr-2026, geoinvesting.com/birmf-q4-results-management-briefing-…) [H]. 75% × 74,5 ≈ C$56 M de ventas visibles para los próximos 12-18 meses, más pedidos nuevos de ciclo corto (servicio) [I].</li><li>Ese mismo briefing [H]: ≈ C$26 M de pedidos de 2025 se postergaron; la gerencia compensó una parte con ≈ C$10 M de proyectos de servicio (alto margen y entrega rápida); el servicio pasó a reportarse como unidad aparte (≈ C$6,5 M de pedidos a comienzos de 2026); el pipeline de proyectos "financiados y listos para adjudicar" supera los C$100 M; Medio Oriente aportó ≈ C$20 M de pedidos en los últimos 12-18 meses.</li></ul>
+<h4>3.2 Concentración, geografía y mercados</h4>
+<ul><li><b>Concentración de clientes: no encontré cifras</b> (porcentaje del principal cliente). Un solo proyecto de ≈ C$7 M en Medio Oriente (planta integrada de residuos de hasta 479.000 t/año, dic-2024; newswire.ca, "New Orders Totalling $13 Million and Order Backlog of $58 Million") pesaba ≈ 12% del backlog de entonces [H] [I]. Cada proyecto grande pesa en las ventas de un trimestre [I].</li><li><b>Geografía:</b> Norteamérica (Canadá y EE.UU.) es el núcleo; Medio Oriente es el segundo polo (≈ C$20 M en 12-18 meses) [H]. Los 20 proyectos del 2T-26 fueron todos norteamericanos [H].</li><li><b>Mercados y productos</b> [H] (environmental-expert.com, wwdmag.com, filtsep.com): (a) control de olores y H2S en plantas municipales de aguas residuales (biofiltros BASYS y BiofiltAIR, medio Biosorbens y biotrickling filter Mytilus; ejemplo: pedido de C$0,7 M en Florida); (b) control de emisiones en residuos sólidos y compostaje (Medio Oriente); (c) desulfuración de biogás ("biogas sweetening", más de 99% de remoción de H2S), útil en RNG y digestores; (d) servicio y reemplazo de medios. Más de 450 instalaciones en el mundo [H].</li><li><b>PFAS y data centers:</b> <b>no encontré</b> evidencia de que Biorem participe en esos mercados [I].</li></ul>
+<p>---</p>
+<h3>4. Ítems no recurrentes en el TTM</h3>
+<ul><li>No encontré ítems no recurrentes declarados en el TTM (4T-25 a 3T-26) [I]. Tasa implícita TTM: utilidad 7,75 / EBIT 10,35 → ≈ 25% de carga total, coherente con la tasa legal combinada de Ontario (26,5%) [I]. No hay señales de un beneficio fiscal extraordinario.</li><li>Factores que <b>inflan</b> el margen TTM y que conviene normalizar [I]:<ul><li>Mezcla de proyectos favorable y absorción de costos fijos con ventas récord: márgenes brutos de 34-35% en el 4T-25 y el 3T-26, contra 26-30% en 2021-2025.</li><li>Proyectos de servicio de alto margen (≈ C$10 M en 2025) [H].</li><li>Precio fijo con inflación y aranceles: la gerencia advierte presiones geopolíticas, de aranceles e inflación para 2026 [H]. Hoy juega a favor y podría revertirse en contratos ganados a precio viejo.</li></ul></li><li>Históricos: en 2018 la utilidad de C$4,67 M con EBITDA de C$1,24 M sugiere el reconocimiento de un activo por impuesto diferido (no recurrente) [TV] [I]. Para el TTM no aplica.</li><li>Riesgo de que el FCF casi nulo se lea como "ítem": es timing de capital de trabajo (sección 1.3), no un gasto.</li></ul>
+<p>---</p>
+<h3>5. Historia: márgenes, ROIC y crecimiento</h3>
+<ul><li><b>Hubo muchos años de pérdidas:</b> utilidad neta negativa en 2006-2008, 2009 (−0,5), 2010 (−3,1), 2011 (−3,4), 2012 (−0,8), 2014 (−1,7) y 2019 (−1,3) [TV]. Es una microcap que en los años 2000 y comienzos de los 2010 estuvo casi en reestructuración; el fondo Clean Technology Fund I/II tenía ≈ 59% en 2016 y acordó vender su participación a TUS Holdings (newswire.ca, "Biorem reports sale of securities by major shareholders") [H].</li><li><b>Margen EBITDA</b> [TV]: promedio ponderado de 2015-2023 ≈ 7,9%; de 2016-2025 ≈ 9,8%; 2020-2023 entre 11% y 14%; 2025: 16,6%; TTM: 19,2%. Mínimos: −11% (2014), −5% (2019). <b>Margen bruto:</b> 26-30% casi todos los años (promedio de 2016-2025: 27,3%), con picos de 35% (2015) y 32% en el TTM.</li><li><b>Crecimiento de ventas</b> [TV]: CAGR de 3 años 13,6%, de 5 años 11,7%, de 10 años 9,6% (2015-2025) y de 15 años 6,1%. Muy volátil: años de −45% (2014), −31% (2011), −15% (2019) y −13% (2023), y de +58% (2015) y +49% (2024).</li><li><b>ROIC</b> [I]: capital invertido (patrimonio + deuda − caja) de ≈ C$14,8 M al 3T-26 y ≈ C$6,3 M a fin de 2025. ROIC TTM = NOPAT ≈ 10,35 × 0,735 = 7,6 / 14,8 ≈ <b>51%</b> (TV da 42% con otra definición [TV]). Es alto porque el capital es mínimo: casi sin activo fijo (capex ≈ 1% de las ventas) y con anticipos de clientes que financian el capital de trabajo. Ese ROIC dice poco sobre el "foso": la rentabilidad depende de las ventas, de la mezcla y de la ejecución de precios fijos, y el ciclo muestra años con ROIC negativo (2014, 2019) [I].</li></ul>
+<p>---</p>
+<h3>6. Competencia y ventaja</h3>
+<ul><li>Competidores [H] (cbinsights.com, waterworld.com, giiresearch.com): BioAir Solutions (biotrickling filter), Bioway, Evoqua/Xylem (ZABOCS de Siemens, biológico + carbón), Pentair, Kurita, Ecolab, BioFiltro, Odor Control Engineering y Anua, más la química de lavado y el carbón activado (alternativas no biológicas). Es un nicho fragmentado y adjudicado por licitación de ingeniería (municipios y EPC).</li><li>Ventaja [I]:<ul><li><b>Tecnología propia:</b> medios propios (Biosorbens; marcas registradas Mytilus y BASYS, justia trademarks [H]). No encontré patentes vigentes que bloqueen a competidores. La diferenciación es de know-how y referencias (más de 450 instalaciones), no de propiedad intelectual dura.</li><li><b>Costos de cambio:</b> moderados. Una vez instalado, el cliente compra reemplazo de medios y servicio (la línea de servicio crece). La gerencia cita "99,99% de retención de contratos" [H], una cifra difícil de interpretar. Cada equipo nuevo vuelve a licitarse.</li><li><b>Escala:</b> baja (C$56 M de ventas). Compite con divisiones de grupos grandes. Su ventaja de costo es ser especialista y operar con poco capital.</li><li>Conclusión: ventaja <b>estrecha</b>, con CAP probablemente corto (3-5 años). No califica como "ventaja documentada (CAP ≥ 20)" para la beta de industria [I].</li></ul></li></ul>
+<p>---</p>
+<h3>7. Guía, consenso, recompras, dividendos e insiders</h3>
+<ul><li><b>Guía:</b> la gerencia no da guía numérica. Habla de licitaciones fuertes, de un pipeline mayor a C$100 M y de que ≈ 75% del backlog se convierte en 12-18 meses; advierte riesgos geopolíticos, de aranceles e inflación (MD&amp;A y comunicado de 2025; briefing de GEO Investing) [H].</li><li><b>Consenso</b> [TV]: 1 analista. Ventas del próximo año fiscal C$54,2 M, que son las de <b>2026</b> y no las de 2027: 9 meses = C$39,1 M, y TV pronostica C$13,3 M para el 4T-26, lo que da ≈ C$52,4-54,2 M. Por eso el "+28%" (54,2 / 42,4) <b>ya está casi todo en el precio y en los números</b>: no es crecimiento futuro. UPA de 2026: C$0,37 (9 meses ≈ C$0,29 + 4T de C$0,094). Precio objetivo C$5,00 (+9%). <b>No hay consenso visible para 2027</b> [I].</li><li><b>Recompras:</b> NCIB aprobada por la TSXV del 16-jun-2025 al 15-jun-2026, hasta 806.872 acciones, ejecutada por Cormark (stockwatch.com, 3-jul-2025) [H]. Uso mínimo: C$40 mil en el 2T-26 [H]. No encontré la renovación después de jun-2026.</li><li><b>Dividendos:</b> no paga [TV].</li><li><b>Insiders:</b> participación ≈ 2% (Derek Webb, CEO, ≈ 312-322 mil acciones; simplywall.st, tipranks.com, chartmill.com) [H]. Webb compró 2.000 acciones el 16-sep-2025 (tipranks) [H]. Wealthawesome.com reporta ventas de Webb en ago-2026 (500, 28.700 y 6.300 acciones), <b>no verificadas en SEDI</b> [H sin verificar]. Sin accionista de control conocido hoy [I].</li></ul>
+<p>---</p>
+<h3>8. Riesgos, catalizadores y qué vigilar</h3>
+<p><b>Riesgos</b></p>
+<ul><li>Ciclo y "lumpiness": las ventas caen 13-45% en años malos y los pedidos dependen de adjudicaciones municipales y de pocos proyectos grandes [TV] [H].</li><li>Reversión de márgenes: el margen EBITDA de 19% del TTM es casi 2x su promedio histórico; los contratos de precio fijo exponen a sobrecostos [H] [I].</li><li>El backlog dejó de crecer (C$77 M → C$74,5 M) y el book-to-bill está cerca de 1 [H] [I].</li><li>Medio Oriente: riesgo geopolítico y de cobro, concentración en pocos contratos [I].</li><li>Microcap ilíquida (≈ C$114 mil/día), con dilución por opciones (≈ 3-11%) y una gerencia con poca participación [TV] [H].</li><li>Capital de trabajo: si las ventas crecen fuerte, el FCF queda cerca de cero por varios años [I].</li></ul>
+<p><b>Catalizadores</b></p>
+<ul><li>Pedidos grandes nuevos (Medio Oriente, RNG/biogás, residuos) que lleven el backlog a más de C$85-90 M [I].</li><li>Crecimiento de la línea de servicio (recurrente y de alto margen) y su reporte como segmento [H].</li><li>Normalización del capital de trabajo, que haría reaparecer el FCF ≈ utilidad en 2027 [I].</li><li>Más cobertura o paso a TSX con más liquidez [I].</li></ul>
+<p><b>Tres cosas a vigilar</b></p>
+<ul><li><b>Pedidos trimestrales contra ventas</b> (book-to-bill &gt; 1 y backlog &gt; C$75 M).</li><li><b>Margen bruto por trimestre</b> (¿se sostiene en 30% o más, o vuelve a 26-27%?).</li><li><b>Flujo operativo contra utilidad</b> en el 4T-26 y en 2027 (activos y pasivos contractuales en el MD&amp;A).</li></ul>
+<p>---</p>
+<h3>9. Escenarios propuestos (10 años, base 2026E = C$54 M de ventas)</h3>
+<p>Supuestos comunes: tasa impositiva efectiva de <b>26,5%</b> (tasa legal combinada federal + Ontario; la implícita TTM es ≈ 25% y la de 2025 ≈ 27%) [I]. Año 0 = 2026E ≈ C$54 M (9 meses de C$39,1 M [H] + 4T de ≈ C$13-15 M [TV]). Inversión incremental = (capital de trabajo neto + capex neto + leases) / ΔVentas. Con capex ≈ D&amp;A, la inversión es casi toda capital de trabajo neto. El capital de trabajo de C$19,5 M (incluye la caja) [H], sin caja ≈ C$11,6 M, equivale a ≈ 20% de las ventas TTM [I].</p>
+<div class="scroll"><table class="md"><thead><tr><th></th><th>Bajista</th><th>Base</th><th>Alcista</th></tr></thead><tbody><tr><td><b>Probabilidad</b></td><td>25%</td><td>50%</td><td>25%</td></tr><tr><td><b>Tesis (1 línea)</b></td><td>El backlog se agota, los proyectos grandes no se reponen y el margen vuelve al promedio del ciclo</td><td>El backlog sostiene 2027 y luego crece en línea con la inversión en agua/residuos y el servicio, con margen entre el histórico y el actual</td><td>Biogás/RNG, Medio Oriente y servicio convierten a Biorem en una plataforma de C$140 M con margen de pico sostenido</td></tr><tr><td>Ventas por año (crec. %) 2027-2036</td><td>−15, −8, 0, +3, +3, +3, +3, +3, +3, +3</td><td>+6, +7, +7, +7, +6, +6, +5, +5, +5, +4</td><td>+18, +15, +13, +12, +10, +9, +8, +7, +6, +5</td></tr><tr><td>Ventas 2027 → 2036 (C$ M)</td><td>45,9 → 42,2 (2028) → 51,9</td><td>57,2 → 94,9</td><td>63,7 → 143,0</td></tr><tr><td>CAGR de 10 años</td><td>−0,4%</td><td>5,8%</td><td>10,2%</td></tr><tr><td>Margen EBIT sostenible</td><td>8% (≈ promedio de EBITDA 2015-2023, menos D&amp;A)</td><td>13% (entre el ~11% de 2020-2024 y el 15,5-18,5% de 2025/TTM)</td><td>17% (≈ TTM)</td></tr><tr><td>Inversión incremental / ΔVentas</td><td>15% (en contracción libera capital de trabajo: aplicar simétrico)</td><td>20%</td><td>20%</td></tr><tr><td>NOPAT año 10 (C$ M)</td><td>3,1</td><td>9,1</td><td>17,9</td></tr></tbody></table></div>
+<p>Notas [I]:</p>
+<ul><li>Comparación con las base rates: el CAGR histórico de 10 años es 9,6%, pero arranca de un año bajo (2015); el CAGR de 15 años es 6,1%. El escenario base (5,8% desde un año récord) es prudente pero razonable. El alcista exige mantener 10% anual desde el pico, algo que la compañía nunca logró en forma sostenida.</li><li>El NOPAT TTM ya es ≈ C$7,6 M. El precio actual (EV ≈ C$76 M) se paga con ≈ 10x NOPAT TTM, lo que sugiere que el mercado descuenta algo parecido al escenario base sin crecimiento extra [I]. A confirmar con el DCF inverso del modelo.</li><li>Si se usa RAMP, el margen converge de ~18,5% (2026) al objetivo de cada escenario en 3 años.</li><li>WACC: beta acotada en 0,8 (la de 5 años es 0,70 [TV]) y sin prima de país (Canadá). Por iliquidez convendría registrar en SUPUESTOS.md una sensibilidad con WACC +1-2 pp, aunque no es convención del modelo [I].</li></ul>
+<p>---</p>
+<h3>Límites de acceso</h3>
+<ul><li><b>Bloqueados por el proxy (HTTP 403 / DNS no resuelto el 9-dic-2026):</b> biorem.com, globenewswire.com, newswire.ca, money.tmx.com (tmxmoney), sedarplus.ca (SEDAR+), marketscreener.com, stockhouse.com, cdn.financialreports.eu (PDF del MD&amp;A), cantechletter.com, investingnews.com.</li><li><b>Accesibles:</b> el scanner de TradingView (series anuales y trimestrales <code>*_fy_h</code> / <code>*_fq_h</code> de ventas, utilidad bruta, EBITDA, utilidad neta, FCF, deuda y activos) y el buscador web (extractos de comunicados en investingnews, yahoo finance, stockwatch, biospace, quartr, geoinvesting, jaminvest, tipranks y simplywall.st).</li><li><b>No obtenido, verificar en SEDAR+:</b> estados financieros completos (EBIT anual 2021-2024, flujo operativo y capex anuales), activos y pasivos contractuales y anticipos de clientes, desglose de leases contra préstamo, concentración de clientes, número exacto de acciones básicas y de opciones, renovación de la NCIB, operaciones de insiders en SEDI.</li></ul></details>
+  </section>
+  
+</div>

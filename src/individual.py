@@ -18,7 +18,7 @@ def publicar(f, titulo, lede, comp, vig, sec_ticker=None, ventaja=None, nota_ven
     out = os.path.join(ROOT, "resultados", t.lower())
     rf = rates.rf10()[0]
     with contextlib.redirect_stdout(io.StringIO()):
-        m = V.metricas(sec_ticker or t, f.tasa)
+        m = V.metricas(sec_ticker or t, f.tasa) or {}
     cap, mot = V.cap_regla(m, ventaja)
     r = calcular_v2(f, rf, cap, m.get("k_rd", 0), m.get("k_sga", 0))
     r["v2"].update(roic=m.get("roic_mediano"), motivo_cap=mot, ventaja=nota_ventaja)
