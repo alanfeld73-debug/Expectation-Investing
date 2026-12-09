@@ -20,22 +20,26 @@ FICHAS["BRM"] = Ficha(
            "por mezcla de proyectos). FCF TTM casi cero por consumo de anticipos de 2025 (FCF 2025 C$7,3 M > utilidad): timing, no "
            "deterioro. Backlog C$74,5 M (estancado desde mar-26, book-to-bill ~1,07). Caja neta C$5,6 M. Acciones diluidas 18,24 M. "
            "Beta acotada a 0,8 (microcap ilíquida: la beta medida subestima el riesgo; la convención no suma prima por iliquidez). "
+           "Presentación del CEO (MicroCap, ~sep-oct 2026): pedidos del año ~C$50 M, backlog > C$70 M, licitaciones sin adjudicar > C$100 M "
+           "con tasa de éxito histórica de 35-52%, embudo > C$220 M; servicio C$4 M en 2025 y C$4 M en el 1S26; meta de C$10 M de "
+           "utilidad antes de llegar a C$100 M de ventas; modelo sin activos fijos (90% al entregar, 10% de retención). "
            "Datos de TradingView y extractos de comunicados; SEDAR+ no accesible."),
     escenarios=[
-        S("Bajista", 0.25, -0.15, 0.03, margen=0.08, anios_margen=2, inv=0.15,
-          trayectoria=[-0.15, -0.08, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03],
-          tesis="Se ejecuta el backlog sin reponerlo: ventas vuelven a ~C$50 M y el margen al promedio histórico de 8%."),
-        S("Base", 0.50, 0.03, 0.04, margen=0.13, anios_margen=3,
-          trayectoria=[0.03, 0.06, 0.06, 0.055, 0.05, 0.05, 0.045, 0.04, 0.04, 0.04],
-          tesis="Biogás, residuos en Medio Oriente y aguas residuales sostienen ~6% de crecimiento; margen de 13%, mitad de camino del pico."),
-        S("Alcista", 0.25, 0.15, 0.05, margen=0.17, anios_margen=3,
-          trayectoria=[0.15, 0.12, 0.10, 0.09, 0.08, 0.07, 0.06, 0.05, 0.05, 0.05],
-          tesis="Regulación de emisiones y RNG empujan pedidos por encima de la ejecución: ventas de ~C$140 M y margen de 17%."),
+        S("Bajista", 0.25, -0.15, 0.03, margen=0.10, anios_margen=2, inv=0.15,
+          trayectoria=[-0.15, -0.05, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03],
+          tesis="Los C$100 M de licitaciones se adjudican por debajo de la tasa histórica y se agota el backlog: margen de 10% (piso 2020-2023)."),
+        S("Base", 0.50, 0.03, 0.04, margen=0.15, anios_margen=3,
+          trayectoria=[0.03, 0.08, 0.08, 0.07, 0.07, 0.06, 0.05, 0.05, 0.04, 0.04],
+          tesis="Pedidos de ~C$50 M por año sostienen 2027; después servicio y productos nuevos crecen por encima del mercado (5-7%): margen de 15%."),
+        S("Alcista", 0.25, 0.12, 0.05, margen=0.18, anios_margen=3,
+          trayectoria=[0.12, 0.12, 0.12, 0.12, 0.12, 0.08, 0.07, 0.06, 0.05, 0.05],
+          tesis="Se cumple el 12% anual de la gerencia por 5 años (servicio recurrente, Medio Oriente, M&A sin dilución): margen de 18%."),
     ])
 COMP["BRM"] = ["Know-how y más de 450 instalaciones de biofiltración; sin patentes fuertes ni escala dominante.",
                "Negocio de proyectos: ingresos irregulares (caídas anuales de hasta -45%), pérdidas en 2006-2012, 2014 y 2019.",
                "Ventaja estrecha: no califica para CAP largo."]
-VIG["BRM"] = ["Backlog trimestral y book-to-bill (estancado en ~C$75 M desde mar-26).",
+VIG["BRM"] = ["Backlog trimestral y book-to-bill (estancado en ~C$75 M desde mar-26); adjudicación de los C$100 M de licitaciones.",
+              "Ventas de servicio (segmento propio desde el 2T26): ¿pasan de C$8 M anualizados?",
               "Margen bruto vs 26-30% histórico; si el 18% de margen EBIT era pico.",
               "Recuperación del FCF (consumo de anticipos) y caja neta."]
 LEDE["BRM"] = ("Ficha del método completo (versión 2) de una microcap de la TSX Venture que salió en el quintil 1 del screen de Canadá "

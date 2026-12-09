@@ -214,3 +214,21 @@ Notas [I]:
 - **Bloqueados por el proxy (HTTP 403 / DNS no resuelto el 9-dic-2026):** biorem.com, globenewswire.com, newswire.ca, money.tmx.com (tmxmoney), sedarplus.ca (SEDAR+), marketscreener.com, stockhouse.com, cdn.financialreports.eu (PDF del MD&A), cantechletter.com, investingnews.com.
 - **Accesibles:** el scanner de TradingView (series anuales y trimestrales `*_fy_h` / `*_fq_h` de ventas, utilidad bruta, EBITDA, utilidad neta, FCF, deuda y activos) y el buscador web (extractos de comunicados en investingnews, yahoo finance, stockwatch, biospace, quartr, geoinvesting, jaminvest, tipranks y simplywall.st).
 - **No obtenido, verificar en SEDAR+:** estados financieros completos (EBIT anual 2021-2024, flujo operativo y capex anuales), activos y pasivos contractuales y anticipos de clientes, desglose de leases contra préstamo, concentración de clientes, número exacto de acciones básicas y de opciones, renovación de la NCIB, operaciones de insiders en SEDI.
+
+## Anexo 9-dic-2026: presentación del CEO en la conferencia MicroCap (transcripción aportada por el usuario)
+Fecha estimada: sep-oct 2026 (menciona estados del 2T26 y "el 1S de este año"). Es el discurso de la gerencia: [H-gerencia].
+- Pedidos del año a la fecha ~C$50 M; backlog > C$70 M ("no es si se entrega sino cuándo", retención de contratos 99%+).
+- Licitaciones presentadas y no adjudicadas > C$100 M; tasa de éxito histórica 35-52% en Norteamérica: "cerca de la mitad" podría
+  llegar en 12-18 meses. Embudo de ventas > C$220 M. Actividad de presupuestos y estudios de factibilidad cerca de récord (indicador
+  adelantado a 2-5 años).
+- Ventas: ~C$25 M (2022) -> ~C$42 M (2025); EBIT casi duplicado. Metas: 50/5 cumplida; meta de C$100 M de ventas y C$10 M de
+  utilidad ("bottom line"), que espera alcanzar antes que la de ventas. Crecimiento de ventas a 5 años ~12% vs mercado 5-7%.
+- Productos nuevos (scrubbers secos y químicos, control de ruido, servicio): ~1/3 de las ventas y de lo cotizado.
+- Servicio: ~C$1,5 M hace pocos años, C$4 M en 2025 (~10%), C$4 M en el 1S26; segmento propio desde el 2T26; mercado de servicio
+  estimado en ~US$0,5 mil M por año en Norteamérica (consumibles C$150-400 M). Casi 3.000 instalaciones propias.
+- Mercado norteamericano ~US$1 mil M por año, crece 5-7%. Exposición a infraestructura municipal (gasto no discrecional).
+- Modelo sin activos fijos: integra tecnologías y subcontrata la fabricación; cobra 90% a la entrega y 10% de retención (explica el
+  capital de trabajo). 38 empleados contra 69 en 2015 (con ventas de ~C$15 M).
+- ~19 M de acciones (venían de 38 M), deuda ~C$1,5 M. M&A: preferentemente sin dilución, tecnología, geografía o integración vertical.
+- [I] Implicancias: el margen de 2025/TTM se apoya en cambios estructurales (servicio, eficiencia) y no solo en mezcla; la cartera
+  (backlog + licitaciones x tasa de éxito) cubre ~2 años de ventas. Se sube el margen base de 13% a 15% y el piso bajista de 8% a 10%.

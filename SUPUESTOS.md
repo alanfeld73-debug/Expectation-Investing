@@ -139,3 +139,8 @@ todo cambio a ellos se anota acá.
 - Recompra anunciada por el CEO (4-dic-2026 según el usuario; NCIB formal no verificada). El modelo no la incorpora: recomprar por encima
   del valor del modelo no crea valor por acción.
 - Resultado: valor esperado US$1,20 (-32%); residual cero US$0,97 (-45%). Se agrega sensibilidad al precio del oro.
+
+## 2026-12-09 — BRM: escenarios revisados con la presentación del CEO (transcripción aportada por el usuario)
+- Margen EBIT: bajista 10% (antes 8%; piso 2020-2023 tras la reestructuración), base 15% (antes 13%; nivel 2025), alcista 18%.
+- Crecimiento base: +3% en 2027 (pedidos ~C$50 M por año) y 8% -> 4% después; alcista: 12% por 5 años (meta de la gerencia).
+- Resultado: valor esperado C$6,1 (+32%), COMPRA. Sensible al WACC: con 11% el upside es ~0%; la convención (beta 0,8) da 8,9%.
