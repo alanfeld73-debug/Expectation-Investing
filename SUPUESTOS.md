@@ -101,3 +101,13 @@ todo cambio a ellos se anota acá.
 - Dos reglas: doble relativo (2x contra 1x) y propuesta del usuario (2/N cada una de brecha >= 20%, resto parejo; si
   2/N x cantidad > 100%, solo esas con pesos iguales: pasó en 2011-2023 cuando casi todo el tercio superaba 20%).
 - Resultado 2011-2026: 17,3% (igual), 17,3% (doble relativo), 17,1% (propuesta). Sin diferencia relevante.
+
+## 2026-12-09 — Screen de Canadá: TSX SmallCap y TSX Venture (src/canada_screen.py, src/canada_pagina.py)
+- Pedido del usuario: mejores quintiles con el mismo método, solo rentables y con FCF TTM positivo.
+- Composición aproximada (S&P no publica listas; TradingView no informa pertenencia): Venture = comunes de TSXV con cap. >= C$10 M;
+  SmallCap = comunes de TSX con cap. C$100 M - 1.500 M y precio >= C$1. Sin fondos, fideicomisos tipificados como fondo, CDRs ni preferidas.
+- Datos TTM de TradingView en CAD sin conciliar contra SEDAR+. Tasa impositiva 26,5% (combinada de Canadá); inversión incremental =
+  default del sector GICS equivalente (mapa de sectores de TradingView a GICS en el script).
+- WACC con Rf UST 10 años (convención, sin prima país) y beta acotada. Base rates de la SEC con ventas en USD (USDCAD de Yahoo);
+  ventas < US$100 M: crecimiento terminal 4%. Mismas marcas [revisar] que el screen del S&P 500.
+- Marca de calidad: ROIC TTM >= 20% (TradingView); más débil que el filtro de 10 años de la estrategia calidad + upside.

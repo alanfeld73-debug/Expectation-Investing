@@ -1,0 +1,19 @@
+{
+ "fecha": "2026-12-09",
+ "rf": 0.0501,
+ "rf_fecha": "2026-12-07",
+ "usdcad": 1.4239,
+ "usdcad_fuente": "Yahoo CAD=X",
+ "n_universo": {
+  "SmallCap": 267,
+  "Venture": 691
+ },
+ "n_filtro": {
+  "SmallCap": 117,
+  "Venture": 56
+ },
+ "n_valido": {
+  "SmallCap": 79,
+  "Venture": 22
+ }
+}
