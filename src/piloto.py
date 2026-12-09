@@ -58,6 +58,11 @@ def pct(x, d=0):
     return "—" if x is None or (isinstance(x, float) and pd.isna(x)) else f"{x * 100:.{d}f}%".replace(".", ",")
 
 
+def mm(x, d=2):
+    """Monto en miles de millones o, si es menor a mil millones, en millones."""
+    return f"{num(x / 1e9, d)} mil M" if abs(x) >= 1e9 else f"{num(x / 1e6, 1)} M"
+
+
 def num(x, d=2):
     return "—" if x is None else f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
@@ -153,9 +158,9 @@ def tab(f, r, screen, competencia=None, vigilar=None, research_dir=None):
           f'<td class="tesis">{e["tesis"]}</td></tr>' for e in r["escenarios"])
     aj_rows = "".join(f'<tr><td class="r num">{a / 1e6:+,.0f}</td><td class="tesis">{m}</td></tr>'.replace(",", ".")
                       for a, m in f.ajustes)
-    base_ebit = (f"Utilidad TTM {num(f.utilidad / 1e9, 2)} mil M → normalizada {num(f.utilidad_norm / 1e9, 2)} mil M" if eq else
-                 f"EBIT TTM GAAP {num(f.ebit / 1e9, 2)} mil M → normalizado {num(f.ebit_norm / 1e9, 2)} mil M "
-                 f"(margen {pct(r['m0'], 1)} sobre ventas de {num(f.ventas / 1e9, 1)} mil M)")
+    base_ebit = (f"Utilidad TTM {mm(f.utilidad)} → normalizada {mm(f.utilidad_norm)}" if eq else
+                 f"EBIT TTM GAAP {mm(f.ebit)} → normalizado {mm(f.ebit_norm)} "
+                 f"(margen {pct(r['m0'], 1)} sobre ventas de {mm(f.ventas, 1)})")
     gi = r.get("g_impl")
     lectura = []
     if gi is not None:

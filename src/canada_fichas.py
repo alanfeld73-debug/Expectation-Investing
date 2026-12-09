@@ -69,13 +69,87 @@ VIG["CTZ"] = ["Resultado FY26 (~feb-27): crecimiento en USD y peso del cliente p
 LEDE["CTZ"] = ("Ficha del método completo (versión 2) de una microcap SaaS de la TSX Venture, quintil 1 del screen de Canadá con ROIC "
                "alto. Con caja de un cuarto de la capitalización y margen de 39%, el precio descuenta crecimiento cero.")
 
+FICHAS["TCW"] = Ficha(
+    ticker="TCW", nombre="Trican Well Service Ltd.", modelo="FCF", fecha_datos="2026-12-09",
+    precio=6.46, acciones=202.5 * M, ventas=1206 * M, ebit=145 * M, deuda=78.7 * M, caja=0.0,
+    beta=0.8, tasa=0.24, inv=0.35,
+    notas=("CAD. Ventas TTM al 3T26 C$1.206 M, EBIT C$145 M (12,0%; TradingView informa ~14% sin conciliar). El salto de ventas es por "
+           "M&A (Iron Horse, ago-2025, C$77 M + 33,8 M de acciones): orgánico plano. Deuda neta con leases C$78,7 M (se carga como deuda "
+           "con caja 0). 202,5 M de acciones; dividendo 3,4% y NCIB activa. Ciclo: pérdidas en 2015-16 y 2018-20; margen EBIT promedio "
+           "del ciclo 3-5% y 13-17% en 2022-26. Los escenarios usan margen de ciclo constante (el modelo no simula el ciclo año a año). "
+           "Beta medida 0,51, acotada a 0,8."),
+    escenarios=[
+        S("Bajista", 0.30, -0.05, 0.02, margen=0.06, anios_margen=3, inv=0.50,
+          trayectoria=[-0.05, -0.15, -0.10, 0.10, 0.08, 0.05, -0.10, 0.05, 0.03, 0.02],
+          tesis="Sobreoferta de HHP y ciclo bajo 2027-2029: vuelve un margen de ciclo de 6%, como antes de la consolidación."),
+        S("Base", 0.50, 0.05, 0.03, margen=0.11, anios_margen=3,
+          trayectoria=[0.05, 0.03, -0.08, 0.06, 0.05, 0.04, -0.06, 0.05, 0.04, 0.03],
+          tesis="Ciclos normales con la WCSB plana y LNG sosteniendo el gas: margen de ciclo de 11%, algo debajo del actual."),
+        S("Alcista", 0.20, 0.08, 0.04, margen=0.14, anios_margen=3, inv=0.30,
+          trayectoria=[0.08, 0.10, 0.08, 0.05, -0.05, 0.06, 0.06, 0.04, -0.03, 0.04],
+          tesis="LNG Canada fase 2 y salida de flotas a EE.UU. ajustan el mercado: margen de ciclo de 14% toda la década."),
+    ])
+COMP["TCW"] = ["Mayor proveedor de fractura de Canadá tras la privatización de STEP; rival principal Calfrac.",
+               "Ventaja de escala y balance, no de precio: servicio commodity con presión de precios.",
+               "Flotas Tier 4 a gas como diferencial operativo; la industria no crece en el largo plazo."]
+VIG["TCW"] = ["Presupuesto de capex 2027 y guía de actividad.",
+              "Margen EBITDA del 1T27 (¿vuelve a >= 23%?).",
+              "Oferta de HHP en Canadá (flotas que migran a EE.UU.) y precios."]
+LEDE["TCW"] = ("Ficha del método completo (versión 2) de una small cap de servicios petroleros, control del quintil 1 'value' del screen "
+               "de Canadá. La pregunta es qué margen de ciclo descuenta el precio frente al historial de la industria.")
+
 
 def main(tickers):
     out = {}
     for t in tickers:
         print("==", t)
         out[t] = I.publicar(FICHAS[t], f"{FICHAS[t].nombre} v2", LEDE[t], COMP[t], VIG[t], sec_ticker=f"SIN_SEC_{t}", fecha="09-12-2026")
+    pagina()
     return out
+
+
+def pagina():
+    """Página conjunta resultados/canada/fichas.html: resumen y las tres fichas."""
+    import json
+    import os
+    import piloto as P
+    from pit import ROOT
+    filas, cuerpos, estilo = "", "", None
+    for t in FICHAS:
+        d = os.path.join(ROOT, "resultados", t.lower())
+        j = json.load(open(os.path.join(d, f"{t.lower()}.json")))
+        h = open(os.path.join(d, f"{t.lower()}.html")).read()
+        estilo = estilo or h.split("<style>")[1].split("</style>")[0]
+        cuerpo = h.split("</header>", 1)[1].rsplit("</div>", 1)[0]
+        cuerpos += f'<h2 id="{t.lower()}" style="margin:36px 0 8px">{FICHAS[t].nombre} ({t})</h2>' + cuerpo
+        f, v2 = FICHAS[t], j["v2"]
+        esc = " · ".join(f"{e['nombre']} {P.pct(e['upside'])}" for e in v2["escenarios"])
+        cls = "pos" if v2["upside"] >= 0 else "neg"
+        filas += (f"<tr><td><b><a href='#{t.lower()}'>{t}</a></b></td><td>{f.nombre}</td><td class='r num'>{P.num(f.precio)}</td>"
+                  f"<td class='r num'>{P.num(v2['valor'])}</td><td class='r num'><span class='{cls}'>{P.pct(v2['upside'])}</span></td>"
+                  f"<td><b>{v2['veredicto']}</b></td><td>{esc}</td></tr>")
+    html = f"""<title>Fichas de Canadá</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>{estilo}</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Expectations Investing · versión 2 · 09-12-2026 · montos en CAD</div>
+    <h1>Fichas de Canadá: BRM, CTZ y TCW</h1>
+    <p class="lede">Las tres compañías elegidas del screen de small y micro caps canadienses: Biorem y NamSys (ROIC alto y brecha grande,
+      la combinación que funcionó en el S&amp;P 500) y Trican como control del quintil "value". Escenarios con probabilidades,
+      margen de seguridad de 20%. Sin historia de ROIC en la SEC: CAP 10 por regla (15 en el escenario alcista).</p>
+  </header>
+  <section class="panel"><h3>Resumen</h3>
+    <div class="scroll"><table><thead><tr><th>Ticker</th><th>Compañía</th><th class="r">Precio</th><th class="r">Valor esperado</th>
+      <th class="r">Upside</th><th>Veredicto</th><th>Escenarios (upside)</th></tr></thead><tbody>{filas}</tbody></table></div>
+    <p class="note">Datos de TradingView y extractos de comunicados: SEDAR+ y los sitios de las compañías no fueron accesibles. Escenarios en
+      borrador. Beta acotada a 0,8 por convención: en microcaps ilíquidas subestima el riesgo y no se suma prima por iliquidez.
+      Investigaciones completas en resultados/brm, resultados/ctz y resultados/tcw.</p></section>
+  {cuerpos}
+</div>
+"""
+    open(os.path.join(ROOT, "resultados", "canada", "fichas.html"), "w").write(html)
 
 
 if __name__ == "__main__":

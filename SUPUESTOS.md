@@ -111,3 +111,11 @@ todo cambio a ellos se anota acá.
 - WACC con Rf UST 10 años (convención, sin prima país) y beta acotada. Base rates de la SEC con ventas en USD (USDCAD de Yahoo);
   ventas < US$100 M: crecimiento terminal 4%. Mismas marcas [revisar] que el screen del S&P 500.
 - Marca de calidad: ROIC TTM >= 20% (TradingView); más débil que el filtro de 10 años de la estrategia calidad + upside.
+
+## 2026-12-09 — Fichas v2 de BRM, CTZ y TCW (src/canada_fichas.py)
+- Sin datos en la SEC: CAP 10 por regla (15 en el alcista, como en toda la v2). individual.py ahora tolera metricas() = None.
+- Fuentes: TradingView, API de Yahoo y extractos de comunicados vía buscador; SEDAR+ y los sitios de las compañías bloqueados.
+- Beta acotada a 0,8 (betas medidas 0,5 o menos en ilíquidas); la convención no suma prima por iliquidez: el WACC de ~9% es optimista
+  para microcaps. Tasas: 26,5% (BRM, CTZ) y 24% (TCW, efectiva 2025).
+- TCW: margen de ciclo constante por escenario (el modelo no simula el ciclo año a año); deuda neta con leases cargada como deuda.
+- piloto.py: montos menores a mil millones se muestran en millones (antes "0,00 mil M").
