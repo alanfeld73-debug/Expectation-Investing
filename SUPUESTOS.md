@@ -124,3 +124,11 @@ todo cambio a ellos se anota acá.
 - Pedido del usuario. Reemplaza la de la watchlist (30-nov, en USD): base = TTM al 3T26 (C$17,25 M de ventas, EBIT C$3,57 M) en lugar
   de ventas FY2026E de C$20 M con margen TTM; precio C$0,67; beta 2,16 acotada a 1,8. Investigación de la watchlist (sin resultados nuevos).
 - Resultado: valor esperado C$0,68 (+2%), seguimiento; la ficha de la watchlist daba +30% por partir de ventas 2026E.
+
+## 2026-12-09 — Ficha v2 de Golconda Gold (GG) y corrección de la de la watchlist (src/canada_fichas.py)
+- En USD (reporta en USD; precio C$2,51 / 1,4239). Ventas año 0 normalizadas con oro de US$3.500 (US$37 M), margen 30%, prima país 3%.
+- ERROR en la ficha de la watchlist (GGGOF, 30-nov): los escenarios usaban g1 como crecimiento que se desacelera linealmente hasta g10,
+  cuando representaba un salto de nivel único (precio del oro y volumen). El alcista (+96% en el año 1) multiplicaba las ventas ~10 veces
+  en 10 años; de ahí el +220%. Corregido con trayectorias explícitas: salto en el año 1 y volumen plano (bajista: -3% anual).
+- Resultado corregido: valor esperado US$0,99 (-44%); con residual cero (mina de ~10 años) US$0,80 (-55%). Seguimiento.
+- Se agrega la sensibilidad "residual cero" para mineras sin cambiar la convención del residual perpetuo.

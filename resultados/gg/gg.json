@@ -1,0 +1,42 @@
+{
+ "rf": 0.0501,
+ "cap": 10,
+ "motivo_cap": "sin datos suficientes en la SEC",
+ "k_rd": null,
+ "k_sga": null,
+ "roic": null,
+ "v1": {
+  "valor": 0.9868399728548753,
+  "upside": -0.4401747261561525,
+  "veredicto": "SEGUIMIENTO"
+ },
+ "v2": {
+  "valor": 0.9868399728548753,
+  "upside": -0.4401747261561525,
+  "veredicto": "SEGUIMIENTO",
+  "mifp": Infinity,
+  "escenarios": [
+   {
+    "nombre": "Bajista",
+    "prob": 0.3,
+    "cap": 10,
+    "valor": 0.4036398023640886,
+    "upside": -0.7710188388102686
+   },
+   {
+    "nombre": "Base",
+    "prob": 0.5,
+    "cap": 10,
+    "valor": 0.8964331162422444,
+    "upside": -0.49146170748313467
+   },
+   {
+    "nombre": "Alcista",
+    "prob": 0.2,
+    "cap": 15,
+    "valor": 2.0876573701226326,
+    "upside": 0.1843088961424768
+   }
+  ]
+ }
+}

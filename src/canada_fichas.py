@@ -127,12 +127,80 @@ VIG["CTEK"] = ["Cumplimiento de la guía 2026 (resultados ~abr-2027) y guía 202
 LEDE["CTEK"] = ("Ficha del método completo (versión 2) de una microcap de servicios petroleros de la TSX Venture de la watchlist. El screen "
                 "la excluyó por crecimiento de +47% (un solo contrato en EAU): la pregunta es cuánto de ese salto se repite.")
 
+USDCAD = 1.4239   # Yahoo CAD=X, 9-dic-2026 (resultados/canada/meta.json)
+FICHAS["GG"] = Ficha(
+    ticker="GG", nombre="Golconda Gold Ltd.", modelo="FCF", fecha_datos="2026-12-09",
+    precio=2.51 / USDCAD, acciones=71.4 * M, ventas=37 * M, ebit=37 * M * 0.30, deuda=0.0, caja=10.82 * M / USDCAD,
+    beta=1.8, tasa=0.28, inv=0.30, crp=0.03,
+    notas=("USD (reporta en USD; la acción cotiza C$2,51 en la TSXV = US$1,76). Ventas año 0 normalizadas con oro de ciclo medio "
+           "US$3.500/oz: ~US$37 M (el TTM de ~US$49 M es con oro realizado de US$4.700-5.000). Margen normalizado 30% (TTM ~41%). "
+           "Escenarios: salto de nivel en el año 1 (precio del oro y volumen) y después volumen plano (bajista: declina 3% anual). "
+           "Galaxy (Sudáfrica) ~17.000 oz contenidas/año, 78% pagables; Summit (Nuevo México) sin primer oro confirmado. Sin deuda, caja "
+           "US$7,6 M. Beta 3,34 acotada a 1,8; prima país Sudáfrica 3%. Sin reservas NI 43-101 vigentes: vida estimada ~9-10 años. "
+           "ADVERTENCIA: el residual perpetuo de la convención sobrevalora una mina que se agota (ver valor con residual cero). "
+           "Investigación: resultados/watchlist/research_GGGOF.md (30-nov-2026)."),
+    escenarios=[
+        S("Bajista", 0.30, 30 / 37 * 0.90 - 1, -0.03, margen=0.15, anios_margen=2, inv=0.45, tasa=0.30,
+          trayectoria=[30 / 37 * 0.90 - 1, 0, 0, -0.03, -0.03, -0.03, -0.03, -0.03, -0.03, -0.03],
+          tesis="Oro a US$2.800 y problemas operativos en Galaxy o Summit demorada: margen de 15%."),
+        S("Base", 0.50, 0.20, 0.0, margen=0.30, anios_margen=2,
+          trayectoria=[0.20, 0.05, 0, 0, 0, 0, 0, 0, 0, 0],
+          tesis="Oro a US$3.500, Galaxy crece y Summit entra en producción: margen de 30%."),
+        S("Alcista", 0.20, 50 / 37 * 1.45 - 1, 0.0, margen=0.45, anios_margen=2, inv=0.20, tasa=0.27,
+          trayectoria=[50 / 37 * 1.45 - 1, 0.10, 0, 0, 0, 0, 0, 0, 0, 0],
+          tesis="Oro a US$4.500 y Summit plena (~50 koz por año): margen de 45%."),
+    ])
+COMP["GG"] = ["Productora chica de oro: Galaxy (Sudáfrica, subterránea, concentrado) y Summit (Nuevo México, en puesta en marcha).",
+              "Tomadora de precio: sin ventaja estructural; el costo en efectivo de ~US$1.830/oz es medio-alto.",
+              "Recursos sin reservas declaradas: la vida de la mina no está asegurada."]
+VIG["GG"] = ["Primer oro y ritmo de Summit; producción trimestral de Galaxy (récord de 4.301 oz en el 3T26).",
+             "Precio del oro y costo en efectivo/AISC por onza pagable.",
+             "Informe técnico NI 43-101 con reservas (define la vida de la mina)."]
+LEDE["GG"] = ("Ficha del método completo (versión 2) de una minera de oro chica de la TSX Venture de la watchlist, con ventas normalizadas a "
+              "oro de US$3.500. El screen la excluyó por crecimiento de ventas inflado por el precio del metal.")
+
+
+def residuo_cero(f, rf):
+    """Valor por acción de cada escenario con residual cero al año 10 (mina agotada), sin rescate de capital."""
+    from ficha import construir_co, co_escenario
+    base, out = construir_co(f, rf), []
+    for e in f.escenarios:
+        c = co_escenario(base, e)
+        pv, s_prev = 0.0, c.sales0
+        for t, g in enumerate(c.fade_path(10), 1):
+            s = s_prev * (1 + g)
+            pv += (s * c.margin(t) * (1 - c.tax) - c.inv * (s - s_prev)) / (1 + c.wacc) ** t
+            s_prev = s
+        out.append((e.nombre, e.prob, (pv - c.net_debt) / f.acciones, c.wacc))
+    return out
+
+
+def extra_gg(rf):
+    import piloto as P
+    f, r = FICHAS["GG"], residuo_cero(FICHAS["GG"], rf)
+    ve = sum(p * v for _, p, v, _ in r)
+    filas = "".join(f"<tr><td>{n}</td><td class='r num'>{P.pct(p)}</td><td class='r num'>{P.num(v)}</td>"
+                    f"<td class='r num'>{P.pct(v / f.precio - 1)}</td></tr>" for n, p, v, _ in r)
+    return ve, f"""<section class="panel"><h3>Sensibilidad: residual cero (la mina se agota en 10 años)</h3>
+    <p>La convención del proyecto suma al final del horizonte un residual perpetuo (NOPAT / WACC). Una mina sin reservas declaradas y con
+      ~9-10 años de vida no genera flujos para siempre: con residual cero (sin rescate de capital de trabajo ni equipos) el valor esperado
+      es <b>US${P.num(ve)}</b> ({P.pct(ve / f.precio - 1)} contra el precio de US${P.num(f.precio)}), WACC {P.pct(r[0][3], 1)}.
+      Para una minera, esta lectura es la más cercana a un NAV. No cambia la convención: se muestra al lado.</p>
+    <div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">Valor residual cero (US$)</th>
+      <th class="r">Vs precio</th></tr></thead><tbody>{filas}</tbody></table></div></section>"""
+
 
 def main(tickers):
     out = {}
     for t in tickers:
         print("==", t)
-        out[t] = I.publicar(FICHAS[t], f"{FICHAS[t].nombre} v2", LEDE[t], COMP[t], VIG[t], sec_ticker=f"SIN_SEC_{t}", fecha="09-12-2026")
+        extra = ""
+        if t == "GG":
+            import rates
+            ve, extra = extra_gg(rates.rf10()[0])
+            print("GG residual cero", round(ve, 2))
+        out[t] = I.publicar(FICHAS[t], f"{FICHAS[t].nombre} v2", LEDE[t], COMP[t], VIG[t], sec_ticker=f"SIN_SEC_{t}", fecha="09-12-2026",
+                            extra_html=extra)
     pagina()
     return out
 
@@ -163,10 +231,10 @@ def pagina():
 <style>{estilo}</style>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Expectations Investing · versión 2 · 09-12-2026 · montos en CAD</div>
-    <h1>Fichas de Canadá: BRM, CTZ, TCW y CTEK</h1>
+    <div class="eyebrow">Expectations Investing · versión 2 · 09-12-2026 · montos en CAD (GG en USD)</div>
+    <h1>Fichas de Canadá: BRM, CTZ, TCW, CTEK y GG</h1>
     <p class="lede">Las tres compañías elegidas del screen de small y micro caps canadienses: Biorem y NamSys (ROIC alto y brecha grande,
-      la combinación que funcionó en el S&amp;P 500) Trican como control del quintil "value", y Cleantek, de la watchlist. Escenarios con probabilidades,
+      la combinación que funcionó en el S&amp;P 500) Trican como control del quintil "value", y Cleantek y Golconda Gold, de la watchlist (Golconda en USD; el resto en CAD). Escenarios con probabilidades,
       margen de seguridad de 20%. Sin historia de ROIC en la SEC: CAP 10 por regla (15 en el escenario alcista).</p>
   </header>
   <section class="panel"><h3>Resumen</h3>
