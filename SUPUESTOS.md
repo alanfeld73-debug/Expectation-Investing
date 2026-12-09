@@ -132,3 +132,10 @@ todo cambio a ellos se anota acá.
   en 10 años; de ahí el +220%. Corregido con trayectorias explícitas: salto en el año 1 y volumen plano (bajista: -3% anual).
 - Resultado corregido: valor esperado US$0,99 (-44%); con residual cero (mina de ~10 años) US$0,80 (-55%). Seguimiento.
 - Se agrega la sensibilidad "residual cero" para mineras sin cambiar la convención del residual perpetuo.
+
+## 2026-12-09 — Golconda Gold: costo del 3T26 y recompra (corrección señalada por el usuario)
+- El costo en efectivo del 3T26 fue US$1.559/oz pagable (no US$1.830, que era el del 2T26). Costo EBIT ~US$2.205/oz: margen
+  normalizado 37% (base), 18% (bajista, oro US$2.800) y 50% (alcista, US$4.500). Base: volumen del 3T26 (+28%) y +10% de Summit.
+- Recompra anunciada por el CEO (4-dic-2026 según el usuario; NCIB formal no verificada). El modelo no la incorpora: recomprar por encima
+  del valor del modelo no crea valor por acción.
+- Resultado: valor esperado US$1,20 (-32%); residual cero US$0,97 (-45%). Se agrega sensibilidad al precio del oro.

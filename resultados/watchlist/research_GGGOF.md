@@ -93,3 +93,14 @@ Volumen año 0: ~17.000 oz contenidas (ritmo del 3T26) × 78% ≈ 13.300 oz paga
 - Crux Investor (promocional; meta de 50 koz): https://www.cruxinvestor.com/posts/golconda-gold-emerges-debt-free-as-self-funded-producer-targeting-50-000-ounces-by-2028
 - TradingView scanner (TSXV:GG, OTC:GGGOF, FX), 30-nov-2026. Sin validar.
 - Pendiente: el MD&A del 3T26 y el informe técnico en SEDAR+ (https://www.sedarplus.ca) y en golcondagold.com.
+
+## Anexo 9-dic-2026: datos del 3T26 y recompra
+- [H] Comunicado del 3T26 (GlobeNewswire, 19-nov-2026, vía extracto de buscador; la página no se pudo abrir): ventas US$14,1 M,
+  3.395 oz pagables, precio realizado US$4.434/oz pagable, **costo en efectivo sin regalías US$1.559/oz pagable** (2T26: US$1.830),
+  regalías ~US$0,84 M (~US$246/oz). Corrige el costo de US$1.830 usado antes (era el del 2T26). Señalado por el usuario.
+  https://www.globenewswire.com/news-release/2026/11/19/3407169/0/en/golconda-gold-releases-financial-and-operating-results-for-q3-2026.html
+- [H-usuario] El CEO anunció recompra de acciones el 4-dic-2026. [H-secundaria] En una entrevista (MicroCapClub, "Update with Golconda
+  Gold") Ravi Sood describe una recompra programática a VWAP una vez que Summit esté encaminado, financiada con caja de Galaxy y sin
+  emitir acciones ni deuda para Summit. No encontré el aviso formal de NCIB (SEDAR+/TSXV no accesibles): verificar monto y plazo.
+  https://microcapclub.com/update-with-golconda-gold-gg-v-gggof-disciplined-gold-producer/
+- [I] Costo EBIT por onza pagable ≈ 1.559 + 246 + ~250 D&A + ~150 G&A ≈ US$2.205; margen a US$3.500 ≈ 37% (antes 30%).

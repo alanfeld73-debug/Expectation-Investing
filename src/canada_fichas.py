@@ -130,30 +130,32 @@ LEDE["CTEK"] = ("Ficha del método completo (versión 2) de una microcap de serv
 USDCAD = 1.4239   # Yahoo CAD=X, 9-dic-2026 (resultados/canada/meta.json)
 FICHAS["GG"] = Ficha(
     ticker="GG", nombre="Golconda Gold Ltd.", modelo="FCF", fecha_datos="2026-12-09",
-    precio=2.51 / USDCAD, acciones=71.4 * M, ventas=37 * M, ebit=37 * M * 0.30, deuda=0.0, caja=10.82 * M / USDCAD,
+    precio=2.51 / USDCAD, acciones=71.4 * M, ventas=37 * M, ebit=37 * M * 0.37, deuda=0.0, caja=10.82 * M / USDCAD,
     beta=1.8, tasa=0.28, inv=0.30, crp=0.03,
-    notas=("USD (reporta en USD; la acción cotiza C$2,51 en la TSXV = US$1,76). Ventas año 0 normalizadas con oro de ciclo medio "
-           "US$3.500/oz: ~US$37 M (el TTM de ~US$49 M es con oro realizado de US$4.700-5.000). Margen normalizado 30% (TTM ~41%). "
-           "Escenarios: salto de nivel en el año 1 (precio del oro y volumen) y después volumen plano (bajista: declina 3% anual). "
-           "Galaxy (Sudáfrica) ~17.000 oz contenidas/año, 78% pagables; Summit (Nuevo México) sin primer oro confirmado. Sin deuda, caja "
-           "US$7,6 M. Beta 3,34 acotada a 1,8; prima país Sudáfrica 3%. Sin reservas NI 43-101 vigentes: vida estimada ~9-10 años. "
-           "ADVERTENCIA: el residual perpetuo de la convención sobrevalora una mina que se agota (ver valor con residual cero). "
-           "Investigación: resultados/watchlist/research_GGGOF.md (30-nov-2026)."),
+    notas=("USD (reporta en USD; la acción cotiza C$2,51 en la TSXV = US$1,76). Ventas año 0 = volumen TTM (~10.600 oz pagables) con oro "
+           "de ciclo medio US$3.500/oz: ~US$37 M. 3T26: 3.395 oz pagables (ritmo de ~13.600 por año, +28%), precio realizado US$4.434, "
+           "costo en efectivo US$1.559/oz pagable sin regalías (2T26: US$1.830), regalías ~US$246/oz. Costo EBIT estimado ~US$2.200/oz "
+           "(más ~250 de D&A y ~150 de G&A): margen normalizado a US$3.500 de ~37%. Summit sin primer oro confirmado. Sin deuda, caja "
+           "US$7,6 M. Recompra: el CEO (Ravi Sood) anunció recompras programáticas (VWAP) una vez que Summit esté encaminado (el usuario "
+           "informa anuncio del 4-dic-2026; no encontré el aviso formal de NCIB). Beta 3,34 acotada a 1,8; prima país Sudáfrica 3%. Sin "
+           "reservas NI 43-101 vigentes: vida estimada ~9-10 años; ver valor con residual cero. Escenarios: salto de nivel en el año 1 "
+           "(precio y volumen) y después volumen plano. Investigación: resultados/watchlist/research_GGGOF.md y su anexo del 9-dic."),
     escenarios=[
-        S("Bajista", 0.30, 30 / 37 * 0.90 - 1, -0.03, margen=0.15, anios_margen=2, inv=0.45, tasa=0.30,
-          trayectoria=[30 / 37 * 0.90 - 1, 0, 0, -0.03, -0.03, -0.03, -0.03, -0.03, -0.03, -0.03],
-          tesis="Oro a US$2.800 y problemas operativos en Galaxy o Summit demorada: margen de 15%."),
-        S("Base", 0.50, 0.20, 0.0, margen=0.30, anios_margen=2,
-          trayectoria=[0.20, 0.05, 0, 0, 0, 0, 0, 0, 0, 0],
-          tesis="Oro a US$3.500, Galaxy crece y Summit entra en producción: margen de 30%."),
-        S("Alcista", 0.20, 50 / 37 * 1.45 - 1, 0.0, margen=0.45, anios_margen=2, inv=0.20, tasa=0.27,
+        S("Bajista", 0.30, 30 / 37 * 1.10 - 1, -0.03, margen=0.18, anios_margen=2, inv=0.45, tasa=0.30,
+          trayectoria=[30 / 37 * 1.10 - 1, 0, 0, -0.03, -0.03, -0.03, -0.03, -0.03, -0.03, -0.03],
+          tesis="Oro a US$2.800, Galaxy se queda en el ritmo actual y Summit se demora; costos firmes: margen de 18%."),
+        S("Base", 0.50, 0.28, 0.0, margen=0.37, anios_margen=2,
+          trayectoria=[0.28, 0.10, 0, 0, 0, 0, 0, 0, 0, 0],
+          tesis="Oro a US$3.500, Galaxy al ritmo del 3T26 y Summit suma ~10%: costo en efectivo de ~US$1.560, margen de 37%."),
+        S("Alcista", 0.20, 50 / 37 * 1.45 - 1, 0.0, margen=0.50, anios_margen=2, inv=0.20, tasa=0.27,
           trayectoria=[50 / 37 * 1.45 - 1, 0.10, 0, 0, 0, 0, 0, 0, 0, 0],
-          tesis="Oro a US$4.500 y Summit plena (~50 koz por año): margen de 45%."),
+          tesis="Oro a US$4.500 y Summit plena con Galaxy en expansión: margen de 50%."),
     ])
 COMP["GG"] = ["Productora chica de oro: Galaxy (Sudáfrica, subterránea, concentrado) y Summit (Nuevo México, en puesta en marcha).",
               "Tomadora de precio: sin ventaja estructural; el costo en efectivo de ~US$1.830/oz es medio-alto.",
               "Recursos sin reservas declaradas: la vida de la mina no está asegurada."]
-VIG["GG"] = ["Primer oro y ritmo de Summit; producción trimestral de Galaxy (récord de 4.301 oz en el 3T26).",
+VIG["GG"] = ["Primer oro y ritmo de Summit; producción trimestral de Galaxy (récord de 4.301 oz contenidas en el 3T26).",
+             "Ejecución de la recompra anunciada por el CEO (precio frente al valor del modelo).",
              "Precio del oro y costo en efectivo/AISC por onza pagable.",
              "Informe técnico NI 43-101 con reservas (define la vida de la mina)."]
 LEDE["GG"] = ("Ficha del método completo (versión 2) de una minera de oro chica de la TSX Venture de la watchlist, con ventas normalizadas a "
@@ -187,7 +189,27 @@ def extra_gg(rf):
       es <b>US${P.num(ve)}</b> ({P.pct(ve / f.precio - 1)} contra el precio de US${P.num(f.precio)}), WACC {P.pct(r[0][3], 1)}.
       Para una minera, esta lectura es la más cercana a un NAV. No cambia la convención: se muestra al lado.</p>
     <div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">Valor residual cero (US$)</th>
-      <th class="r">Vs precio</th></tr></thead><tbody>{filas}</tbody></table></div></section>"""
+      <th class="r">Vs precio</th></tr></thead><tbody>{filas}</tbody></table></div></section>
+  <section class="panel"><h3>Sensibilidad al precio del oro (volumen del escenario base)</h3>
+    <p class="note">Volumen del 3T26 (+28% sobre el TTM) y +10% de Summit, costo EBIT de ~US$2.205 por onza pagable, precio del oro constante.</p>
+    <div class="scroll"><table><thead><tr><th>Oro (US$/oz)</th><th class="r">Margen EBIT</th><th class="r">Valor con residual perpetuo</th>
+      <th class="r">Vs precio</th><th class="r">Valor con residual cero</th><th class="r">Vs precio</th></tr></thead><tbody>{sens_oro(rf)}</tbody></table></div></section>"""
+
+
+def sens_oro(rf):
+    import copy
+    import piloto as P
+    from ficha import construir_co, co_escenario
+    f, out = copy.deepcopy(FICHAS["GG"]), ""
+    for oro in (2800, 3500, 4000, 4434):
+        m, g1 = (oro - 2205) / oro, 1.28 * oro / 3500 - 1
+        f.escenarios = [S("x", 1.0, g1, 0, margen=m, anios_margen=1, trayectoria=[g1, 0.10, 0, 0, 0, 0, 0, 0, 0, 0])]
+        f.ebit = f.ventas * m
+        c = co_escenario(construir_co(f, rf), f.escenarios[0])
+        vp, v0 = c.value_per_share(c.fade_path(10)), residuo_cero(f, rf)[0][2]
+        out += (f"<tr><td>{oro:,}{' (realizado 3T26)' if oro == 4434 else ''}</td><td class='r num'>{P.pct(m)}</td><td class='r num'>{P.num(vp)}</td>"
+                f"<td class='r num'>{P.pct(vp / f.precio - 1)}</td><td class='r num'>{P.num(v0)}</td><td class='r num'>{P.pct(v0 / f.precio - 1)}</td></tr>")
+    return out
 
 
 def main(tickers):
