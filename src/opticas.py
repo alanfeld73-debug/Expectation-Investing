@@ -190,6 +190,35 @@ FICHAS["COHR"].notas += (" Actualización 10-dic: precio US$244,78 (−9,4% desd
                          "noticias propias); renunció la CAO. Consenso sin cambios.")
 COMP["COHR"], VIG["COHR"] = cohr.COMP["COHR"], cohr.VIG["COHR"]
 
+# ---------------- MU ----------------
+FICHAS["MU"] = Ficha(
+    ticker="MU", nombre="Micron Technology", modelo="FCF", fecha_datos="2026-12-10",
+    precio=741.12, acciones=1150.0 * M, ventas=133.188 * B, ebit=(99.340 + 0.500) * B, deuda=(5.179 + 12.895) * B,
+    caja=73.453 * B, beta=2.46, tasa=0.17, inv=0.60,
+    notas=("FY26 (al 3-sep-2026): ventas US$133.188 M (+256%; DRAM 76%, NAND 24%), EBIT GAAP US$99.340 M + US$500 M de cargo por "
+           "patentes = US$99.840 M (75%). 4T: ventas US$54.229 M y EBIT 80,7%. Guía 1T FY27 US$61.500 M ±1.500 (EBIT ~82%; reporta el "
+           "17-dic); consenso FY27 ~US$277.000 M y FY28 ~US$315.000 M. Margen EBIT GAAP FY17-25: 29/49/32/14/23/32/−37/5/26%; promedio "
+           "ponderado de ciclo ~21%. Caídas de ventas de pico a valle de −24%, −29% y −49%. Capex/ventas ~37% en el ciclo (D&A 24%). "
+           "Deuda US$5.179 M + US$12.895 M de depósitos de clientes reembolsables en 2029-31 (tratados como deuda); caja US$73.453 M. "
+           "HBM ~18-21% del mercado (SK Hynix 50-62%). Beta 2,46 acotada a 1,8. Ojo: en los años de caída el modelo libera inversión "
+           "(tasa x ΔVentas negativa), lo que favorece algo a los escenarios con caídas fuertes."),
+    escenarios=[
+        S("Bajista", 0.35, 0, 0, margen=0.20, anios_margen=3, inv=0.80,
+          trayectoria=tray(0.95, -0.20, -0.40, -0.10, 0.10, 0.08, 0.06, 0.05, 0.04, 0.04),
+          tesis="FY27 es el pico: la capacidad nueva de los tres fabricantes llega en 2028 y los precios caen como en FY23: margen de ciclo de 20%."),
+        S("Base", 0.45, 0, 0, margen=0.35, anios_margen=4,
+          trayectoria=tray(1.05, 0.05, -0.30, -0.15, 0.08, 0.06, 0.06, 0.05, 0.05, 0.04),
+          tesis="Consenso FY27, meseta en FY28 y corrección cíclica; HBM y contratos largos suben el margen de ciclo a 35%."),
+        S("Alcista", 0.20, 0, 0, margen=0.48, anios_margen=4, inv=0.45,
+          trayectoria=tray(1.10, 0.18, 0.05, -0.10, 0.08, 0.08, 0.07, 0.06, 0.06, 0.05),
+          tesis="La IA convierte la memoria en un negocio menos cíclico (HBM a contrato, oligopolio de tres): margen de 48%."),
+    ])
+COMP["MU"] = ["Oligopolio de tres (Samsung, SK Hynix, Micron) en DRAM; en HBM es tercera o segunda con ~20%.",
+              "Commodity con ciclos violentos: el margen EBIT GAAP pasó de −37% (FY23) a 75% (FY26).",
+              "Capex enorme (~US$50.000 M en FY27); la capacidad nueva llega a fines de 2028."]
+VIG["MU"] = ["1T FY27 (17-dic) vs guía de US$61.500 M y margen bruto de ~86%.", "Precios de contrato de DRAM/NAND (TrendForce) y HBM4 2027.",
+             "Capex FY27 y anuncios de capacidad de Samsung y SK Hynix."]
+
 EXTRA = {"LITE": """<section class="panel"><h3>La fusión con Marvell manda</h3>
 <p>Mientras la fusión siga, LITE vale 4,5 acciones de MRVL: con MRVL a US$151,09 son US$680 por acción, ~18% más que el precio
 (US$575,90). Ese descuento paga el riesgo de que China no apruebe y el tiempo hasta el 1S 2028. Si la fusión se cae, vuelve el valor
@@ -208,7 +237,7 @@ def main(tickers):
 
 
 def pagina():
-    """Página conjunta resultados/opticas/fichas.html: resumen y las siete fichas."""
+    """Página conjunta resultados/opticas/fichas.html: resumen y las ocho fichas."""
     import piloto as P
     from pit import ROOT
     filas, cuerpos, estilo = "", "", None
@@ -232,7 +261,7 @@ def pagina():
 <div class="wrap">
   <header>
     <div class="eyebrow">Expectations Investing · versión 2 · {FECHA} · montos en USD</div>
-    <h1>Óptica y redes para IA: CRDO, CIEN, AAOI, VIAV, VISN, LITE y COHR</h1>
+    <h1>Óptica, redes y memoria para IA: CRDO, CIEN, AAOI, VIAV, VISN, LITE, COHR y MU</h1>
     <p class="lede">Método completo con escenarios, probabilidades y margen de seguridad de 20%. EBIT GAAP con la SBC como gasto; ninguna
       tiene ROIC de 20% sostenido en la SEC, así que la ventaja dura 10 años por regla (15 en el escenario alcista).</p>
   </header>

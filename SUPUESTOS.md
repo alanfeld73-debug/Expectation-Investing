@@ -163,3 +163,9 @@ todo cambio a ellos se anota acá.
 - Normalizaciones: CRDO y LITE con año 1 = ventas FY27 de cada escenario sobre la base TTM; AAOI con ventas año 0 = 2026E (US$1.015 M, crece ~40% por trimestre) y EBIT ~1%; LITE suma al EBIT US$89 M de SBC de una sola vez; VIAV con EBIT limpio (sin reintegro de aranceles, con earn-outs) y convertibles en el dinero como acciones; VISN solo Aurora (ventas TTM US$1.285 M) y caja ajustada ~US$385 M (después de la distribución de US$1,50, con el reembolso fiscal de US$160 M).
 - LITE: fusión pendiente con Marvell (4,5 MRVL por acción, cierre 1S 2028); la ficha es el valor sola.
 - Resultado: solo VISN da COMPRA (+26%); el resto entre −33% (CRDO) y −70% (COHR).
+
+## 2026-12-10 — MU: ficha v2 (en src/opticas.py)
+- Base FY26: ventas US$133.188 M, EBIT GAAP US$99.340 M + US$500 M de cargo por patentes. Depósitos de clientes (US$12.895 M, reembolsables 2029-31) tratados como deuda. Tasa 17%, inversión 60% de ΔVentas (80% bajista, 45% alcista). CAP 10 (ROIC mediano 15%).
+- Escenarios de ciclo: márgenes de largo plazo 20% / 35% / 48% (promedio de ciclo histórico ~21%) con caídas de ventas de −30% a −40% en FY29-30.
+- Limitación: en las caídas el motor libera inversión (tasa x ΔVentas negativa); si solo se liberara capital de trabajo el base bajaría ~3-14%. No se cambió la convención.
+- Resultado: valor esperado US$541 (−27%), SEGUIMIENTO.
