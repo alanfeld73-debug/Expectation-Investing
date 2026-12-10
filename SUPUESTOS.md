@@ -169,3 +169,10 @@ todo cambio a ellos se anota acá.
 - Escenarios de ciclo: márgenes de largo plazo 20% / 35% / 48% (promedio de ciclo histórico ~21%) con caídas de ventas de −30% a −40% en FY29-30.
 - Limitación: en las caídas el motor libera inversión (tasa x ΔVentas negativa); si solo se liberara capital de trabajo el base bajaría ~3-14%. No se cambió la convención.
 - Resultado: valor esperado US$541 (−27%), SEGUIMIENTO.
+
+## 2026-12-10 — DCBO: ficha v2 (src/dcbo.py)
+- USD, IFRS. EBIT normalizado US$36,5 M (14% de ventas TTM US$260,8 M) sin reestructuración, pérdida cambiaria ni costos de compras (reportado 9,6%).
+- Deuda ~US$150 M y caja ~US$45 M después del dividendo especial de US$60 M financiado con deuda; 26,2 M de acciones diluidas.
+- Inversión incremental 0% (base), +5% bajista, −5% alcista: cobros anticipados financian el capital de trabajo. Tasa 25%. CAP 10 (40-F, sin historia en la SEC).
+- Escenarios: márgenes 16% / 22% / 27% (metas de la gerencia ~20-25% EBIT IFRS); crecimiento 9%->3% / 12%->4% / 15%->6%.
+- Resultado: valor esperado US$28,4 (−17%), SEGUIMIENTO. El precio requiere ~27% de margen en el base.

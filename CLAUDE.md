@@ -51,7 +51,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - `PREREGISTRO_V2.md`: reglas de la versión 2 (CAP por ROIC e intangibles en el residual), fijadas antes de calcular.
 - `src/v2_datos.py` / `src/v2_calculo.py` / `src/v2_pagina.py` / `src/excel_v2.py`: versión 2 para las 29 compañías (resultados/v2/).
 - `src/burry.py` / `src/fichas_burry.py` / `src/burry_final.py`: portafolio de Burry con la versión 2 (resultados/burry/).
-- `src/individual.py`: armador de fichas individuales v2 (página, Excel, JSON en resultados/<ticker>/); `src/cohr.py`, `src/asml.py`, `src/chwy.py` lo usan.
+- `src/individual.py`: armador de fichas individuales v2 (página, Excel, JSON en resultados/<ticker>/); `src/cohr.py`, `src/asml.py`, `src/chwy.py`, `src/dcbo.py` lo usan.
 - `src/asml_pit.py` / `src/asml_pit_perfecto.py`: prueba point-in-time de ASML (¿el método castiga a los monopolios?).
 - `PREREGISTRO_V3.md` / `src/v3_backtest.py` / `src/v3_reporte.py`: prueba de la regla de persistencia en franquicias (NO aprobada; resultados/v3_backtest.html).
 - `PREREGISTRO_CALIDAD.md` / `src/calidad.py` / `src/calidad_seguimiento.py` / `src/calidad_pagina.py`: estrategia calidad + upside
