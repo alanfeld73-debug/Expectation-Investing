@@ -110,6 +110,7 @@ FICHAS["CTEK"] = Ficha(
            "60 unidades), EBIT C$3,57 M (20,7%; FY25 15,8%). Alquiler y servicio +12% en el 3T26. Guía 2026: ventas C$21,5-22,5 M y "
            "EBITDA ajustado C$7,2-7,5 M (riesgo de no cumplir la de ventas). Deuda C$10,97 M (BDC, incluye arrendamientos) y caja C$1,39 M. "
            "FCF TTM C$0,3 M por capital de trabajo y capex del contrato. Beta 2,16 acotada a 1,8. Muy ilíquida (~C$35 mil por día). "
+           "Pérdidas fiscales de C$65,4 M (MD&A, dic-2025): el impuesto que no se paga se suma por escenario como valor presente (extra), con uso hasta ~2040 porque vencen desde 2033; uso limitado ante cambio de control. "
            "Investigación: resultados/watchlist/research_CTEK.md (30-nov-2026; sin resultados nuevos desde el 3T26)."),
     escenarios=[
         S("Bajista", 0.30, 0.0, 0.02, margen=0.10, anios_margen=2, inv=0.55,
@@ -216,11 +217,38 @@ def sens_oro(rf):
     return out
 
 
+NOL_CTEK = 65.4 * M   # pérdidas fiscales no de capital a dic-2025 (MD&A); las primeras vencen en 2033
+
+
+def escudo_fiscal(f, rf, nol, anios=14, interes=0.075):
+    """Valor presente por acción del impuesto que no se paga mientras duren las pérdidas fiscales.
+
+    Por escenario: base imponible = EBIT del camino del escenario menos intereses de la deuda actual; ahorro = tasa x lo
+    que se usa de las pérdidas; descontado al WACC. Uso permitido solo por `anios` (hasta ~2040) porque los quebrantos
+    vencen desde 2033 sin calendario publicado (conservador). Se suma como `extra` del escenario.
+    """
+    from ficha import construir_co, co_escenario
+    base = construir_co(f, rf)
+    for e in f.escenarios:
+        c = co_escenario(base, e)
+        rest, pv, s = nol, 0.0, f.ventas
+        for t, g in enumerate(c.fade_path(anios), 1):
+            s *= 1 + g
+            uso = min(rest, max(s * c.margin(t) - f.deuda * interes, 0.0))
+            rest -= uso
+            pv += c.tax * uso / (1 + c.wacc) ** t
+        e.extra = pv / f.acciones
+        print(f"  escudo {e.nombre}: C${e.extra:.3f} por acción (usa C${(nol - rest) / M:.1f} M)")
+
+
 def main(tickers):
     out = {}
     for t in tickers:
         print("==", t)
         extra = ""
+        if t == "CTEK":
+            import rates
+            escudo_fiscal(FICHAS[t], rates.rf10()[0], NOL_CTEK)
         if t == "GG":
             import rates
             ve, extra = extra_gg(rates.rf10()[0])

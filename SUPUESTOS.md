@@ -150,3 +150,9 @@ todo cambio a ellos se anota acá.
 - Inversión incremental 15% de ΔVentas (capex ~1,2% de ventas y capital de trabajo negativo; adquisiciones fuera). Tasa 27%. CAP 10 (solo 3 años de ROIC en la SEC).
 - Escenarios: márgenes EBIT GAAP 3,5% / 5,2% / 6,8% (la meta de 10% de EBITDA ajustado equivale a ~6,3% de EBIT tras SBC), crecimiento 3% / 6,5%->4% / 8,5%->5%.
 - Resultado: valor esperado US$14,6 (−45%), SEGUIMIENTO. El precio requiere ~9,5% de margen EBIT GAAP con WACC 11,6%.
+
+## 2026-12-10 — CTEK: escudo fiscal de las pérdidas fiscales
+- Motivo: comparación con el modelo de unit economics del usuario (tasa de impuesto en efectivo 0% por C$65,4 M de pérdidas no de capital, MD&A dic-2025). La ficha cobraba 23% desde el año 1.
+- Cómo: `escudo_fiscal` en canada_fichas.py suma por escenario (campo `extra`) el valor presente de tasa x pérdidas usadas, con base imponible = EBIT del escenario menos intereses de la deuda actual (7,5%), descontado al WACC, y uso solo hasta ~2040 (vencen desde 2033, sin calendario publicado). No cambia la convención NOPAT = EBIT x (1 - tasa): es un activo separado, como la caja.
+- Valor: bajista C$0,05, base C$0,19, alcista C$0,29 por acción. Valor esperado v2 de C$0,68 (+2%) a C$0,85 (+27%): COMPRA.
+- Pendiente: la ficha usa 29,49 M de acciones básicas; diluidas son 31,8 M (MD&A 2T26), lo que restaría ~7% al valor por acción.

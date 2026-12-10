@@ -6,36 +6,36 @@
  "k_sga": null,
  "roic": null,
  "v1": {
-  "valor": 0.6569585145997371,
-  "upside": -0.019464903582481985,
-  "veredicto": "SEGUIMIENTO"
+  "valor": 0.8243183714740602,
+  "upside": 0.23032592757322412,
+  "veredicto": "COMPRA"
  },
  "v2": {
-  "valor": 0.6831514334209914,
-  "upside": 0.01962900510595733,
-  "veredicto": "SEGUIMIENTO",
+  "valor": 0.8505112902953145,
+  "upside": 0.2694198362616633,
+  "veredicto": "COMPRA",
   "mifp": 13.394272269078334,
   "escenarios": [
    {
     "nombre": "Bajista",
     "prob": 0.3,
     "cap": 10,
-    "valor": 0.104065759653966,
-    "upside": -0.8446779706657224
+    "valor": 0.15074908223752032,
+    "upside": -0.7750013697947458
    },
    {
     "nombre": "Base",
     "prob": 0.5,
     "cap": 10,
-    "valor": 0.6416998540949104,
-    "upside": -0.04223902373893984
+    "valor": 0.8322692775255982,
+    "upside": 0.2421929515307435
    },
    {
     "nombre": "Alcista",
     "prob": 0.2,
     "cap": 15,
-    "valor": 1.6554088923867318,
-    "upside": 1.470759540875719
+    "valor": 1.9457596343062962,
+    "upside": 1.904118857173576
    }
   ]
  }
