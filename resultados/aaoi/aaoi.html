@@ -1,0 +1,230 @@
+<title>Applied Optoelectronics v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: encabezado con veredicto, fila de conteos que filtran, quintiles + sectores, tabla completa. */
+:root {
+  --bg: #f6f7fa; --surface: #ffffff; --ink: #141a2a; --muted: #5b6478; --line: #dfe3ec;
+  --accent: #1f3864; --accent-soft: #e6ebf5;
+  --buy: #1d7a46; --buy-bg: #dff3e6; --hold: #8a5a00; --hold-bg: #fbefd2;
+  --sell: #b0263a; --sell-bg: #fbe3e6; --rev: #4d5566; --rev-bg: #e8eaef; --na: #8a90a0;
+  --f-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 75ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-family: var(--f-num); font-weight: 500; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* Conteos */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.count { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: left;
+  cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-left: 4px solid var(--c); }
+.count:hover { border-color: var(--c); }
+.count[aria-pressed="true"] { background: var(--cbg); border-color: var(--c); }
+.count .n { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--c); }
+.count .l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.count .d { font-size: 12px; color: var(--muted); }
+.c-COMPRA { --c: var(--buy); --cbg: var(--buy-bg); } .c-MANTENER { --c: var(--hold); --cbg: var(--hold-bg); }
+.c-VENTA { --c: var(--sell); --cbg: var(--sell-bg); } .c-REVISAR { --c: var(--rev); --cbg: var(--rev-bg); }
+.c-SIN { --c: var(--na); --cbg: var(--rev-bg); }
+/* Paneles */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+svg text { fill: var(--muted); font-family: var(--f-num); font-size: 11px; }
+svg .lbl { fill: var(--ink); font-family: var(--f-ui); font-size: 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+td.r, th.r { text-align: right; }
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filters input { flex: 1 1 220px; }
+.filters label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tabla th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+#tabla th[aria-sort="ascending"]::after { content: " ▲"; } #tabla th[aria-sort="descending"]::after { content: " ▼"; }
+#tabla tbody tr { cursor: pointer; }
+#tabla tbody tr:hover td { background: var(--accent-soft); }
+.tk { font-family: var(--f-num); font-weight: 500; }
+.nm { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px;
+  color: var(--c); background: var(--cbg); }
+.neg { color: var(--sell); } .pos { color: var(--buy); }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-family: var(--f-num);
+  font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.q1 { background: var(--buy-bg); color: var(--buy); font-weight: 600; } .q5 { background: var(--sell-bg); color: var(--sell); }
+tr.detail td { white-space: normal; background: var(--bg); color: var(--muted); font-size: 12.5px; }
+.tablewrap { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prereg { max-width: 100%; }
+.prereg h3 { font-size: 14px; margin: 18px 0 6px; color: var(--accent); }
+.prereg p, .prereg li { max-width: 92ch; color: var(--ink); }
+.prereg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.prereg code { font-family: var(--f-num); font-size: 12px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+table.md { margin: 6px 0; width: auto; } table.md td, table.md th { white-space: normal; }
+.foot { font-size: 12px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count:last-child { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); }
+.tabbtn { font-family: var(--f-num); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); text-decoration: none; background: var(--surface); }
+.tabbtn[aria-current="page"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.tabpanel { display: grid; gap: 20px; } .tabpanel[hidden] { display: none !important; }
+.chart-esc { max-width: 680px; }
+.tabhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
+.co { font-size: 26px; margin: 2px 0 0; } .co .tk { color: var(--muted); font-size: 18px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 18px; } .kpis div { display: grid; gap: 2px; }
+.kpis span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpis b { font-size: 20px; font-weight: 500; }
+.panel h3 { font-size: 15px; margin: 0 0 10px; } .panel ul { padding-left: 18px; margin: 0; display: grid; gap: 6px; }
+td.tesis { white-space: normal; min-width: 260px; color: var(--muted); font-size: 12.5px; }
+details.research summary { cursor: pointer; font-weight: 600; }
+details.research h3 { font-size: 14px; margin: 16px 0 6px; color: var(--accent); }
+details.research h4 { font-size: 13px; margin: 12px 0 4px; }
+details.research p, details.research li { max-width: 95ch; font-size: 13px; }
+.funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.funnel div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.funnel b { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--accent); }
+.funnel span { font-size: 12px; color: var(--muted); }
+.callout { border-left: 4px solid var(--hold); background: var(--hold-bg); border-radius: 10px; padding: 12px 16px; }
+.callout p { margin: 0; max-width: 90ch; }
+a.tk { color: var(--accent); font-family: var(--f-num); }
+@media (max-width: 760px) { .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel.v2 { border-color: var(--accent); }</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Expectations Investing · versión 2 · 10-12-2026</div>
+    <h1>Applied Optoelectronics (AAOI)</h1>
+    <p class="lede">Ficha del método completo (versión 2) de una compañía de óptica y redes para IA. Rf 5,01%.</p>
+  </header>
+  
+  <section class="tabpanel" id="aaoi" data-tab="AAOI" >
+    <header class="tabhead">
+      <div><div class="eyebrow">FCF · flujo libre · datos al 2026-12-10</div>
+        <h2 class="co">Applied Optoelectronics <span class="tk">AAOI</span></h2></div>
+      <div class="kpis">
+        <div><span>Precio</span><b class="num">35,75</b></div>
+        <div><span>Valor esperado</span><b class="num">12,96</b></div>
+        <div><span>Upside esperado</span><b class="num neg">-64%</b></div>
+        <div><span>Precio de entrada</span><b class="num">10,80</b></div>
+        <div><span>Veredicto</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+    </header>
+    <div class="two">
+      <div class="panel"><h3>1 · Qué descuenta el precio</h3><ul><li>Con el margen actual, ningún crecimiento justifica el precio: el mercado está pagando una <b>recuperación de margen</b>, no crecimiento.</li><li>Con la trayectoria del escenario base, el precio exige <b>más de 40 años</b> de ventaja competitiva (MIFP: años de crecimiento con retornos sobre el costo de capital).</li><li>El valor sin crecimiento explica el <b>2%</b> del precio.</li></ul>
+        <p class="note">WACC 13,3%. </p></div>
+      <div class="panel"><h3>Normalización</h3><p class="note" style="margin-top:0">EBIT TTM GAAP 10,0 M → normalizado 10,0 M (margen 1,0% sobre ventas de 1,0 mil M)</p>
+        <div class="scroll"><table><thead><tr><th class="r">USD M</th><th>Ajuste</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">Ventas año 0 = 2026E (US$1.015 M; guía 4T US$385-420 M) porque crecen ~40% por trimestre; TTM al 3T US$747 M con EBIT GAAP de −US$51 M. EBIT año 0 ~1% (3T −0,5% GAAP). Capex de 3T US$367 M + US$117 M de anticipos: FCF de −US$370 M. Deuda US$273 M (convertibles 2030 a US$43,31, préstamos y aceptaciones; sin el term loan nuevo de US$170 M) y caja US$520 M después de pagar US$102 M por edificios. Acciones 90,8 M + 1,3 M del warrant de Amazon ejercible; ATM abierta de US$550 M (~+17% de acciones a US$36). Margen EBIT GAAP 2021-25 entre −12% y −28%. Beta 4,1 acotada a 1,8.</p></div>
+    </div>
+    
+    <div class="panel v2"><h3>Versión 2 · período de ventaja e intangibles</h3>
+      <div class="kpis" style="margin-bottom:12px">
+        <div><span>Años que exige el precio (MIFP)</span><b class="num">más de 40 años</b></div>
+        <div><span>Años que justifica la regla (CAP)</span><b class="num">10</b></div>
+        <div><span>Valor esperado v2</span><b class="num">14,30</b></div>
+        <div><span>Upside v1 → v2</span><b class="num">-64% → -60%</b></div>
+        <div><span>Veredicto v2</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Valor v1 (10 años)</th><th class="r">Años v2</th>
+        <th class="r">Valor v2</th><th class="r">vs precio</th></tr></thead><tbody><tr><td>Bajista</td><td class="r num">3,09</td><td class="r num">10</td><td class="r num">3,61</td><td class="r num neg">-90%</td></tr><tr><td>Base</td><td class="r num">10,84</td><td class="r num">10</td><td class="r num">12,16</td><td class="r num neg">-66%</td></tr><tr><td>Alcista</td><td class="r num">35,01</td><td class="r num">15</td><td class="r num">37,82</td><td class="r num pos">6%</td></tr></tbody></table></div>
+      <p class="note">CAP: ROIC mediano -11%: no alcanza 20% sostenido. Intangibles: I+D 18,8% y SG&amp;A capitalizable 7,0% de las ventas. Reglas en
+        PREREGISTRO_V2.md: bajista 10 años, base CAP, alcista CAP + 5.</p></div>
+    <div class="panel"><h3>3 · Escenarios (borrador para el analista)</h3>
+      <div class="scroll"><table class="esc"><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">g año 1</th>
+        <th class="r">g año 10</th><th class="r">Margen EBIT objetivo</th><th class="r">Valor</th>
+        <th class="r">vs precio</th><th>Tesis</th></tr></thead><tbody><tr><td><b>Bajista</b></td><td class="r num">35%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">3,0% en 3 años</td><td class="r num">3,09</td><td class="r num neg">-91%</td><td class="tesis">La capacidad llega tarde, los precios de 1.6T caen y los chinos ganan: margen EBIT de 3%.</td></tr><tr><td><b>Base</b></td><td class="r num">45%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">10,0% en 3 años</td><td class="r num">10,84</td><td class="r num neg">-70%</td><td class="tesis">Consenso 2027 (~US$1.900 M) con el contrato de 1.6T y CATV; margen EBIT de 10%, el máximo de su historia.</td></tr><tr><td><b>Alcista</b></td><td class="r num">20%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">16,0% en 3 años</td><td class="r num">35,01</td><td class="r num neg">-2%</td><td class="tesis">Proveedor estadounidense preferido por los hyperscalers (fábricas en Texas): margen EBIT de 16%.</td></tr></tbody></table></div>
+      <div class="chart-esc"><svg viewBox="0 0 520 160" width="100%" role="img" aria-label="Valor por escenario contra precio"><text class="lbl" x="82" y="25" text-anchor="end">Bajista · 35%</text><rect x="90" y="12" width="25.6" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="121.6" y="26" style="fill:var(--ink)">3,09</text><text class="lbl" x="82" y="59" text-anchor="end">Base · 45%</text><rect x="90" y="46" width="89.7" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="185.7" y="60" style="fill:var(--ink)">10,84</text><text class="lbl" x="82" y="93" text-anchor="end">Alcista · 20%</text><rect x="90" y="80" width="289.5" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="385.5" y="94" style="fill:var(--ink)">35,01</text><text class="lbl" x="82" y="127" text-anchor="end">Esperado</text><rect x="90" y="114" width="107.2" height="20" rx="3" fill="var(--accent)" opacity=".85"/><text x="203.2" y="128" style="fill:var(--ink)">12,96</text><line x1="385.7" x2="385.7" y1="2" y2="144" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="385.7" y="157" text-anchor="middle" style="fill:var(--ink)">precio 35,75</text><line x1="179.3" x2="179.3" y1="2" y2="144" stroke="var(--hold)" stroke-dasharray="2 3"/></svg></div>
+      <p class="note">Línea negra: precio actual. Línea punteada amarilla: precio de entrada con margen de seguridad de
+        20%. Los supuestos se editan en la hoja AAOI del Excel.</p></div>
+    <div class="two">
+      <div class="panel"><h3>2 · Turbina de value triggers</h3><svg viewBox="0 0 520 128" width="100%" role="img" aria-label="Turbina de value triggers"><line x1="365.0" x2="365.0" y1="0" y2="128" stroke="var(--muted)"/><text class="lbl" x="200" y="20" text-anchor="end">Margen EBIT +1 pp</text><rect x="365.0" y="8" width="91.2" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="462.2" y="21" text-anchor="start" style="fill:var(--ink)">+18,4%</text><text class="lbl" x="200" y="50" text-anchor="end">Inversión incremental +10 pp</text><rect x="278.6" y="38" width="86.4" height="18" rx="3" fill="var(--sell)" opacity=".8"/><text x="272.6" y="51" text-anchor="end" style="fill:var(--ink)">-17,4%</text><text class="lbl" x="200" y="80" text-anchor="end">Costo de capital −0,5 pp</text><rect x="365.0" y="68" width="34.0" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="405.0" y="81" text-anchor="start" style="fill:var(--ink)">+6,9%</text><text class="lbl" x="200" y="110" text-anchor="end">Ventas +1 pp por año</text><rect x="365.0" y="98" width="10.9" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="381.9" y="111" text-anchor="start" style="fill:var(--ink)">+2,2%</text></svg>
+        <p class="note">Cambio del valor por acción del escenario base ante cada shock. Muestra qué variable importa.</p></div>
+      <div class="panel"><h3>2 · Análisis competitivo (borrador)</h3><ul><li>Transceptores para data centers y CATV con fabricación propia en EE.UU., Taiwán y China.</li><li>Commodity con competidores más grandes y baratos (Innolight, Eoptolink); diez clientes son el 99% de las ventas.</li><li>Intensiva en capital: crece con ATMs y deuda.</li></ul>
+        <h3 style="margin-top:14px">Qué vigilar</h3><ul><li>4T vs guía de US$385-420 M y disponibilidad de DSP para 1.6T.</li><li>Capacidad mensual (meta > 500 mil unidades a fin de 2026).</li><li>Uso de la ATM de US$550 M y cobranza de Digicomm (US$235 M).</li></ul></div>
+    </div>
+    <details class="panel research"><summary>Investigación completa con fuentes (research_AAOI.md)</summary><p>Fecha de la investigación: 2026-12-10. Moneda: US$. El año fiscal coincide con el calendario.</p>
+<p>Marcas: <b>[H]</b> hecho verificable (con fuente), <b>[H-gerencia]</b> dicho por la gerencia, <b>[I]</b> inferencia mía.</p>
+<p>Fuentes principales:</p>
+<ul><li><b>8-K Q3</b>: comunicado de resultados (Ex. 99.1), presentado el 2026-11-05. sec.gov/Archives/edgar/data/1158114/000168316826008351/aaoi_ex9901.htm</li><li><b>10-Q Q3</b>: período al 30-sep-2026, presentado el 2026-11-05. .../000143774926035282/aaoi20260930_10q.htm</li><li><b>10-Q Q2</b>: período al 30-jun-2026. .../000143774926026278/aaoi20260630_10q.htm. Se usa para aislar el flujo de Q3.</li><li><b>8-K ATM</b>: programa de 550 M del 2026-11-17. .../000110465926129055/tm2629531d2_8k.htm</li><li><b>8-K Hightower</b>: compra de edificios del 2026-11-06, presentado el 2026-11-12. .../000168316826008616/aaoi_8k.htm</li><li><b>8-K crédito</b>: crédito East West Bank del 2026-10-30, presentado el 2026-11-04. .../000168316826008310/aaoi_8k.htm</li><li><b>XBRL</b>: data.sec.gov/api/xbrl/companyfacts/CIK0001158114.json, descargado el 2026-12-10.</li><li><b>TV</b>: TradingView scanner (API no oficial), 2026-12-10.</li><li><b>Prensa/llamada</b>: resúmenes de la llamada del 2026-11-05 (GuruFocus/Yahoo, BigGo, 247wallst, Zacks) y notas sobre precios objetivo (TIKR, Börse-Global), obtenidos con WebSearch. Esta capa es más débil que la SEC.</li></ul>
+<p>---</p>
+<h3>1. Último trimestre reportado: Q3 2026 (cerrado el 30-sep-2026, reportado el 2026-11-05)</h3>
+<div class="scroll"><table class="md"><thead><tr><th>Concepto</th><th>Q3 2026</th><th>Q2 2026</th><th>Q3 2025</th><th>Fuente</th></tr></thead><tbody><tr><td>Ventas</td><td>269,9 M</td><td>191,9 M</td><td>118,6 M</td><td>[H] 8-K</td></tr><tr><td>— Datacenter</td><td>155,6 M (58%)</td><td></td><td>43,9 M</td><td>[H] 8-K</td></tr><tr><td>— CATV</td><td>110,9 M (récord)</td><td></td><td>70,6 M</td><td>[H] 8-K</td></tr><tr><td>— Telecom / otros</td><td>2,7 M / 0,7 M</td><td></td><td>3,7 M / 0,4 M</td><td>[H] 8-K</td></tr><tr><td>Crecimiento interanual</td><td><b>+127,5%</b></td><td></td><td></td><td>[H] calculado</td></tr><tr><td>Crecimiento secuencial</td><td><b>+40,6%</b></td><td></td><td></td><td>[H] calculado</td></tr><tr><td>Margen bruto GAAP</td><td>28,2%</td><td>27,7%</td><td>28,0%</td><td>[H] 8-K</td></tr><tr><td>Margen bruto non-GAAP</td><td>28,7% (debajo de la guía)</td><td>29,8%</td><td>31,0%</td><td>[H] 8-K</td></tr><tr><td>Opex GAAP (I+D 38,1, ventas 7,9, G&amp;A 31,6)</td><td>77,6 M</td><td></td><td>51,5 M</td><td>[H] 8-K</td></tr><tr><td><b>EBIT GAAP</b></td><td><b>-1,4 M (-0,5%)</b></td><td>-24,7 M (-12,9%)</td><td>-18,2 M (-15,3%)</td><td>[H] 8-K / XBRL</td></tr><tr><td>SBC</td><td>5,7 M (2,1% de ventas)</td><td></td><td>3,1 M</td><td>[H] 8-K</td></tr><tr><td>Resultado neto GAAP</td><td>+6,3 M (US$0,07)</td><td>-22,8 M</td><td>-17,9 M</td><td>[H] 8-K</td></tr><tr><td>BPA non-GAAP diluido</td><td>US$0,17 (consenso unos US$0,14)</td><td>US$0,06</td><td>-US$0,09</td><td>[H] 8-K; consenso según WebSearch</td></tr><tr><td>EBITDA ajustado</td><td>28,5 M</td><td></td><td>2,0 M</td><td>[H] 8-K</td></tr></tbody></table></div>
+<p><b>Ítems no recurrentes dentro del EBIT GAAP de Q3</b> ([H] conciliación del 8-K):</p>
+<ul><li>Gastos de productos discontinuados: 1,1 M en costo de ventas más 0,9 M no monetarios.</li><li>No recurrentes: 0,8 M (indemnizaciones y gastos legales de litigios, patentes y rescisiones de compras).</li><li>Amortización de intangibles: 0,1 M.</li><li>Total de unos 2,9 M. <b>EBIT GAAP ajustado: unos +1,5 M (+0,5%).</b></li><li>El warrant de Amazon reduce las ventas como contra-ingreso: 4,1 M en 9 meses [H] 10-Q. [I] Es recurrente mientras Amazon compre; no hay que sumarlo de vuelta.</li><li>Debajo del EBIT: otros ingresos de 8,2 M (diferencia de cambio y otros) y un impuesto de 2,4 M.</li></ul>
+<p><b>Caja del trimestre</b> ([H] XBRL y 10-Q: 9 meses menos 6 meses):</p>
+<ul><li>Flujo operativo Q3: <b>-2,9 M</b> (-76,7 M en 9 meses menos -73,8 M en 6 meses). El capital de trabajo absorbe todo: en 9 meses, cuentas por cobrar -169,8 M, inventario -186,6 M y otros activos corrientes -103,0 M, compensados por cuentas por pagar +347,5 M.</li><li>Capex Q3 (compras de PP&amp;E): <b>367,0 M</b> (702,1 M en 9 meses menos 335,1 M en 6 meses).</li><li>Anticipos por equipos Q3: <b>117,2 M</b> (406,9 M menos 289,7 M).</li><li><b>FCF Q3: unos -370 M</b> (unos -487 M con los anticipos).</li><li>La gerencia citó un capex de unos 501 M en Q3, que subiría en Q4 y otra vez en 2027 [H-gerencia] (BigGo/GuruFocus).</li><li>Capex de 9 meses por región: EE.UU. 315,4 M, Taiwán 177,4 M, China 209,3 M [H] 10-Q.</li></ul>
+<h3>2. Guía y consenso</h3>
+<p><b>Guía para Q4 2026</b> [H-gerencia] (8-K):</p>
+<ul><li>Ventas de <b>385-420 M</b> (+43-56% secuencial; unos +187-213% interanual sobre los 134,3 M de Q4 2025). Datacenter de 270-300 M y CATV de 105-115 M.</li><li>Margen bruto non-GAAP de 29,5-31%.</li><li>Resultado neto non-GAAP de 45,9-60,4 M; BPA de US$0,48-0,63 sobre unas 96 M de acciones.</li><li>El punto medio (402,5 M) quedó <b>debajo del consenso de unos 427 M</b> [H] prensa.</li><li>Causa citada: un hyperscaler pasó de 800G a 1,6T más rápido de lo previsto y falta oferta de DSPs para 1,6T, que mejoraría en Q1 2027 [H-gerencia] (llamada, según BigGo/GuruFocus).</li></ul>
+<p><b>Año 2026 implícito</b>: 998-1.033 M (+119-127% sobre los 455,7 M de 2025). TV: consenso 2026 de 1.017 M y BPA non-GAAP de US$0,68 [H] TV, 2026-12-10.</p>
+<p><b>Consenso 2027</b> (no hay una cifra única):</p>
+<ul><li>Ventas de 2.380 M según 5 analistas después de Q3, bajando desde 2.660 M [H] Webull/Simply Wall St.</li><li>Simply Wall St (3 analistas) muestra 1.876 M de ventas y 302 M de resultado [H].</li><li>BPA 2027 entre <b>US$3,5 y US$4,6</b> según la fuente [H] prensa.</li><li><b>Consenso 2028: no encontrado</b> en fuentes accesibles. stockanalysis.com y fool.com están bloqueados en esta sesión.</li><li>[I] El rango 1,9-2,4 MM para 2027 implica +85-135%.</li></ul>
+<p><b>Metas de capacidad</b> [H-gerencia] (8-K):</p>
+<ul><li>Hoy: cerca de 330 mil unidades por mes.</li><li><b>Más de 500 mil unidades por mes de 800G y 1,6T a fines de 2026</b> (antes la meta era 650 mil).</li><li><b>Más de 1 millón por mes a fines de 2027</b> (antes 930 mil).</li><li>La expansión en EE.UU. de 2027 se demora por la obtención de energía eléctrica y temas de construcción.</li><li>Una fuente habla de pasar de unos 100 M por mes en Q4 a "470 M" (mensuales o de datacenter) a fines de 2027. No pude confirmar cuál de las dos lecturas es la correcta.</li></ul>
+<p><b>Contrato de largo plazo (LTA)</b> [H] 10-Q, hechos posteriores:</p>
+<ul><li>Contrato de 3 años con un "major hyperscale data center customer", de <b>junio de 2026 a mayo de 2029</b>.</li><li>Obliga al cliente, con condiciones, a comprar <b>el 10% de ciertos transceptores 1,6T</b>.</li><li>AAOI debe construir la capacidad necesaria y aceptó precios máximos.</li><li>La gerencia espera <b>1.000-1.500 M</b> de ingresos por el contrato [H-gerencia] (llamada, según GuruFocus/BigGo).</li></ul>
+<h3>3. Historia: margen EBIT GAAP y SBC anual</h3>
+<div class="scroll"><table class="md"><thead><tr><th>Año</th><th>Ventas</th><th>EBIT GAAP</th><th>Margen EBIT GAAP</th><th>SBC</th><th>SBC/ventas</th></tr></thead><tbody><tr><td>2021</td><td>211,6</td><td>-56,8</td><td>-26,8%</td><td>12,1</td><td>5,7%</td></tr><tr><td>2022</td><td>222,8</td><td>-59,0</td><td>-26,5%</td><td>9,6</td><td>4,3%</td></tr><tr><td>2023</td><td>217,6</td><td>-41,3</td><td>-19,0%</td><td>11,9</td><td>5,5%</td></tr><tr><td>2024</td><td>249,4</td><td>-70,9</td><td>-28,4%</td><td>14,8</td><td>5,9%</td></tr><tr><td>2025</td><td>455,7</td><td>-54,6</td><td>-12,0%</td><td>11,7</td><td>2,6%</td></tr><tr><td>9M 2026</td><td>612,9</td><td>-39,2</td><td>-6,4%</td><td>14,9</td><td>2,4%</td></tr></tbody></table></div>
+<p>Fuente: [H] XBRL companyfacts (10-K y 10-Q).</p>
+<ul><li><b>AAOI nunca tuvo un año con EBIT GAAP positivo en los últimos 6.</b> 2020 fue -20,8%.</li><li>La SBC es baja en relación con las ventas; el problema de AAOI es el margen bruto (28-31%) frente a un opex alto.</li><li>[I] La guía de Q4 (resultado neto non-GAAP de unos 53 M sobre 402 M de ventas) sugiere un EBIT GAAP de unos 8-12% en Q4. Sería el primer trimestre claramente positivo.</li></ul>
+<h3>4. Balance (30-sep-2026) y acciones</h3>
+<ul><li><b>Caja, equivalentes y caja restringida: 621,5 M</b> [H] 8-K. La tercera ATM (unos 588 M netos) se completó el 1-oct-2026; los fondos están casi todos en el saldo de septiembre (9 meses: 1.590,6 M de emisiones netas) [H] 10-Q.</li><li><b>Deuda financiera</b>:<ul><li><b>Convertibles senior 2030: 124,9 M de principal</b> (valor en libros 128,8 M). Conversión de 23,0884 acciones por cada 1.000, precio de <b>US$43,31</b>, unos 2,88 M de acciones; hoy están fuera del dinero [H] 10-Q.</li><li>Préstamos bancarios (sin convertibles): <b>96,6 M</b>, con 63,4 M disponibles [H] 10-Q. Incluyen líneas en China (SPD, BOC, CCB, NBCB, CZB) y en Taiwán.</li><li>Aceptaciones bancarias: 51,5 M [H] balance.</li><li><b>Nuevo crédito East West Bank</b> (30-oct-2026): term loan de 170 M para equipos más revolving de 30 M, con vencimiento en 2030, a SOFR + 2,5-3,25% [H] 8-K. Reemplaza el crédito anterior. No sé cuánto se dispuso.</li><li>Deuda bruta al 30-sep [I]: unos 273 M (convertibles, préstamos y aceptaciones).</li></ul></li><li><b>Usos de caja posteriores</b>:<ul><li>Compra de los edificios Hightower (Houston, 736 mil pies cuadrados): <b>102,25 M en efectivo</b> el 6-nov-2026 [H] 8-K.</li><li>Compra de Blue Ridge: 26,8 M en septiembre, incluida en el capex [H].</li><li>Capex de Q4 mayor que el de Q3 [H-gerencia].</li><li>[I] La caja neta pro forma ronda los 240 M antes del capex de Q4. Por eso la nueva ATM.</li></ul></li><li><b>Acciones</b>: <b>90.770.732 en circulación al 2-nov-2026</b> [H] (portada del 10-Q). Eran 74,998 M al 31-dic-2025. Guía de unas 96 M diluidas para Q4 [H-gerencia].</li><li><b>Warrant de Amazon</b> [H] 10-Q, nota 3:<ul><li>Hasta <b>7.945.399 acciones a US$23,6956</b>, plazo de 10 años desde el 13-mar-2025.</li><li>Hoy son ejercibles <b>1.324.233</b>. Las restantes 6.621.166 vencen a medida que Amazon compre <b>4.000 M</b> de productos en 10 años.</li><li>Valor razonable al otorgamiento: US$12,64 por acción. Se reconoce como menor ingreso.</li><li>[I] Con el método de acciones en tesorería a US$35,9: la parte ejercible agrega unas 0,45 M netas y el total, unas 2,7 M netas.</li></ul></li><li><b>Emisiones ATM</b> (dilución masiva) [H] 10-Q y 8-K:</li></ul>
+<div class="scroll"><table class="md"><thead><tr><th>Programa</th><th>Fecha de cierre</th><th>Acciones</th><th>Precio promedio</th><th>Neto</th></tr></thead><tbody><tr><td>1ª (hasta 500 M)</td><td>2-abr-2026</td><td>4,8 M</td><td>US$103,51</td><td>unos 490 M</td></tr><tr><td>2ª (hasta 600 M)</td><td>17-ago-2026</td><td>3,3 M</td><td>US$183,06</td><td>unos 588 M</td></tr><tr><td>3ª (hasta 600 M)</td><td>1-oct-2026</td><td>5,7 M</td><td>US$105,36</td><td>unos 588 M</td></tr><tr><td><b>4ª (hasta 550 M, Raymond James/Needham)</b></td><td>abierta desde el 17-nov-2026</td><td>?</td><td></td><td></td></tr></tbody></table></div>
+<ul><li>2025: 342,6 M netos en 9 meses [H].</li><li>[I] Si la cuarta ATM se usa completa a unos US$36, son <b>unas 15 M de acciones (+17%)</b>.</li><li>[I] Acciones totalmente diluidas estimadas: 96 M (guía) + 2,7 M (warrant completo) + 15 M (ATM) = <b>unos 114 M</b>. Para la ficha conviene usar unas 100 M (96 + warrant ejercible + parte de la ATM) y tratar el resto de la ATM como financiamiento del capex: el modelo de FCF ya descuenta esa inversión.</li></ul></li></ul>
+<h3>5. Negocio, clientes, competencia</h3>
+<p><b>Productos</b> [H] 10-Q y 8-K:</p>
+<ul><li>Transceptores ópticos para datacenter (400G, 800G y 1,6T), con láseres propios (MBE y MOCVD).</li><li>CATV/HFC: amplificadores y nodos "Quantum Bandwidth", de 1,8 GHz para DOCSIS 4.0.</li><li>Telecom y FTTH.</li><li>Integración vertical: láseres, subensambles y módulos. Plantas en Sugar Land y Houston (Texas), Taipéi (Taiwán) y Ningbo (China), con un nuevo arrendamiento de 38 mil metros cuadrados en Ningbo desde septiembre de 2026.</li></ul>
+<p><b>Concentración</b> [H] 10-Q:</p>
+<ul><li>Los 10 principales clientes explican el <b>99%</b> de las ventas de Q3.</li><li>Los 3 principales: <b>41%, 28% y 23%</b> en Q3 (66%, 24% y 3% en Q3 2025).</li><li>Digicomm International debe <b>234,5 M</b> de los 413,8 M de cuentas por cobrar.</li><li>[I] Por las divulgaciones históricas de AAOI, Digicomm es el distribuidor de CATV y su cliente final principal es Charter. Los otros dos serían Amazon (el del warrant) y Microsoft en datacenter. El 10-Q de Q3 no los nombra.</li><li>[I] El LTA de 1,6T sería con uno de estos hyperscalers (probablemente Amazon, por el warrant y el 1,6T, pero no está confirmado).</li></ul>
+<p><b>Competencia</b> [I] (conocimiento del sector, sin fuente puntual en esta corrida):</p>
+<ul><li>Transceptores 800G y 1,6T: Innolight y Eoptolink (China, líderes con márgenes operativos de más de 25-30%), Coherent, Lumentum, Fabrinet (manufactura por contrato), Accelink, HG Genuine y Source Photonics.</li><li>La diferenciación de AAOI es la manufactura en EE.UU. y Taiwán (fuera de China, relevante por aranceles y seguridad de suministro) y los láseres propios. El costo es más alto: margen bruto de unos 30% contra 35-40% o más de los líderes chinos.</li><li>CATV: compite con Vecima, Teleste, Technetix y la línea de CommScope (hoy de Amphenol). El ciclo de DOCSIS 4.0 en Charter es el motor.</li><li>El riesgo tecnológico es la óptica co-empaquetada (CPO), que puede reducir el mercado de módulos enchufables a partir de 2028-2030.</li></ul>
+<h3>6. Precio y por qué se movió</h3>
+<ul><li><b>Precio: US$35,89 al 2026-12-10</b> [H] TV (el usuario indicó unos US$35,8).</li><li>Capitalización: unos 3.258 M. Caja neta según TV: 271 M (no incluye la compra de Hightower).</li><li>Máximo de 52 semanas: <b>US$233,67</b>. Mínimo: US$26,80 [H] TV.</li><li>Rendimiento: -27% en 1 mes, <b>-66% en 3 meses</b>, -79% en 6 meses, +21% en 1 año [H] TV.</li><li><b>Precio objetivo promedio: US$108,5</b> (rango 45-165, 8 analistas, 5 compran y 2 mantienen) [H] TV.</li></ul>
+<p><b>Cambios de precio objetivo después de Q3</b> [H] prensa (TIKR, Börse-Global):</p>
+<ul><li>Raymond James: de 178 a 165 (Outperform).</li><li>Rosenblatt: de 220 a 115 (Buy).</li><li>Needham: de 170 a 100 (Buy).</li><li>B. Riley: de 92 a 45 (Neutral).</li><li>El promedio de esos reportes es de unos 135. TV ya muestra 108,5.</li></ul>
+<p><b>Motivos de la caída</b> (prensa, WebSearch):</p>
+<ul><li>(a) La demora en la expansión de capacidad en EE.UU. (energía eléctrica) bajó la meta de fines de 2026 de 650 mil a más de 500 mil unidades por mes.</li><li>(b) La guía de Q4 quedó debajo del consenso por la falta de DSPs para 1,6T, y el margen bruto de Q3 no llegó a la guía.</li><li>(c) <b>La cuarta ATM de 550 M (17-nov)</b>, apenas 6 semanas después de cerrar la tercera. La acción cayó cerca de 10% después del horario de mercado. El anuncio del LTA (24-nov) no compensó la preocupación por la dilución [H] Stocktwits/Quiver.</li><li>(d) Venta generalizada de acciones de óptica e IA a fines de noviembre [H] StockStory.</li><li>[I] También pesa que la empresa quema caja: FCF de unos -1.200 M en 9 meses con anticipos, financiado con acciones.</li></ul>
+<h3>7. Implicancias para escenarios</h3>
+<p>Base del año 0: <b>2026E = 1.015 M</b> (9 meses reales de 612,9 M más el punto medio de la guía de Q4, 402,5 M). El año 1 es 2027. [I] Todas las cifras de esta sección son inferencias salvo cita.</p>
+<p><b>Supuestos comunes</b>:</p>
+<ul><li><b>Tasa impositiva efectiva: 18%</b> (rango 15-21%).<ul><li>Hay pérdidas acumuladas en EE.UU. (resultados acumulados de -521 M) que protegen la ganancia en EE.UU. por unos años.</li><li>China tributa 15-25% (alta tecnología o general) y Taiwán 20%.</li><li>Hoy paga impuestos aun con pérdida antes de impuestos (4,7 M en 9 meses) por la mezcla de jurisdicciones [H] 8-K.</li><li>En el largo plazo, unos 20%.</li></ul></li><li><b>Tasa de inversión incremental: 55% del aumento de ventas</b> (rango 45-70%).<ul><li>PP&amp;E neto de 1.044 M más anticipos de unos 466 M (otros activos) da unos 1.510 M de capital fijo, contra un run-rate de ventas de unos 1.600 M en Q4 [H] balance. Hoy cada dólar de ventas anualizadas requiere unos 0,95 de activo fijo, con capacidad todavía sin usar.</li><li>En estado estable: rotación ventas/activo fijo de unas 2 veces (40-50% del aumento de ventas) más capital de trabajo neto de unos 15-20% de las ventas. Al 30-sep: cuentas por cobrar 414 + inventario 378 + otros 132 - cuentas por pagar 494 - aceptaciones 52 - devengados 50 = unos 330 M, unos 20% del run-rate.</li><li>La rotación de los transceptores 1,6T (unidades de mayor precio) ayuda; la obligación del LTA de construir capacidad perjudica.</li></ul></li><li><b>Margen EBIT GAAP de largo plazo</b> (después de SBC):<ul><li>Margen bruto de 29,5-31% non-GAAP según la guía [H-gerencia]. Hacia 32-33% con escala y 1,6T [I].</li><li>Opex de unos 17-19% de las ventas con 2-3 MM de ventas. Hoy es 28,8% con 270 M por trimestre.</li><li>Resultado: <b>unos 10% en el caso base.</b> Referencias: Coherent y Fabrinet tienen EBIT GAAP de unos 10%. Innolight y Eoptolink tienen más de 25%, pero con costos chinos y una cuota dominante.</li><li>AAOI nunca fue rentable en GAAP en un año completo. Por eso el caso base no supera el 10% y debería llegar de forma gradual (por ejemplo, 5% en 2027 y 10% desde 2029).</li></ul></li></ul>
+<p><b>Escenarios</b>:</p>
+<div class="scroll"><table class="md"><thead><tr><th></th><th>Bajista (35%)</th><th>Base (45%)</th><th>Alcista (20%)</th></tr></thead><tbody><tr><td>Narrativa</td><td>Más demoras de capacidad y DSPs; el hyperscaler reparte el 1,6T con los chinos; cae el precio; en 2028-29 baja el capex en IA (ciclo óptico, como en 2001 y 2018) y la capacidad queda ociosa; DOCSIS 4.0 llega a su pico</td><td>2027 cerca del piso del consenso (unos 1,9 MM), el LTA se cumple (de 1.000 a 1.500 M en 3 años) y CATV queda estable; después, el crecimiento converge a la industria con presión de precios</td><td>Se ejecuta más de 1 millón de unidades por mes, Amazon vence el warrant (4.000 M de compras), entra un segundo hyperscaler y la manufactura en EE.UU. cobra una prima por aranceles</td></tr><tr><td>Crecimiento año 1 a 10 (2027 a 2036)</td><td>40, 0, -15, -5, 3, 3, 3, 3, 3, 3</td><td>85, 30, 12, 6, 4, 3, 3, 3, 3, 3</td><td>130, 45, 20, 12, 8, 6, 5, 4, 4, 3</td></tr><tr><td>Ventas 2027 / 2036</td><td>1,42 MM / 1,37 MM</td><td>1,88 MM / 3,49 MM</td><td>2,33 MM / 6,09 MM</td></tr><tr><td>Margen EBIT GAAP de largo plazo</td><td>3%</td><td>10%</td><td>16%</td></tr><tr><td>Inversión incremental</td><td>70%</td><td>55%</td><td>45%</td></tr><tr><td>Impuesto</td><td>21%</td><td>18%</td><td>15%</td></tr></tbody></table></div>
+<p>Justificación:</p>
+<ul><li><b>2027</b>:<ul><li>El caso base (+85%) usa el piso del consenso (1,88 MM) y no el techo (2,38 MM). Motivos: la gerencia ya incumplió capacidad (650 mil pasó a más de 500 mil), la guía de Q4 quedó debajo del consenso y la falta de DSPs llega hasta Q1.</li><li>El bajista (+40%) equivale a un run-rate plano en el nivel de Q4 (unos 1,6 MM) con algo de suba.</li><li>El alcista (+130%) supone la capacidad de más de 500 mil unidades por mes plena desde mediados de 2027.</li></ul></li><li><b>Después de 2028</b>: la industria de transceptores es muy cíclica y las cuotas de los proveedores no chinos son volátiles. Los base rates de compañías de unos 1.000 M que duplicaron ventas muestran una fuerte reversión a la media. Por eso el caso base baja a 3-4% después de 2030.</li><li><b>El bajista incluye caídas absolutas en 2029-30</b>: AAOI ya vivió una caída de -40% en ventas entre 2017 y 2019 cuando Amazon cambió de proveedor [I] (historia conocida de la compañía).</li><li><b>Probabilidad bajista de 35%</b>:<ul><li>Concentración de 99% en los 10 principales clientes.</li><li>Nunca hubo rentabilidad GAAP anual.</li><li>Dependencia de la ATM para financiar el capex.</li></ul></li></ul>
+<p><b>Chequeo rápido</b> [I], solo orientativo; usar el modelo del repo para la cifra oficial:</p>
+<ul><li>Supuestos: residual de Rappaport v1, WACC de unos 14% (Rf de 5,01% al 8-dic-2026, beta acotada en 1,8, prima de riesgo de 5%), margen que sube linealmente desde 0% hasta el objetivo en 5 años, caja neta pro forma de unos 240 M y unas 100 M de acciones.</li><li>Valor por acción: <b>unos US$2 en el bajista, US$7 en el base y US$26 en el alcista</b>. El valor esperado ponderado es de unos US$9, contra un precio de US$35,9.</li><li>[I] El precio requiere más que el escenario alcista bajo esta convención. La razón es que la intensidad de capital (55% del aumento de ventas) con un margen de 10% deja un ROIC incremental de unos 15% después de impuestos, apenas por encima del WACC: el crecimiento casi no crea valor.</li><li>Lo que más mueve el valor es el margen de largo plazo: 15% o más en lugar de 10%.</li></ul>
+<p><b>Puntos a vigilar</b>:</p>
+<ul><li>Resultado de Q4 2026 (fines de febrero de 2027): ventas de 1,6T y margen GAAP.</li><li>Uso de la ATM de 550 M (10-K 2026).</li><li>Fecha de la planta de EE.UU. (energía).</li><li>Disponibilidad de DSPs.</li><li>Vencimiento del warrant de Amazon (indicador de volumen).</li><li>Margen bruto de 30% o más de forma sostenida.</li></ul></details>
+  </section>
+  
+</div>

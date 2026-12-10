@@ -156,3 +156,10 @@ todo cambio a ellos se anota acá.
 - Cómo: `escudo_fiscal` en canada_fichas.py suma por escenario (campo `extra`) el valor presente de tasa x pérdidas usadas, con base imponible = EBIT del escenario menos intereses de la deuda actual (7,5%), descontado al WACC, y uso solo hasta ~2040 (vencen desde 2033, sin calendario publicado). No cambia la convención NOPAT = EBIT x (1 - tasa): es un activo separado, como la caja.
 - Valor: bajista C$0,05, base C$0,19, alcista C$0,29 por acción. Valor esperado v2 de C$0,68 (+2%) a C$0,85 (+27%): COMPRA.
 - Pendiente: la ficha usa 29,49 M de acciones básicas; diluidas son 31,8 M (MD&A 2T26), lo que restaría ~7% al valor por acción.
+
+## 2026-12-10 — Fichas v2 de óptica y redes para IA (src/opticas.py)
+- CRDO, CIEN, AAOI, VIAV, VISN, LITE y COHR (actualizada al precio de US$244,78). Datos: TradingView y SEC al 10-dic; investigación en resultados/<ticker>/.
+- Todas con CAP 10 (ninguna tiene ROIC de 20% sostenido en la SEC). Betas acotadas a 1,8.
+- Normalizaciones: CRDO y LITE con año 1 = ventas FY27 de cada escenario sobre la base TTM; AAOI con ventas año 0 = 2026E (US$1.015 M, crece ~40% por trimestre) y EBIT ~1%; LITE suma al EBIT US$89 M de SBC de una sola vez; VIAV con EBIT limpio (sin reintegro de aranceles, con earn-outs) y convertibles en el dinero como acciones; VISN solo Aurora (ventas TTM US$1.285 M) y caja ajustada ~US$385 M (después de la distribución de US$1,50, con el reembolso fiscal de US$160 M).
+- LITE: fusión pendiente con Marvell (4,5 MRVL por acción, cierre 1S 2028); la ficha es el valor sola.
+- Resultado: solo VISN da COMPRA (+26%); el resto entre −33% (CRDO) y −70% (COHR).

@@ -1,0 +1,210 @@
+<title>Viavi Solutions v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: encabezado con veredicto, fila de conteos que filtran, quintiles + sectores, tabla completa. */
+:root {
+  --bg: #f6f7fa; --surface: #ffffff; --ink: #141a2a; --muted: #5b6478; --line: #dfe3ec;
+  --accent: #1f3864; --accent-soft: #e6ebf5;
+  --buy: #1d7a46; --buy-bg: #dff3e6; --hold: #8a5a00; --hold-bg: #fbefd2;
+  --sell: #b0263a; --sell-bg: #fbe3e6; --rev: #4d5566; --rev-bg: #e8eaef; --na: #8a90a0;
+  --f-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 75ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-family: var(--f-num); font-weight: 500; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* Conteos */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.count { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: left;
+  cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-left: 4px solid var(--c); }
+.count:hover { border-color: var(--c); }
+.count[aria-pressed="true"] { background: var(--cbg); border-color: var(--c); }
+.count .n { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--c); }
+.count .l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.count .d { font-size: 12px; color: var(--muted); }
+.c-COMPRA { --c: var(--buy); --cbg: var(--buy-bg); } .c-MANTENER { --c: var(--hold); --cbg: var(--hold-bg); }
+.c-VENTA { --c: var(--sell); --cbg: var(--sell-bg); } .c-REVISAR { --c: var(--rev); --cbg: var(--rev-bg); }
+.c-SIN { --c: var(--na); --cbg: var(--rev-bg); }
+/* Paneles */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+svg text { fill: var(--muted); font-family: var(--f-num); font-size: 11px; }
+svg .lbl { fill: var(--ink); font-family: var(--f-ui); font-size: 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+td.r, th.r { text-align: right; }
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filters input { flex: 1 1 220px; }
+.filters label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tabla th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+#tabla th[aria-sort="ascending"]::after { content: " ▲"; } #tabla th[aria-sort="descending"]::after { content: " ▼"; }
+#tabla tbody tr { cursor: pointer; }
+#tabla tbody tr:hover td { background: var(--accent-soft); }
+.tk { font-family: var(--f-num); font-weight: 500; }
+.nm { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px;
+  color: var(--c); background: var(--cbg); }
+.neg { color: var(--sell); } .pos { color: var(--buy); }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-family: var(--f-num);
+  font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.q1 { background: var(--buy-bg); color: var(--buy); font-weight: 600; } .q5 { background: var(--sell-bg); color: var(--sell); }
+tr.detail td { white-space: normal; background: var(--bg); color: var(--muted); font-size: 12.5px; }
+.tablewrap { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prereg { max-width: 100%; }
+.prereg h3 { font-size: 14px; margin: 18px 0 6px; color: var(--accent); }
+.prereg p, .prereg li { max-width: 92ch; color: var(--ink); }
+.prereg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.prereg code { font-family: var(--f-num); font-size: 12px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+table.md { margin: 6px 0; width: auto; } table.md td, table.md th { white-space: normal; }
+.foot { font-size: 12px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count:last-child { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); }
+.tabbtn { font-family: var(--f-num); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); text-decoration: none; background: var(--surface); }
+.tabbtn[aria-current="page"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.tabpanel { display: grid; gap: 20px; } .tabpanel[hidden] { display: none !important; }
+.chart-esc { max-width: 680px; }
+.tabhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
+.co { font-size: 26px; margin: 2px 0 0; } .co .tk { color: var(--muted); font-size: 18px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 18px; } .kpis div { display: grid; gap: 2px; }
+.kpis span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpis b { font-size: 20px; font-weight: 500; }
+.panel h3 { font-size: 15px; margin: 0 0 10px; } .panel ul { padding-left: 18px; margin: 0; display: grid; gap: 6px; }
+td.tesis { white-space: normal; min-width: 260px; color: var(--muted); font-size: 12.5px; }
+details.research summary { cursor: pointer; font-weight: 600; }
+details.research h3 { font-size: 14px; margin: 16px 0 6px; color: var(--accent); }
+details.research h4 { font-size: 13px; margin: 12px 0 4px; }
+details.research p, details.research li { max-width: 95ch; font-size: 13px; }
+.funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.funnel div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.funnel b { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--accent); }
+.funnel span { font-size: 12px; color: var(--muted); }
+.callout { border-left: 4px solid var(--hold); background: var(--hold-bg); border-radius: 10px; padding: 12px 16px; }
+.callout p { margin: 0; max-width: 90ch; }
+a.tk { color: var(--accent); font-family: var(--f-num); }
+@media (max-width: 760px) { .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel.v2 { border-color: var(--accent); }</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Expectations Investing · versión 2 · 10-12-2026</div>
+    <h1>Viavi Solutions (VIAV)</h1>
+    <p class="lede">Ficha del método completo (versión 2) de una compañía de óptica y redes para IA. Rf 5,01%.</p>
+  </header>
+  
+  <section class="tabpanel" id="viav" data-tab="VIAV" >
+    <header class="tabhead">
+      <div><div class="eyebrow">FCF · flujo libre · datos al 2026-12-10</div>
+        <h2 class="co">Viavi Solutions <span class="tk">VIAV</span></h2></div>
+      <div class="kpis">
+        <div><span>Precio</span><b class="num">31,84</b></div>
+        <div><span>Valor esperado</span><b class="num">12,99</b></div>
+        <div><span>Upside esperado</span><b class="num neg">-59%</b></div>
+        <div><span>Precio de entrada</span><b class="num">10,82</b></div>
+        <div><span>Veredicto</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+    </header>
+    <div class="two">
+      <div class="panel"><h3>1 · Qué descuenta el precio</h3><ul><li>Con datos normalizados, el precio descuenta un crecimiento de ventas de <b>25,7%</b> anual por 10 años con margen constante.</li><li>Con la trayectoria del escenario base, el precio exige <b>más de 40 años</b> de ventaja competitiva (MIFP: años de crecimiento con retornos sobre el costo de capital).</li><li>El valor sin crecimiento explica el <b>20%</b> del precio.</li><li>Históricamente, el <b>2%</b> de las compañías de tamaño y crecimiento previo similares lograron al menos ese crecimiento (base rate, n = 436).</li></ul>
+        <p class="note">WACC 11,2%. </p></div>
+      <div class="panel"><h3>Normalización</h3><p class="note" style="margin-top:0">EBIT TTM GAAP 228,0 M → normalizado 228,0 M (margen 13,5% sobre ventas de 1,7 mil M)</p>
+        <div class="scroll"><table><thead><tr><th class="r">USD M</th><th>Ajuste</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">TTM al 1T FY27 (3-oct-2026): ventas US$1.689 M, EBIT GAAP limpio ~US$228 M (13,5%; sin reintegro de aranceles y con earn-outs). 1T: +57% (~+39% orgánico), margen bruto 61%, EBIT limpio 17,9%. Guía 2T US$505-515 M; consenso FY27 US$2.041 M. Margen EBIT GAAP FY21-26 entre 2% y 14%. Spirent HSE/CE (US$399 M) aporta ~11% de las ventas. Deuda: bonos 2029 US$400 M + earn-outs US$93 M; los convertibles (US$250 M a US$13,79) están en el dinero: se cuentan como ~10 M de acciones (266 + 10 = 276 M). Caja US$535 M; recompra de US$500 M.</p></div>
+    </div>
+    
+    <div class="panel v2"><h3>Versión 2 · período de ventaja e intangibles</h3>
+      <div class="kpis" style="margin-bottom:12px">
+        <div><span>Años que exige el precio (MIFP)</span><b class="num">más de 40 años</b></div>
+        <div><span>Años que justifica la regla (CAP)</span><b class="num">10</b></div>
+        <div><span>Valor esperado v2</span><b class="num">13,89</b></div>
+        <div><span>Upside v1 → v2</span><b class="num">-59% → -56%</b></div>
+        <div><span>Veredicto v2</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Valor v1 (10 años)</th><th class="r">Años v2</th>
+        <th class="r">Valor v2</th><th class="r">vs precio</th></tr></thead><tbody><tr><td>Bajista</td><td class="r num">5,93</td><td class="r num">10</td><td class="r num">6,20</td><td class="r num neg">-81%</td></tr><tr><td>Base</td><td class="r num">13,24</td><td class="r num">10</td><td class="r num">13,85</td><td class="r num neg">-57%</td></tr><tr><td>Alcista</td><td class="r num">19,54</td><td class="r num">15</td><td class="r num">21,67</td><td class="r num neg">-32%</td></tr></tbody></table></div>
+      <p class="note">CAP: ROIC mediano 6%: no alcanza 20% sostenido. Intangibles: I+D 17,3% y SG&amp;A capitalizable 9,3% de las ventas. Reglas en
+        PREREGISTRO_V2.md: bajista 10 años, base CAP, alcista CAP + 5.</p></div>
+    <div class="panel"><h3>3 · Escenarios (borrador para el analista)</h3>
+      <div class="scroll"><table class="esc"><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">g año 1</th>
+        <th class="r">g año 10</th><th class="r">Margen EBIT objetivo</th><th class="r">Valor</th>
+        <th class="r">vs precio</th><th>Tesis</th></tr></thead><tbody><tr><td><b>Bajista</b></td><td class="r num">25%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">11,0% en 3 años</td><td class="r num">5,93</td><td class="r num neg">-81%</td><td class="tesis">Se frena el gasto en pruebas de óptica para IA y vuelve el ciclo débil de telecom: EBIT de 11%.</td></tr><tr><td><b>Base</b></td><td class="r num">50%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">18,0% en 3 años</td><td class="r num">13,24</td><td class="r num neg">-58%</td><td class="tesis">Consenso FY27 (~US$2.000 M) y crecimiento con las pruebas de 1.6T/3.2T y defensa: EBIT de 18%.</td></tr><tr><td><b>Alcista</b></td><td class="r num">25%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">22,0% en 3 años</td><td class="r num">19,54</td><td class="r num neg">-39%</td><td class="tesis">Pruebas de producción de óptica en volumen y recuperación de telecom: EBIT de 22%.</td></tr></tbody></table></div>
+      <div class="chart-esc"><svg viewBox="0 0 520 160" width="100%" role="img" aria-label="Valor por escenario contra precio"><text class="lbl" x="82" y="25" text-anchor="end">Bajista · 25%</text><rect x="90" y="12" width="55.1" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="151.1" y="26" style="fill:var(--ink)">5,93</text><text class="lbl" x="82" y="59" text-anchor="end">Base · 50%</text><rect x="90" y="46" width="122.9" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="218.9" y="60" style="fill:var(--ink)">13,24</text><text class="lbl" x="82" y="93" text-anchor="end">Alcista · 25%</text><rect x="90" y="80" width="181.5" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="277.5" y="94" style="fill:var(--ink)">19,54</text><text class="lbl" x="82" y="127" text-anchor="end">Esperado</text><rect x="90" y="114" width="120.6" height="20" rx="3" fill="var(--accent)" opacity=".85"/><text x="216.6" y="128" style="fill:var(--ink)">12,99</text><line x1="385.7" x2="385.7" y1="2" y2="144" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="385.7" y="157" text-anchor="middle" style="fill:var(--ink)">precio 31,84</text><line x1="190.5" x2="190.5" y1="2" y2="144" stroke="var(--hold)" stroke-dasharray="2 3"/></svg></div>
+      <p class="note">Línea negra: precio actual. Línea punteada amarilla: precio de entrada con margen de seguridad de
+        20%. Los supuestos se editan en la hoja VIAV del Excel.</p></div>
+    <div class="two">
+      <div class="panel"><h3>2 · Turbina de value triggers</h3><svg viewBox="0 0 520 128" width="100%" role="img" aria-label="Turbina de value triggers"><line x1="365.0" x2="365.0" y1="0" y2="128" stroke="var(--muted)"/><text class="lbl" x="200" y="20" text-anchor="end">Ventas +1 pp por año</text><rect x="365.0" y="8" width="91.2" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="462.2" y="21" text-anchor="start" style="fill:var(--ink)">+6,4%</text><text class="lbl" x="200" y="50" text-anchor="end">Margen EBIT +1 pp</text><rect x="365.0" y="38" width="83.6" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="454.6" y="51" text-anchor="start" style="fill:var(--ink)">+5,8%</text><text class="lbl" x="200" y="80" text-anchor="end">Costo de capital −0,5 pp</text><rect x="365.0" y="68" width="76.7" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="447.7" y="81" text-anchor="start" style="fill:var(--ink)">+5,4%</text><text class="lbl" x="200" y="110" text-anchor="end">Inversión incremental +10 pp</text><rect x="324.5" y="98" width="40.5" height="18" rx="3" fill="var(--sell)" opacity=".8"/><text x="318.5" y="111" text-anchor="end" style="fill:var(--ink)">-2,8%</text></svg>
+        <p class="note">Cambio del valor por acción del escenario base ante cada shock. Muestra qué variable importa.</p></div>
+      <div class="panel"><h3>2 · Análisis competitivo (borrador)</h3><ul><li>Equipos de prueba de redes y de óptica (laboratorio y producción); filtros ópticos (OSP) con posición fuerte.</li><li>Competidores: Keysight, EXFO, Anritsu. Ciclo atado al gasto de telecom y de los fabricantes de óptica.</li><li>Márgenes GAAP históricos de 2-14%.</li></ul>
+        <h3 style="margin-top:14px">Qué vigilar</h3><ul><li>2T FY27 vs guía de US$505-515 M.</li><li>Crecimiento orgánico sin Spirent y margen bruto.</li><li>Recompra de US$500 M.</li></ul></div>
+    </div>
+    <details class="panel research"><summary>Investigación completa con fuentes (research_VIAV.md)</summary><p>Fecha de corte: 10-dic-2026. Moneda: USD. Año fiscal: cierra el sábado más cercano al 30 de junio (FY26 = 29-jun-2025 a 27-jun-2026; 1T FY27 = 28-jun-2026 a 3-oct-2026; 2T FY27 termina el 2-ene-2027). Convención: <b>[H]</b> = hecho con fuente y fecha; <b>[H-gerencia]</b> = dicho o guiado por la gerencia; <b>[I]</b> = inferencia o estimación propia. Fuentes principales: 10-Q del 1T FY27 (presentado el 5-nov-2026), 8-K del 4-nov-2026 (EX-99.1, resultados del 1T FY27), 8-K del 5-ago-2026 (resultados del 4T FY26), 8-K del 21-may-2026 (emisión de acciones), XBRL de la SEC (CIK 0000912093, 10-dic-2026), TradingView y Yahoo Finance (10-dic-2026). Lista al final.</p>
+<p>---</p>
+<h3>0. Resumen para el modelo</h3>
+<ul><li><b>1T FY27 (al 3-oct-2026, reportado el 4-nov-2026):</b> ventas de US$469,3 M (+56,9%; ~+39% orgánico sin Spirent [I]), margen bruto GAAP de 61,2%, EBIT GAAP de US$81,7 M (17,4%), SBC de US$15,9 M, FCF de US$92,7 M [H].</li><li><b>Guía 2T FY27:</b> ventas de US$505-515 M (+38% interanual [I]) y EPS no-GAAP de US$0,50-0,52; crecimiento secuencial durante todo FY27 [H-gerencia].</li><li><b>Consenso FY27:</b> ventas ~US$2.041 M (+34%) y EPS no-GAAP ~US$2,03; FY28: EPS ~US$2,39 [H, TradingView y Zacks].</li><li><b>Historia:</b> margen EBIT GAAP de 2-14% en FY21-FY26 (FY26: 6,9%); el 17,4% del 1T FY27 es un máximo [H].</li><li><b>Balance:</b> deuda nominal US$650 M (US$250 M convertibles 2031 muy en el dinero + US$400 M bonos 2029), caja US$535 M, contraprestación contingente US$93 M; 245,9 M de acciones (+~10 M de dilución neta por el convertible a US$31,8 [I]) [H].</li><li><b>Precio:</b> US$31,8 (de US$18 hace un año a US$51-60 en mayo-2026; -47% desde el máximo); objetivo promedio US$56 [H].</li><li><b>Lectura [I]:</b> a US$31,8 (EV ~US$8.000 M, ~4x ventas de FY27) el precio descuenta ~20% anual de crecimiento por 10 años con 18% de margen EBIT GAAP; los escenarios razonables valen US$6-21 por acción con la convención del proyecto.</li></ul>
+<p>---</p>
+<h3>1. Último trimestre reportado: 1T FY27 (3-oct-2026)</h3>
+<p>Fuente: 10-Q y 8-K EX-99.1 del 4/5-nov-2026 [H].</p>
+<div class="scroll"><table class="md"><thead><tr><th>Concepto (USD M)</th><th>1T FY27</th><th>4T FY26</th><th>1T FY26</th><th>Var. interanual</th></tr></thead><tbody><tr><td>Ventas</td><td>469,3</td><td>443,1</td><td>299,1</td><td>+56,9%</td></tr><tr><td>Network and Service Enablement (NSE)</td><td>376,1</td><td>353,9</td><td>216,0</td><td>+74,1%</td></tr><tr><td>Optical Security and Performance Products (OSP)</td><td>93,2</td><td>89,2</td><td>83,1</td><td>+12,2%</td></tr><tr><td>Margen bruto GAAP / no-GAAP</td><td>61,2% / 64,4%</td><td>59,1% / 62,3%</td><td>56,5% / 60,1%</td><td>+4,7 pp</td></tr><tr><td>EBIT GAAP</td><td>81,7 (17,4%)</td><td>61,3 (13,8%)</td><td>7,6 (2,5%)</td><td></td></tr><tr><td>EBIT no-GAAP</td><td>136,1 (29,0%)</td><td>106,4 (24,0%)</td><td>48,7 (16,3%)</td><td></td></tr><tr><td>SBC (+ cargas sociales sobre SBC)</td><td>15,9 (+5,7)</td><td>14,2</td><td>13,4 (+1,6)</td><td></td></tr><tr><td>Utilidad neta GAAP / EPS diluido</td><td>76,0 / 0,29</td><td>32,7 / 0,13</td><td>-21,4 / -0,10</td><td></td></tr><tr><td>EPS no-GAAP</td><td>0,47</td><td>0,34</td><td>0,15</td><td></td></tr><tr><td>Flujo operativo</td><td>104,7</td><td></td><td>31,0</td><td></td></tr><tr><td>Capex</td><td>12,0</td><td></td><td>8,5</td><td></td></tr><tr><td><b>FCF</b></td><td><b>92,7</b></td><td></td><td>22,5</td><td></td></tr></tbody></table></div>
+<ul><li>Spirent HSE/CE aportó US$52,7 M de ventas en el 1T FY27 (US$39,0 M productos, US$13,7 M servicios) [H]. Crecimiento orgánico aproximado: (469,3 − 52,7) / 299,1 = <b>+39%</b> [I].</li><li>El aumento se explica por demanda de equipos de laboratorio, producción y campo para el ecosistema de data centers, por Spirent y por aeroespacial y defensa [H-gerencia, 10-Q].</li><li>Geografía: EE.UU. 38,1%, Gran China 17,1%, resto de Asia-Pacífico 17,6%, EMEA 21,4% [H].</li></ul>
+<p><b>Ítems no recurrentes o no operativos dentro del EBIT GAAP del 1T FY27</b> [H, conciliación del 10-Q]:</p>
+<div class="scroll"><table class="md"><thead><tr><th>Ítem (USD M)</th><th>1T FY27</th><th>FY26</th></tr></thead><tbody><tr><td>Amortización de intangibles adquiridos</td><td>20,1 (12,7 en costo + 7,4 en gasto)</td><td>67,9</td></tr><tr><td>Cambio de valor razonable de contraprestación contingente (earn-outs)</td><td>12,4</td><td>33,0</td></tr><tr><td>Costos de adquisición e integración</td><td>0,2</td><td>12,6</td></tr><tr><td>Reestructuración</td><td>-0,8</td><td>15,9</td></tr><tr><td>Otros cargos</td><td>0,9</td><td>n.d.</td></tr><tr><td>Reintegro de aranceles IEEPA (beneficio en el margen bruto)</td><td><b>-10,2</b> (suma al EBIT)</td><td></td></tr><tr><td>Cargas sociales sobre SBC (Viavi las excluye desde el 4T FY26; para el modelo son gasto)</td><td>5,7</td><td></td></tr></tbody></table></div>
+<ul><li>EBIT GAAP "limpio" del 1T FY27: 81,7 + 12,4 + 0,2 − 0,8 + 0,9 − 10,2 = <b>US$84,2 M (17,9%)</b> [I]. Mantengo la amortización (4,3% de las ventas; cae a ~US$65-70 M por año en FY28-30 según el 10-Q).</li><li><b>TTM</b> (FY26 − 1T FY26 + 1T FY27) [I]: ventas US$1.688,5 M; EBIT GAAP US$179,2 M (10,6%); EBIT limpio ~US$228 M (13,5%) sumando reestructuración (~15), earn-outs (~34,5) y costos de adquisición (~8,9) y restando el reintegro de aranceles (10,2).</li><li>Tasa impositiva: 13,8% en el 1T FY27 (11,9 / 86,3); la tasa no-GAAP implícita es ~9% (créditos, pérdidas fiscales y mezcla internacional) [I].</li></ul>
+<h3>2. Guía, metas y consenso</h3>
+<ul><li><b>2T FY27 (al 2-ene-2027):</b> ventas de US$505-515 M (vs US$369,3 M del 2T FY26: +38% [I]); EPS no-GAAP de US$0,50-0,52; margen operativo no-GAAP de ~29,3% ± 0,3 pp [H-gerencia, 8-K 4-nov-2026; margen según Zacks]. La guía previa del 1T (US$450-460 M) fue superada con US$469,3 M [H].</li><li>La gerencia espera <b>crecimiento secuencial durante todo FY27</b> [H-gerencia]. Los data centers explicarían ~40% del crecimiento esperado de NSE y aeroespacial y defensa ~1/3 [H-gerencia, llamada del 4-nov-2026, Zacks]. La transición a 1,6T recién empieza; los envíos de 1,6T no superarían a los de 800G antes de fines de 2027 calendario [H-gerencia]. Empezó a vender pruebas ópticas para ensamblaje y prueba de semiconductores [H-gerencia].</li><li>No encontré un modelo de largo plazo actualizado (ventas o márgenes a 3-5 años) [I].</li><li><b>Consenso:</b></li></ul>
+<div class="scroll"><table class="md"><thead><tr><th></th><th>FY27 (jun-2027)</th><th>FY28 (jun-2028)</th><th>Fuente</th></tr></thead><tbody><tr><td>Ventas</td><td>US$2.041 M (+34%)</td><td>~US$2.140 M (Yahoo, 6 analistas; fecha n.d.)</td><td>TradingView 10-dic-2026 [H]; Yahoo [H]</td></tr><tr><td>EPS no-GAAP</td><td>US$2,03</td><td>US$2,39</td><td>TradingView [H]; Zacks (revisión de 60 días, nov-2026) [H]</td></tr><tr><td>2T FY27</td><td>ventas US$508,5 M, EPS US$0,51</td><td></td><td>TradingView [H]</td></tr></tbody></table></div>
+<ul><li>Hay cifras viejas de Zacks (FY27 US$1.874 M / EPS 1,22) que no reflejan la suba de guía [H]; no usarlas.</li><li>Mi lectura de la trayectoria implícita [I]: 469 + 510 + ~530 + ~550 ≈ US$2.060 M en FY27; el consenso de FY28 de ~US$2.140-2.300 M implica solo +5-12%.</li></ul>
+<h3>3. Historia de márgenes y SBC (XBRL, 10-K) [H]</h3>
+<div class="scroll"><table class="md"><thead><tr><th>FY (jun/jul)</th><th>Ventas</th><th>EBIT GAAP</th><th>Margen EBIT GAAP</th><th>SBC</th><th>SBC % ventas</th><th>Capex</th><th>Flujo operativo</th></tr></thead><tbody><tr><td>FY21</td><td>1.198,9</td><td>142,2</td><td>11,9%</td><td>48,3</td><td>4,0%</td><td>52,1</td><td>243,3</td></tr><tr><td>FY22</td><td>1.292,4</td><td>185,0</td><td>14,3%</td><td>52,3</td><td>4,0%</td><td>72,5</td><td>178,1</td></tr><tr><td>FY23</td><td>1.106,1</td><td>82,4</td><td>7,4%</td><td>51,2</td><td>4,6%</td><td>51,1</td><td>114,1</td></tr><tr><td>FY24</td><td>1.000,4</td><td>20,8</td><td>2,1%</td><td>49,4</td><td>4,9%</td><td>19,5</td><td>116,4</td></tr><tr><td>FY25</td><td>1.084,3</td><td>57,5</td><td>5,3%</td><td>53,1</td><td>4,9%</td><td>27,8</td><td>89,8</td></tr><tr><td>FY26</td><td>1.518,3</td><td>105,1</td><td>6,9%</td><td>55,4</td><td>3,6%</td><td>31,1</td><td>113,9</td></tr><tr><td>1T FY27</td><td>469,3</td><td>81,7</td><td>17,4%</td><td>15,9</td><td>3,4%</td><td>12,0</td><td>104,7</td></tr></tbody></table></div>
+<ul><li>FY26 GAAP tuvo pérdida neta de US$30,4 M por pérdidas de extinción de deuda (US$14,2 M), earn-outs (US$33,0 M), amortización de Spirent y reestructuración [H].</li><li>Margen EBIT no-GAAP: 14,3% (FY25) → 20,6% (FY26) → 29,0% (1T FY27) [H]. La brecha GAAP/no-GAAP es de ~11-14 pp (SBC, amortización, earn-outs) [I].</li><li>Capex bajo: 2-3% de las ventas; depreciación ~US$40 M por año [H]. Negocio liviano en activos fijos.</li></ul>
+<h3>4. Balance, Spirent y recompras [H, 10-Q al 3-oct-2026, salvo indicación]</h3>
+<ul><li>Caja US$526,7 M + inversiones CP US$2,1 M + caja restringida US$6,5 M = <b>US$535,3 M</b>.</li><li>Deuda nominal <b>US$650 M</b>:<ul><li>US$250 M de convertibles senior 0,625% con vencimiento el 1-mar-2031; conversión inicial US$13,79 por acción (72,5295 acciones por US$1.000); principal en efectivo y el exceso en acciones o efectivo a elección de Viavi. Son convertibles por los tenedores entre el 1-oct y el 31-dic-2026 (la acción superó 130% del precio de conversión), por eso figuran como deuda de corto plazo (US$245,1 M). Valor razonable: US$880 M.</li><li>US$400 M de bonos senior 3,75% con vencimiento 2029.</li><li>Dilución del convertible a US$31,8 [I]: 18,1 M de acciones subyacentes × (1 − 13,79/31,8) ≈ <b>10,3 M de acciones netas</b>. El EPS diluido del 1T usó 266,2 M de acciones (11,8 M por el convertible y 7,9 M por SBC) [H].</li></ul></li><li><b>Contraprestación contingente (earn-outs): US$93,0 M</b> (US$72,9 M corriente); tratarla como deuda [H; I tratamiento].</li><li>Acciones: 245,9 M al 31-oct-2026 [H, portada del 10-Q].</li><li><b>Spirent (HSE y channel emulation):</b> comprado a Keysight el 16-oct-2025 por US$399,3 M de caja (Keysight debía desprenderse de esos negocios para cerrar su compra de Spirent) [H]. Intangibles de US$314,2 M (relaciones con clientes 162,3 a 9 años; tecnología 134,8 a 5 años) y plusvalía de US$111,5 M [H].<ul><li>Efecto en ventas: US$52,7 M en el 1T FY27 (~US$210 M anualizados, ~11% de las ventas) [H; I anualización]. Suma ~US$11,6 M por trimestre de I+D y US$7,1 M de SG&amp;A [H].</li><li>Efecto en deuda: se financió con un préstamo Term Loan B de US$600 M (16-oct-2025), <b>prepagado en su totalidad durante FY26</b> (pérdida de US$14,2 M) [H, 10-Q]. El repago se financió en parte con la emisión de 12,78 M de acciones a US$45 (19/20-may-2026; US$557,2 M netos) [H, 8-K 21-may-2026]. Nota: ese 8-K describe el préstamo como "de 7 años por US$450 M de marzo de 2025", distinto del 10-Q; tomo el 10-Q como referencia [I].</li></ul></li><li><b>Recompras:</b> 3,9 M de acciones por US$150,0 M en el 1T FY27 (quedan US$18,4 M del plan de 2022) y <b>nuevo programa de US$500 M</b> aprobado el 1-nov-2026 [H]. Neto en 12 meses: +12,8 M de acciones emitidas en mayo y −3,9 M recompradas [I].</li></ul>
+<h3>5. Clientes, IA/data centers y competencia</h3>
+<ul><li><b>NSE (80% de las ventas):</b> pruebas de laboratorio y producción (Ethernet de alta velocidad 800G/1,6T con Spirent, pruebas de óptica y transceptores en fabricación), instrumentos de campo (fibra, cable, 5G), pruebas de seguridad de red, emulación de canales inalámbricos, y PNT/timing resiliente y pruebas para aeroespacial y defensa (Jackson Labs, Inertial Labs) [H, 10-Q]. El ejército de EE.UU. eligió su sistema T/Rx para pruebas electromagnéticas de drones y anti-drones [H, Zacks 5-nov-2026].</li><li><b>OSP (20%):</b> pigmentos y filtros ópticos para anti-falsificación (billetes), filtros para sensores 3D (consumo, automotriz) y productos ópticos para gobierno e industria [H].</li><li><b>IA/data centers [I]:</b> Viavi vende "picos y palas": cada generación de transceptores (800G → 1,6T → 3,2T) y cada nueva línea de producción de módulos requiere equipos de prueba; sus clientes son fabricantes de módulos y chips (Coherent, Lumentum, InnoLight, Eoptolink, Broadcom, Marvell) y hiperescaladores. El riesgo es que la demanda de prueba es más cíclica que la de módulos (se compra en las rampas y se frena en la digestión).</li><li><b>Competencia [I]:</b> Keysight (líder en prueba de alta velocidad; vendió a Viavi los negocios de Spirent por exigencia antimonopolio), EXFO (fibra y óptica), Anritsu, Rohde &amp; Schwarz, Teledyne LeCroy y Tektronix; en Asia, competidores locales de menor precio (el 10-Q menciona presión de competidores asiáticos [H]).</li></ul>
+<h3>6. Precio, por qué se movió y precio objetivo</h3>
+<ul><li>Cierre del 10-dic-2026: <b>US$31,79</b> (Yahoo; TradingView US$31,91) [H]. Capitalización ~US$7.850 M; EV ~US$8.000 M (TradingView) [H].</li><li>Trayectoria [H, Yahoo]: US$18,0 (8-dic-2025) → US$34,6 (fines de marzo) → US$51,2 (mayo; emisión a US$45 el 19-may) → US$37-39 (agosto; -12% el 18-ago) → US$47,1 (2-oct) → US$26,3 (5-nov) → US$33,0 (11-nov) → US$31,8 (10-dic). Rango de 52 semanas: US$16,91-60,43.</li><li>Motivos [I con apoyo H]: la suba de 2026 siguió a la tesis de prueba para data centers y A&amp;D y a guías elevadas; las caídas de octubre-noviembre coinciden con la venta sectorial de óptica para IA (Ciena perdió lo mismo en el período) y no con malas noticias propias: el 1T FY27 superó la guía y elevó el 2T [H]. En agosto UBS bajó su objetivo de US$60 a US$44 tras la guía del 1T [H, MarketBeat 6-ago-2026].</li><li><b>Precio objetivo promedio:</b> <b>US$56</b> (alto 67, bajo 33; recomendación 1,28 en escala 1 = compra fuerte) [H, TradingView 10-dic-2026]. Otras fuentes: US$42-61 según la fecha (MarketBeat US$42,9-49,9; WallStreetZen US$56,8; Stockopedia US$61,4) [H].</li><li>Múltiplos [I]: ~15,7x el EPS no-GAAP de FY27 (US$2,03) y ~13x el de FY28; ~3,9x ventas de FY27. En GAAP (EBIT limpio del 1T anualizado ~US$340 M) ≈ 24x EV/EBIT.</li></ul>
+<h3>7. Implicancias para escenarios [I]</h3>
+<p>Base del modelo: ventas TTM US$1.688,5 M; EBIT GAAP limpio TTM ~US$228 M (13,5%); deuda US$743 M (650 + 93 de earn-outs); caja US$535,3 M; 264 M de acciones (245,9 + 10,3 del convertible + 7,9 de SBC); beta 5 años 1,30 (TradingView); Rf 5,01% ⇒ WACC ~11,0%.</p>
+<p><b>Tasa de inversión incremental:</b> capex 2-3% de las ventas apenas sobre la depreciación; capital de trabajo operativo de ~15-20% de las ventas (inventario y cuentas por cobrar). La serie de 5 años no sirve (ventas FY21 → FY26 casi planas hasta Spirent; M&amp;A fuera). Uso <b>15%</b> base, 20% bajista (inventario en la caída), 12% alcista.</p>
+<p><b>Tasa impositiva:</b> 16% de largo plazo (hoy ~9-14% por créditos y pérdidas fiscales; converge hacia el mínimo global de 15% y la tasa de EE.UU.).</p>
+<p><b>Margen EBIT GAAP de largo plazo (después de SBC y cargas sociales, con amortización decreciente):</b> base <b>18%</b> (el 1T FY27 limpio dio 17,9% con volumen récord; la amortización baja ~1,5 pp hacia FY31); bajista 11% (vuelve al rango de FY21-FY22 cuando terminan las rampas); alcista 22% (escala de Spirent y A&amp;D sostenida).</p>
+<div class="scroll"><table class="md"><thead><tr><th></th><th>Bajista (25%)</th><th><b>Base (50%)</b></th><th>Alcista (25%)</th></tr></thead><tbody><tr><td>Tesis</td><td>FY27 se cumple, pero en FY28 llega la digestión de equipos de prueba (los clientes ya compraron la capacidad de 800G/1,6T) y la parte de telecom/cable sigue débil</td><td>Se cumple la guía de FY27; FY28 crece como el consenso; después Viavi crece algo por encima del mercado de prueba y medición (5-6%)</td><td>Data centers (3,2T, CPO, prueba de semiconductores) y A&amp;D (drones, PNT) sostienen crecimiento de 2 dígitos hasta FY30</td></tr><tr><td>Trayectoria de crecimiento de ventas años 1-10</td><td>15, -5, 0, 3, 3, 3, 3, 3, 3, 2</td><td><b>25, 12, 7, 6, 5, 5, 4, 4, 3, 3</b></td><td>30, 18, 12, 9, 7, 6, 5, 5, 4, 4</td></tr><tr><td>Ventas año 10 (USD M)</td><td>~2.250</td><td><b>~3.390</b></td><td>~4.280</td></tr><tr><td>Margen EBIT GAAP objetivo (3 años)</td><td>11%</td><td><b>18%</b></td><td>22%</td></tr><tr><td>Inversión incremental (% de ΔVentas)</td><td>20%</td><td><b>15%</b></td><td>12%</td></tr><tr><td>Tasa impositiva</td><td>16%</td><td>16%</td><td>16%</td></tr><tr><td>Valor por acción (motor <code>ficha.calcular</code>, v1, chequeo rápido)</td><td>~6</td><td><b>~14</b></td><td>~21</td></tr><tr><td>vs precio US$31,8</td><td>-82%</td><td>-57%</td><td>-35%</td></tr></tbody></table></div>
+<ul><li>Valor esperado ≈ US$13,4 (-58%) [I]. DCF inverso: el precio exige ~20% de crecimiento constante por 10 años con 18% de margen y 15% de inversión (~17% con 22% de margen).</li><li>Año 1 de la base (+25% sobre el TTM) ≈ ventas de ~US$2.100 M en los 12 meses a sep-2027, coherente con la guía y el consenso de FY27 (el TTM incluye solo un trimestre de la aceleración).</li><li>Probabilidades 25/50/25: la visibilidad de 2 trimestres es buena, pero la historia (márgenes de 2-7% en FY23-FY26) y la ciclicidad del negocio de prueba piden un bajista relevante.</li><li>Script: <code>/tmp/claude-0/-home-user-expectation-investing/ca51f682-a392-5cbb-a11d-4845afbb7223/scratchpad/tri_scripts/val.py</code>.</li></ul>
+<h3>8. Fuentes</h3>
+<ul><li>Viavi, 10-Q del 1T FY27 (3-oct-2026), presentado el 5-nov-2026: https://www.sec.gov/Archives/edgar/data/912093/000162828026071076/viav-20261003.htm</li><li>8-K del 4-nov-2026, EX-99.1 "VIAVI Announces First Quarter Fiscal 2027 Results": https://www.sec.gov/Archives/edgar/data/912093/000162828026070170/viavq1fy278-kex991.htm</li><li>8-K del 5-ago-2026, EX-99.1 resultados del 4T FY26: https://www.sec.gov/Archives/edgar/data/912093/000162828026053381/viavq4fy268-kex991.htm</li><li>8-K del 21-may-2026 (emisión de 12,78 M de acciones a US$45): https://www.sec.gov/Archives/edgar/data/912093/000114036126022337/ef20074430_8k.htm</li><li>SEC XBRL companyfacts CIK 0000912093 (10-dic-2026).</li><li>Llamada del 1T FY27: https://zacks.com/stock/news/3024398/viav-q1-earnings-call-maps-new-data-center-test-markets ; https://www.zacks.com/stock/news/3024514/viav-q1-earnings-beat-estimates-on-data-center-a-d-strength</li><li>Consenso y objetivos: TradingView scanner (10-dic-2026); https://www.benzinga.com/quote/VIAV/earnings-forecasts ; https://finance.yahoo.com/quote/VIAV/analysis/ ; https://www.marketbeat.com/instant-alerts/ubs-group-has-lowered-expectations-for-viavi-solutions-nasdaqviav-stock-price-2026-08-06/ ; https://www.wallstreetzen.com/stocks/us/nasdaq/viav/stock-forecast ; https://www.stockopedia.com/share-prices/viavi-solutions-NSQ:VIAV/</li><li>Precios: Yahoo Finance chart API (10-dic-2026). Rf: FRED DGS10 (8-dic-2026 = 5,01%).</li></ul></details>
+  </section>
+  
+</div>

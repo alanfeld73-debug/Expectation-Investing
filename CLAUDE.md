@@ -62,6 +62,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
   `src/calidad_sobrepeso.py`: exploratorio, sobrepeso a brecha >= 20% dentro del tercio (sobrepeso.json).
 - `src/canada_screen.py` / `src/canada_pagina.py`: screen de small y micro caps canadienses (aprox. TSX SmallCap y Venture; resultados/canada/).
   `src/canada_fichas.py`: fichas v2 de BRM, CTZ, TCW, CTEK y GG (resultados/<ticker>/ y resultados/canada/fichas.html).
+- `src/opticas.py`: fichas v2 de CRDO, CIEN, AAOI, VIAV, VISN, LITE y COHR (resultados/<ticker>/ y resultados/opticas/fichas.html).
 - `src/betas.py`: beta de la industria (mediana de pares, 60 meses vs SPY, precios de Yahoo).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.

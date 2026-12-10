@@ -1,0 +1,42 @@
+{
+ "rf": 0.0501,
+ "cap": 10,
+ "motivo_cap": "ROIC mediano -17%: no alcanza 20% sostenido",
+ "k_rd": 0.20925597476174354,
+ "k_sga": 0.04133640822220691,
+ "roic": -0.16855842075476432,
+ "v1": {
+  "valor": 56.07083160319731,
+  "upside": -0.37434912292794786,
+  "veredicto": "SEGUIMIENTO"
+ },
+ "v2": {
+  "valor": 60.338064225426955,
+  "upside": -0.3267343871298042,
+  "veredicto": "SEGUIMIENTO",
+  "mifp": Infinity,
+  "escenarios": [
+   {
+    "nombre": "Bajista",
+    "prob": 0.3,
+    "cap": 10,
+    "valor": 21.766481094977514,
+    "upside": -0.7571247367219648
+   },
+   {
+    "nombre": "Base",
+    "prob": 0.45,
+    "cap": 10,
+    "valor": 59.8997870100714,
+    "upside": -0.33162478230226067
+   },
+   {
+    "nombre": "Alcista",
+    "prob": 0.25,
+    "cap": 15,
+    "valor": 107.41286296960628,
+    "upside": 0.19853674369121044
+   }
+  ]
+ }
+}

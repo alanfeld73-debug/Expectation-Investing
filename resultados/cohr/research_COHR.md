@@ -240,3 +240,67 @@ por eso sugiero **trayectorias explícitas** (`Escenario.trayectoria`).
 - Investor Day 2025 (metas de 42% / 24%): https://www.tipranks.com/news/the-fly/coherent-sees-long-term-revenue-cagr-10-15-thefly ; https://quartr.com/events/coherent-corp-cohr-investor-day-2025_33bmfC7R
 - Competencia y CPO: https://counterpointresearch.com/en/insights/fcc-china-ban-ai-component ; https://www.yolegroup.com/product/report/optical-transceivers-for-datacom-and-telecom-2026/ ; https://photoncap.net/p/chinese-optical-modules-own-7-of ; https://wccftech.com/nvidia-optics-partners-crush-cpo-delay-rumors-with-coherents-scale-out-revenue-starting-late-2026/ ; https://newsletter.semianalysis.com/p/co-packaged-optics-cpo-book-scaling
 - No se pudieron abrir con WebFetch (dominios no habilitados en esta sesión): nasdaq.com, chartmill.com. Lo citado de terceros viene de los resúmenes de búsqueda; las cifras de la compañía vienen de los documentos de la SEC.
+
+---
+
+## Anexo 10-dic-2026
+
+Solo lo nuevo desde el corte del 1-dic-2026. Fuentes: TradingView (`data/tv_lite_cohr_2026-12-10.json`, 10-dic-2026), 8-K del 7-dic-2026, submissions de la SEC,
+S-4 de Marvell (1-dic-2026), DGS10 y resúmenes de búsqueda. Mismas marcas: **[H]**, **[H-gerencia]**, **[I]**.
+
+### A1. Precio: de US$270 a US$244
+
+| Fecha | Precio | Fuente |
+|---|---|---|
+| 1-dic-2026 | US$270,07 | [H] TradingView (corte anterior) |
+| 3-dic-2026 | ~US$270 | [H] Longbridge, vía búsqueda |
+| 4-dic-2026 | ~US$244 (-9,5% en el día, después de subir ~21% en las cuatro ruedas previas) | [H] Kalkine, vía búsqueda |
+| 8-dic-2026 | ~US$230,50 (-3,5%; -13,3% en la semana) | [H] GuruFocus, vía búsqueda (Kalkine da US$238,78 de cierre y US$230,50 de premarket el 9-dic) |
+| **10-dic-2026** | **US$244,78** (+1,7% en el día; -7,4% en la semana; +13,9% en el mes; -19,3% en 3 meses; +30% en el año) | [H] TradingView |
+
+- **Causa**: venta en todo el hardware para IA (dudas sobre si OpenAI puede financiar sus compromisos de cómputo); **no hubo noticias propias de Coherent** el 4-dic [H, resúmenes de búsqueda].
+  Zacks: -36% en 6 meses al 2-dic-2026 [H]. El sector óptico también arrastra la caída de MRVL/LITE tras su fusión (A3) [I].
+- Market cap: 244,78 x 196,96 M = **US$48.212 M**; valor empresa **US$51.093 M** (TradingView) [H].
+- **Efecto en la ficha** [I]: con US$244,78 y Rf de 5,01% (8-dic; antes 4,94%), el WACC queda en 13,27% (sin cambio material) y los escenarios valen igual: bajista ~20, **base ~79**, alcista ~138;
+  **valor esperado ~US$73 (-70% vs -73% antes)**. Crecimiento constante implícito: ~41% por 10 años con el margen actual (antes 43%). La conclusión no cambia: no hay margen de seguridad.
+  Script: `/tmp/claude-0/-home-user-expectation-investing/ca51f682-a392-5cbb-a11d-4845afbb7223/scratchpad/cohr_dcf_1210.py`.
+
+### A2. Novedades de la compañía
+
+- **8-K del 7-dic-2026** (evento del 1-dic): renuncia la contadora principal (Chief Accounting Officer y Controller), Ilaria Mocciaro, desde el 11-dic-2026; se queda como asesora hasta el 1-mar-2027.
+  La CFO, **Sherri Luther, asume además como principal accounting officer** desde el 11-dic. La compañía dice que no hubo desacuerdos sobre prácticas contables [H].
+  Lectura [I]: rotación en un puesto clave en plena rampa de capex e inventarios; vigilar el 10-Q del 2T FY27 (controles internos, cambios de estimaciones).
+- **8-K del 20-nov-2026**: resultados de la asamblea anual del 18-nov (ítem 5.07) [H]. Formularios 4 de directivos entre el 19-nov y el 4-dic y formularios 144 (ventas previstas) [H, submissions de la SEC; no revisé montos].
+- No hubo nueva guía, M&A ni anuncios de contratos en el período [H, submissions de la SEC al 10-dic-2026].
+- Próximo reporte (2T FY27): ~10-feb-2027 según TradingView [H].
+
+### A3. Novedades del sector que afectan a Coherent
+
+- **Marvell compra Lumentum** (2-nov-2026; S-4 del 1-dic-2026): solo con acciones, 4,5 MRVL por LITE, ~US$1.132 por acción al anuncio (valor empresa US$115.000 M), cierre esperado en el 1S 2028 sujeto a China [H].
+  Implicancias [I]: (1) el principal rival en láseres de InP se integra con DSP, switches y silicon photonics de Marvell, justo la integración vertical que Coherent presenta como ventaja; (2) Marvell es uno de los proveedores de DSP de los transceptores
+  de Coherent [conocimiento general, no verificado en esta revisión], lo que crea un conflicto de proveedor-competidor; (3) referencia de valuación: el plan de Lumentum en el S-4 proyecta margen operativo no-GAAP con SBC de 41-51% (FY27-FY37) vs ~20% EBIT GAAP base de Coherent,
+  porque Lumentum vende más láseres y menos transceptores armados. Ver `resultados/lite/research_LITE.md`.
+- **Participación en EML** (TrendForce 2026, vía búsqueda): Lumentum, Broadcom y Mitsubishi Electric suman ~72%; Coherent no está entre los primeros en EML (sí en transceptores y en InP de 6 pulgadas) [H].
+  Capacidad de EML + CW-DFB de la industria: ~50,7 M de unidades por mes en 2026, más del doble que en 2025 [H]. Refuerza el riesgo de sobrecapacidad en 2028 del escenario bajista [I].
+- Coherent sería el tercer proveedor de módulos ópticos de Meta (análisis citado por Longbridge, vía búsqueda) [H, no verificado].
+
+### A4. Consenso actualizado (10-dic-2026)
+
+| Fuente | Ventas FY27 | EPS no-GAAP FY27 | Ventas 2T FY27 | Precio objetivo | Recomendación |
+|---|---|---|---|---|---|
+| TradingView, 10-dic-2026 [H] | 11.211 (sin cambio) | 10,41 (sin cambio) | 2.654 (guía: 2.550-2.750) | **367,7** promedio (228-525; antes 368) | 1,26 (compra) |
+| CMB International, 6-dic-2026 [H, resumen de búsqueda] | | | | 465 (inicio con compra) | |
+| Agregador de Investing.com, 22 analistas (sin fecha) [H, resumen de búsqueda] | | | | 391 (230-465) | |
+
+- El consenso no se movió con la caída: el precio objetivo promedio implica +50% sobre US$244,78 [I]. Sigue apoyándose en múltiplos de EPS de FY28, no en flujos.
+- GuruFocus estima un "GF Value" de ~US$127 y califica la acción como muy sobrevaluada [H, resumen de búsqueda]; es otra metodología, pero coincide en dirección con la ficha.
+
+### A5. Fuentes del anexo
+
+- 8-K del 7-dic-2026: https://www.sec.gov/Archives/edgar/data/820318/000119312526489658/d196243d8k.htm ; 8-K del 20-nov-2026: https://www.sec.gov/Archives/edgar/data/820318/000119312526470356/d349041d8k.htm
+- S-4 de Marvell (1-dic-2026): https://www.sec.gov/Archives/edgar/data/1835632/000110465926133358/tm2630233-1_s4.htm
+- TradingView (API del scanner): `data/tv_lite_cohr_2026-12-10.json`; DGS10: `data/rates/DGS10.csv` (5,01% al 8-dic-2026).
+- Precio y causas (resúmenes de búsqueda): https://kalkine.com/news/technology/why-did-coherent-nysecohr-plunge-953-on-december-4-after-a-1407-jump-a-week-earlier ; https://www.gurufocus.com/news/9245893/coherent-corp-cohr-shares-fall-35-gf-value-says-still-overvalued ;
+  https://longbridge.com/en/dolphin/post/45693525 ; https://www.zacks.com/stock/news/3038912/cohr-stock-down-36-in-6-months-is-the-buying-opportunity-intact ; https://www.benzinga.com/quote/COHR/price-targets ; https://au.investing.com/equities/coherent-consensus-estimates
+- EML: https://udn.com/news/story/7240/9544010 (TrendForce).
+- No se pudo abrir kalkine.com con WebFetch (dominio no habilitado); lo citado viene del resumen de búsqueda.

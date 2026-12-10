@@ -1,0 +1,42 @@
+{
+ "rf": 0.0501,
+ "cap": 10,
+ "motivo_cap": "ROIC mediano 0%: no alcanza 20% sostenido",
+ "k_rd": 0.14676951749844688,
+ "k_sga": 0.07725201905156347,
+ "roic": 0.000782218206603873,
+ "v1": {
+  "valor": 4.974365666931099,
+  "upside": 0.22370619112696155,
+  "veredicto": "COMPRA"
+ },
+ "v2": {
+  "valor": 5.103589198902823,
+  "upside": 0.2554954978850732,
+  "veredicto": "COMPRA",
+  "mifp": 0.0,
+  "escenarios": [
+   {
+    "nombre": "Bajista",
+    "prob": 0.3,
+    "cap": 10,
+    "valor": 3.2613012072676546,
+    "upside": -0.1977118801309583
+   },
+   {
+    "nombre": "Base",
+    "prob": 0.5,
+    "cap": 10,
+    "valor": 5.1627205540014565,
+    "upside": 0.27004195670392517
+   },
+   {
+    "nombre": "Alcista",
+    "prob": 0.2,
+    "cap": 15,
+    "valor": 7.71919279860899,
+    "upside": 0.89894041786199
+   }
+  ]
+ }
+}
