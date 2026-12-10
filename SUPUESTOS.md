@@ -176,3 +176,10 @@ todo cambio a ellos se anota acá.
 - Inversión incremental 0% (base), +5% bajista, −5% alcista: cobros anticipados financian el capital de trabajo. Tasa 25%. CAP 10 (40-F, sin historia en la SEC).
 - Escenarios: márgenes 16% / 22% / 27% (metas de la gerencia ~20-25% EBIT IFRS); crecimiento 9%->3% / 12%->4% / 15%->6%.
 - Resultado: valor esperado US$28,4 (−17%), SEGUIMIENTO. El precio requiere ~27% de margen en el base.
+
+## 2026-12-10 — Cadena de valor de la IA (src/cadena_ia.py)
+- Universo: la lámina del usuario (10 eslabones, ~70 tickers). SK Hynix y Samsung desde la bolsa de Corea (KRW); Anthropic/OpenAI no cotizan.
+- Modelo: el del screen del S&P 500 (screen_sp500.construir) con precios de hoy, con dos cambios solo para este ejercicio:
+  1) Año 1 = consenso del próximo ejercicio / TTM − 1 cuando el TTM ya superó al último ejercicio (el screen usaba consenso / último ejercicio y contaba dos veces el crecimiento ya ocurrido).
+  2) Normalización de las marcadas [revisar] por hipercrecimiento: margen EBIT que converge en 3 años a la mitad entre el actual y la mediana de 10 ejercicios de la SEC.
+- Prioridad: ficha v2 (valor de la ficha / precio de hoy) > screen. Excluidas por no confiables: SKHY y SMSN (memoria en el pico sin historia para normalizar) y SMCI (EV/EBIT ~3x por riesgo contable).

@@ -63,6 +63,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
 - `src/canada_screen.py` / `src/canada_pagina.py`: screen de small y micro caps canadienses (aprox. TSX SmallCap y Venture; resultados/canada/).
   `src/canada_fichas.py`: fichas v2 de BRM, CTZ, TCW, CTEK y GG (resultados/<ticker>/ y resultados/canada/fichas.html).
 - `src/opticas.py`: fichas v2 de CRDO, CIEN, AAOI, VIAV, VISN, LITE, COHR y MU (resultados/<ticker>/ y resultados/opticas/fichas.html).
+- `src/cadena_ia.py`: cadena de valor de la IA (lámina de CEDEARs, 10 eslabones): brecha del screen normalizada o de la ficha v2 (resultados/cadena_ia/).
 - `src/betas.py`: beta de la industria (mediana de pares, 60 meses vs SPY, precios de Yahoo).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).
 - `SUPUESTOS.md`: registro de supuestos y cambios con fecha y motivo.
