@@ -1,0 +1,225 @@
+<title>Chewy v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: encabezado con veredicto, fila de conteos que filtran, quintiles + sectores, tabla completa. */
+:root {
+  --bg: #f6f7fa; --surface: #ffffff; --ink: #141a2a; --muted: #5b6478; --line: #dfe3ec;
+  --accent: #1f3864; --accent-soft: #e6ebf5;
+  --buy: #1d7a46; --buy-bg: #dff3e6; --hold: #8a5a00; --hold-bg: #fbefd2;
+  --sell: #b0263a; --sell-bg: #fbe3e6; --rev: #4d5566; --rev-bg: #e8eaef; --na: #8a90a0;
+  --f-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 75ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-family: var(--f-num); font-weight: 500; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* Conteos */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.count { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: left;
+  cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-left: 4px solid var(--c); }
+.count:hover { border-color: var(--c); }
+.count[aria-pressed="true"] { background: var(--cbg); border-color: var(--c); }
+.count .n { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--c); }
+.count .l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.count .d { font-size: 12px; color: var(--muted); }
+.c-COMPRA { --c: var(--buy); --cbg: var(--buy-bg); } .c-MANTENER { --c: var(--hold); --cbg: var(--hold-bg); }
+.c-VENTA { --c: var(--sell); --cbg: var(--sell-bg); } .c-REVISAR { --c: var(--rev); --cbg: var(--rev-bg); }
+.c-SIN { --c: var(--na); --cbg: var(--rev-bg); }
+/* Paneles */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+svg text { fill: var(--muted); font-family: var(--f-num); font-size: 11px; }
+svg .lbl { fill: var(--ink); font-family: var(--f-ui); font-size: 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+td.r, th.r { text-align: right; }
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filters input { flex: 1 1 220px; }
+.filters label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tabla th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+#tabla th[aria-sort="ascending"]::after { content: " ▲"; } #tabla th[aria-sort="descending"]::after { content: " ▼"; }
+#tabla tbody tr { cursor: pointer; }
+#tabla tbody tr:hover td { background: var(--accent-soft); }
+.tk { font-family: var(--f-num); font-weight: 500; }
+.nm { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px;
+  color: var(--c); background: var(--cbg); }
+.neg { color: var(--sell); } .pos { color: var(--buy); }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-family: var(--f-num);
+  font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.q1 { background: var(--buy-bg); color: var(--buy); font-weight: 600; } .q5 { background: var(--sell-bg); color: var(--sell); }
+tr.detail td { white-space: normal; background: var(--bg); color: var(--muted); font-size: 12.5px; }
+.tablewrap { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prereg { max-width: 100%; }
+.prereg h3 { font-size: 14px; margin: 18px 0 6px; color: var(--accent); }
+.prereg p, .prereg li { max-width: 92ch; color: var(--ink); }
+.prereg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.prereg code { font-family: var(--f-num); font-size: 12px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+table.md { margin: 6px 0; width: auto; } table.md td, table.md th { white-space: normal; }
+.foot { font-size: 12px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count:last-child { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); }
+.tabbtn { font-family: var(--f-num); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); text-decoration: none; background: var(--surface); }
+.tabbtn[aria-current="page"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.tabpanel { display: grid; gap: 20px; } .tabpanel[hidden] { display: none !important; }
+.chart-esc { max-width: 680px; }
+.tabhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
+.co { font-size: 26px; margin: 2px 0 0; } .co .tk { color: var(--muted); font-size: 18px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 18px; } .kpis div { display: grid; gap: 2px; }
+.kpis span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpis b { font-size: 20px; font-weight: 500; }
+.panel h3 { font-size: 15px; margin: 0 0 10px; } .panel ul { padding-left: 18px; margin: 0; display: grid; gap: 6px; }
+td.tesis { white-space: normal; min-width: 260px; color: var(--muted); font-size: 12.5px; }
+details.research summary { cursor: pointer; font-weight: 600; }
+details.research h3 { font-size: 14px; margin: 16px 0 6px; color: var(--accent); }
+details.research h4 { font-size: 13px; margin: 12px 0 4px; }
+details.research p, details.research li { max-width: 95ch; font-size: 13px; }
+.funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.funnel div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.funnel b { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--accent); }
+.funnel span { font-size: 12px; color: var(--muted); }
+.callout { border-left: 4px solid var(--hold); background: var(--hold-bg); border-radius: 10px; padding: 12px 16px; }
+.callout p { margin: 0; max-width: 90ch; }
+a.tk { color: var(--accent); font-family: var(--f-num); }
+@media (max-width: 760px) { .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel.v2 { border-color: var(--accent); }</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Expectations Investing · versión 2 · 10-12-2026</div>
+    <h1>Chewy, Inc. (CHWY)</h1>
+    <p class="lede">Ficha completa con la versión 2 del método: EBIT GAAP con la SBC como gasto, escenarios con trayectorias explícitas, horizonte de ventaja por la regla de ROIC e intangibles en el residual. Rf 5,01%.</p>
+  </header>
+  
+  <section class="tabpanel" id="chwy" data-tab="CHWY" >
+    <header class="tabhead">
+      <div><div class="eyebrow">FCF · flujo libre · datos al 2026-12-10</div>
+        <h2 class="co">Chewy, Inc. <span class="tk">CHWY</span></h2></div>
+      <div class="kpis">
+        <div><span>Precio</span><b class="num">26,57</b></div>
+        <div><span>Valor esperado</span><b class="num">13,67</b></div>
+        <div><span>Upside esperado</span><b class="num neg">-49%</b></div>
+        <div><span>Precio de entrada</span><b class="num">11,39</b></div>
+        <div><span>Veredicto</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+    </header>
+    <div class="two">
+      <div class="panel"><h3>1 · Qué descuenta el precio</h3><ul><li>Con datos normalizados, el precio descuenta un crecimiento de ventas de <b>35,3%</b> anual por 10 años con margen constante.</li><li>Con la trayectoria del escenario base, el precio exige <b>más de 40 años</b> de ventaja competitiva (MIFP: años de crecimiento con retornos sobre el costo de capital).</li><li>El valor sin crecimiento explica el <b>25%</b> del precio.</li><li>Históricamente, el <b>0%</b> de las compañías de tamaño y crecimiento previo similares lograron al menos ese crecimiento (base rate, n = 165).</li></ul>
+        <p class="note">WACC 11,2%. </p></div>
+      <div class="panel"><h3>Normalización</h3><p class="note" style="margin-top:0">EBIT TTM GAAP 401,0 M → normalizado 401,0 M (margen 3,0% sobre ventas de 13,3 mil M)</p>
+        <div class="scroll"><table><thead><tr><th class="r">USD M</th><th>Ajuste</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">EBIT GAAP TTM US$401 M (3,0%) después de SBC de ~2,3-2,5% de las ventas; el EBITDA ajustado de la guía FY2026 es 6,75-6,8% (~US$920 M). 3T FY2026 (al 1-nov): ventas +8,3% (+6,4% orgánico), margen bruto 30,1%, EBIT 3,2%, Autoship 84,7% de las ventas, 21,9 M de clientes activos. Deuda: préstamo a plazo de US$600 M (2033); se excluyen US$560 M de arrendamientos operativos (convención). Acciones: 392,8 M básicas + RSU, ~400 M diluidas (-5,5% interanual por recompras; quedan ~US$1.400 M autorizados). Inversión incremental 15% de ΔVentas: capex ~1,2% de las ventas y capital de trabajo negativo; no incluye adquisiciones (SmartPak US$175 M, Modern Animal US$400 M en 2026). Meta de la gerencia: EBITDA ajustado de 10%+, equivalente a ~6,3% de EBIT GAAP. CAP 10: solo 3 años de ROIC positivo en la SEC.</p></div>
+    </div>
+    
+    <div class="panel v2"><h3>Versión 2 · período de ventaja e intangibles</h3>
+      <div class="kpis" style="margin-bottom:12px">
+        <div><span>Años que exige el precio (MIFP)</span><b class="num">más de 40 años</b></div>
+        <div><span>Años que justifica la regla (CAP)</span><b class="num">10</b></div>
+        <div><span>Valor esperado v2</span><b class="num">14,63</b></div>
+        <div><span>Upside v1 → v2</span><b class="num">-49% → -45%</b></div>
+        <div><span>Veredicto v2</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Valor v1 (10 años)</th><th class="r">Años v2</th>
+        <th class="r">Valor v2</th><th class="r">vs precio</th></tr></thead><tbody><tr><td>Bajista</td><td class="r num">7,86</td><td class="r num">10</td><td class="r num">8,23</td><td class="r num neg">-69%</td></tr><tr><td>Base</td><td class="r num">13,52</td><td class="r num">10</td><td class="r num">14,12</td><td class="r num neg">-47%</td></tr><tr><td>Alcista</td><td class="r num">19,77</td><td class="r num">15</td><td class="r num">22,07</td><td class="r num neg">-17%</td></tr></tbody></table></div>
+      <p class="note">CAP: sin datos suficientes en la SEC. Intangibles: I+D 0,0% y SG&amp;A capitalizable 6,4% de las ventas. Reglas en
+        PREREGISTRO_V2.md: bajista 10 años, base CAP, alcista CAP + 5.</p></div>
+    <div class="panel"><h3>3 · Escenarios (borrador para el analista)</h3>
+      <div class="scroll"><table class="esc"><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">g año 1</th>
+        <th class="r">g año 10</th><th class="r">Margen EBIT objetivo</th><th class="r">Valor</th>
+        <th class="r">vs precio</th><th>Tesis</th></tr></thead><tbody><tr><td><b>Bajista</b></td><td class="r num">25%</td><td class="r num">3,5%</td><td class="r num">3,0%</td><td class="r num">3,5% en 3 años</td><td class="r num">7,86</td><td class="r num neg">-70%</td><td class="tesis">Crece con la categoría (~3-4%); Amazon y Walmart presionan precios en consumibles; el EBITDA ajustado se estanca en ~7,5% y el margen EBIT GAAP en 3,5%.</td></tr><tr><td><b>Base</b></td><td class="r num">50%</td><td class="r num">6,5%</td><td class="r num">4,0%</td><td class="r num">5,2% en 4 años</td><td class="r num">13,52</td><td class="r num neg">-49%</td><td class="tesis">Consenso (+6,5-7% en FY2027) y después converge a la industria; publicidad, salud y clínicas llevan el EBITDA ajustado a 8,5-9% y el EBIT GAAP a 5,2% con SBC de 2%.</td></tr><tr><td><b>Alcista</b></td><td class="r num">25%</td><td class="r num">8,5%</td><td class="r num">5,0%</td><td class="r num">6,8% en 5 años</td><td class="r num">19,77</td><td class="r num neg">-26%</td><td class="tesis">Se cumple la meta de 10% de EBITDA ajustado: publicidad de 2-3% de las ventas, veterinarias y farmacia; gana participación (8-9% de un mercado de US$165 mil M). Margen EBIT de 6,8%.</td></tr></tbody></table></div>
+      <div class="chart-esc"><svg viewBox="0 0 520 160" width="100%" role="img" aria-label="Valor por escenario contra precio"><text class="lbl" x="82" y="25" text-anchor="end">Bajista · 25%</text><rect x="90" y="12" width="87.5" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="183.5" y="26" style="fill:var(--ink)">7,86</text><text class="lbl" x="82" y="59" text-anchor="end">Base · 50%</text><rect x="90" y="46" width="150.5" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="246.5" y="60" style="fill:var(--ink)">13,52</text><text class="lbl" x="82" y="93" text-anchor="end">Alcista · 25%</text><rect x="90" y="80" width="220.0" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="316.0" y="94" style="fill:var(--ink)">19,77</text><text class="lbl" x="82" y="127" text-anchor="end">Esperado</text><rect x="90" y="114" width="152.1" height="20" rx="3" fill="var(--accent)" opacity=".85"/><text x="248.1" y="128" style="fill:var(--ink)">13,67</text><line x1="385.7" x2="385.7" y1="2" y2="144" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="385.7" y="157" text-anchor="middle" style="fill:var(--ink)">precio 26,57</text><line x1="216.8" x2="216.8" y1="2" y2="144" stroke="var(--hold)" stroke-dasharray="2 3"/></svg></div>
+      <p class="note">Línea negra: precio actual. Línea punteada amarilla: precio de entrada con margen de seguridad de
+        20%. Los supuestos se editan en la hoja CHWY del Excel.</p></div>
+    <div class="two">
+      <div class="panel"><h3>2 · Turbina de value triggers</h3><svg viewBox="0 0 520 128" width="100%" role="img" aria-label="Turbina de value triggers"><line x1="365.0" x2="365.0" y1="0" y2="128" stroke="var(--muted)"/><text class="lbl" x="200" y="20" text-anchor="end">Margen EBIT +1 pp</text><rect x="365.0" y="8" width="91.2" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="462.2" y="21" text-anchor="start" style="fill:var(--ink)">+23,1%</text><text class="lbl" x="200" y="50" text-anchor="end">Inversión incremental +10 pp</text><rect x="326.5" y="38" width="38.5" height="18" rx="3" fill="var(--sell)" opacity=".8"/><text x="320.5" y="51" text-anchor="end" style="fill:var(--ink)">-9,7%</text><text class="lbl" x="200" y="80" text-anchor="end">Costo de capital −0,5 pp</text><rect x="365.0" y="68" width="23.2" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="394.2" y="81" text-anchor="start" style="fill:var(--ink)">+5,9%</text><text class="lbl" x="200" y="110" text-anchor="end">Ventas +1 pp por año</text><rect x="365.0" y="98" width="19.3" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="390.3" y="111" text-anchor="start" style="fill:var(--ink)">+4,9%</text></svg>
+        <p class="note">Cambio del valor por acción del escenario base ante cada shock. Muestra qué variable importa.</p></div>
+      <div class="panel"><h3>2 · Análisis competitivo (borrador)</h3><ul><li>Líder del e-commerce de mascotas en EE.UU.: ~8-9% de la categoría y más de un tercio del canal online.</li><li>Autoship (85% de las ventas) da recurrencia y costos de cambio moderados; servicio al cliente como diferencial.</li><li>Sin ventaja de costos frente a Amazon y Walmart en consumibles; la ventaja se juega en salud, farmacia y servicios.</li></ul>
+        <h3 style="margin-top:14px">Qué vigilar</h3><ul><li>Guía FY2027 en marzo de 2027: ventas +6-7% y margen de EBITDA ajustado de 7,3% o más.</li><li>Margen bruto (30%+) y publicidad patrocinada hacia 1-3% de las ventas; SBC bajando hacia 2%.</li><li>Clientes activos (+3,5%) y NSPAC; integración de Modern Animal y el uso de la recompra de US$1.250 M.</li></ul></div>
+    </div>
+    <details class="panel research"><summary>Investigación completa con fuentes (research_CHWY.md)</summary><p>Fecha de la investigación: 2026-12-10. Método: Expectations Investing (DCF inverso sobre EBIT GAAP; la SBC se trata como gasto). Marcas: <b>[H]</b> hecho verificable (documento con fecha), <b>[H-gerencia]</b> dicho o guiado por la gerencia, <b>[I]</b> inferencia propia. Unidades: US$ millones salvo indicación contraria.</p>
+<p><b>Calendario fiscal.</b> Chewy nombra el año fiscal por el año calendario en que empieza. El último trimestre reportado es el <b>3T del año fiscal 2026</b> (13 semanas al <b>1-nov-2026</b>, publicado el <b>9-dic-2026</b>). El año fiscal 2026 termina el ~31-ene-2027. El "año fiscal 2025" terminó el 1-feb-2026. [H] (8-K/10-Q del 9-dic-2026)</p>
+<p>Fuentes principales:</p>
+<ul><li>[S1] 8-K, Exhibit 99.1, 3T FY2026, 9-dic-2026: https://www.sec.gov/Archives/edgar/data/0001766502/000162828026078019/chwyq32026exhibit991.htm</li><li>[S2] 10-Q, 3T FY2026, presentado 9-dic-2026: https://www.sec.gov/Archives/edgar/data/1766502/000162828026078022/chwy-20261101.htm</li><li>[S3] 8-K del 9-dic-2026, Item 8.01 (ampliación de recompras): https://www.sec.gov/Archives/edgar/data/1766502/000162828026078019/chwy-20261208.htm</li><li>[S4] 8-K, Exhibit 99.1, 4T FY2025, mar-2026: https://www.sec.gov/Archives/edgar/data/1766502/000176650226000033/chwyq42025exhibit991.htm</li><li>[S5] SEC companyfacts XBRL (CIK 1766502), consultado el 2026-12-10 (series anuales de ventas, EBIT, SBC, D&amp;A, CFO, recompras).</li><li>[S6] Guía del 3T: GuruFocus "Chewy Raises Fiscal 2026 Revenue Guidance on Dec. 9" (https://www.gurufocus.com/news/9249817/chewy-raises-fiscal-2026-revenue-guidance-on-dec-9) y KuCoin/flash (https://www.kucoin.com/news/flash/chewy-stock-rises-on-q3-earnings-beat-and-revised-2026-guidance), 9/10-dic-2026.</li><li>[S7] Llamada del 3T, resúmenes: GuruFocus (https://www.gurufocus.com/news/9247773/...), Yahoo "Chewy Q3 Earnings Call Highlights", 9-dic-2026. Las transcripciones completas (fool.com, investing.com, benzinga, stockanalysis) no se pudieron abrir: esos dominios no están permitidos en la red de esta sesión.</li><li>[S8] Precio, consenso y precio objetivo: TradingView scanner (consultado el 2026-12-10); Benzinga/Investing.com, cambios de precio objetivo del 10-dic-2026; TipRanks, 7-dic-2026; GNG Research y WallStreetZen (consultados vía buscador el 2026-12-10).</li><li>[S9] Modern Animal: nota de prensa de Chewy en BusinessWire, 8-abr-2026 (https://www.businesswire.com/news/home/20260408567488/en).</li><li>[S10] APPA, "U.S. Pet Industry Reaches $158 Billion in 2025", 26-mar-2026 (americanpetproducts.org).</li><li>[S11] Guía inicial (mar-2026) y recorte (1T, jun-2026): Nasdaq/Zacks y Yahoo (citados en buscador); 2T (sep-2026): Zacks, Stocktwits, Motley Fool (9/10-sep-2026).</li><li>[S12] Petco 2T 2026, 2-sep-2026 (PR Newswire, vía Morningstar).</li></ul>
+<p>---</p>
+<h3>1. Último trimestre: 3T FY2026 (13 semanas al 1-nov-2026)</h3>
+<div class="scroll"><table class="md"><thead><tr><th>Métrica</th><th>3T FY2026</th><th>3T FY2025</th><th>Var.</th><th>Marca/fuente</th></tr></thead><tbody><tr><td>Ventas netas</td><td>3.375,1</td><td>3.116,6</td><td>+8,3% (orgánico +6,4%, sin SmartPak ni Modern Animal)</td><td>[H] S1</td></tr><tr><td>Guía de ventas del 3T</td><td>3.320–3.360</td><td></td><td>por encima del rango</td><td>[H-gerencia] S6</td></tr><tr><td>Margen bruto</td><td>30,1%</td><td>29,8%</td><td>+30 pb (publicidad patrocinada + mezcla de consumibles)</td><td>[H] S1, S2</td></tr><tr><td>EBIT GAAP (resultado operativo)</td><td>108,6 (3,2%)</td><td>65,2 (2,1%)</td><td>+67%</td><td>[H] S1</td></tr><tr><td>Utilidad neta GAAP</td><td>77,4</td><td>59,2</td><td>+31%; EPS diluido US$0,19</td><td>[H] S1</td></tr><tr><td>EBITDA ajustado</td><td>229,8 (6,8%)</td><td>180,9 (5,8%)</td><td>+100 pb; guía 6,6–6,7%</td><td>[H] S1</td></tr><tr><td>SBC y sus impuestos (en el EBITDA ajustado)</td><td>77,5 (2,3% de ventas)</td><td>76,5</td><td></td><td>[H] S1</td></tr><tr><td>D&amp;A</td><td>40,8</td><td>32,8</td><td></td><td>[H] S1</td></tr><tr><td>CFO / capex / FCF</td><td>246,1 / 28,7 / <b>217,4</b></td><td>207,9 / 32,1 / 175,8</td><td>FCF +24%</td><td>[H] S1</td></tr><tr><td>EPS ajustado diluido</td><td>0,39</td><td>0,32</td><td>consenso ~0,19</td><td>[H] S1; consenso S8</td></tr><tr><td>Clientes activos</td><td>21,903 M</td><td>21,155 M</td><td>+3,5% (incluye ~47 mil de Modern Animal)</td><td>[H] S1</td></tr><tr><td>Ventas por cliente activo (NSPAC)</td><td>US$608</td><td>US$595</td><td>+2,2%</td><td>[H] S1</td></tr><tr><td>Ventas a clientes de Autoship</td><td>2.859,8 = <b>84,7%</b></td><td>2.613,8 = 83,9%</td><td>+9,4%</td><td>[H] S1</td></tr></tbody></table></div>
+<p>Ventas por categoría en el 3T: consumibles 2.259,7 (+3,9%), hardgoods 404,5 (+16,0%), salud y especialidad 575,1 (+16,0%), otros 135,8 (+41,2%, incluye publicidad patrocinada, membresía y servicios). [H] S2</p>
+<p>Primeras 39 semanas de FY2026: ventas 10.062,5 (+7,8%), EBIT 329,1 (3,3%), EBITDA ajustado 709,6 (7,1%), SBC y sus impuestos 236,8, FCF 377,7 (+14,3%). [H] S1</p>
+<p>Notas:</p>
+<ul><li>El SG&amp;A subió solo 4,1% contra ventas +8,3%, lo que da apalancamiento operativo. [H] S2</li><li>Las 39 semanas incluyen US$24,0 M de un acuerdo legal neto en "otros ingresos". Está por debajo del EBIT, así que no distorsiona el EBIT, pero sí la utilidad neta. [H] S2</li><li>La gerencia atribuyó la mejora interanual del margen, en partes parecidas, a la publicidad patrocinada y a la mezcla premium, que compensaron el mayor costo del combustible. [H-gerencia] S7</li></ul>
+<h3>2. Guía y metas</h3>
+<p><b>Año fiscal 2026 (al ~31-ene-2027), guía del 9-dic-2026:</b> [H-gerencia] S6</p>
+<ul><li>Ventas: <b>US$13.560–13.590 M</b> (+7,6% a +7,8%). Rango anterior: 13.460–13.570 (2T, sep-2026). Antes: 13.400–13.550 (1T, jun-2026, recorte por un consumidor más débil). Guía inicial de mar-2026: 13.600–13.750 (+8% a +9%). [H-gerencia] S6, S11</li><li>Margen de EBITDA ajustado: <b>6,75–6,8%</b> (antes 6,7–6,8%), ~920 M y más de 100 pb de expansión sobre el 5,7% de FY2025.</li><li>4T: ventas 3.500–3.530 (+7,3% a +8,2%), margen de EBITDA ajustado 5,9–6,1%, EPS ajustado ~US$0,36.</li><li>Capex ~1,2% de las ventas (~US$163 M); tasa efectiva 26,5–29,5%.</li><li><b>No hay guía explícita de FCF</b>: no la encontré en el comunicado ni en los resúmenes de la llamada.</li><li>Las fuentes no coinciden sobre si la guía del 4T (3.515 en el punto medio) quedó por encima o por debajo del consenso previo (~3.554). TradingView muestra hoy un consenso del 4T de 3.517, ya actualizado. [H] S6, S8</li></ul>
+<p><b>Año fiscal 2027:</b> no encontré guía formal en las fuentes accesibles. [I] La gerencia suele darla en marzo.</p>
+<p><b>Metas de largo plazo:</b> margen de EBITDA ajustado de <b>10% o más</b> "con el tiempo". Viene del día del inversor de 2022 y fue reiterado como "trayectoria plurianual" en 2026, apoyado en automatización, eficiencia de marketing, publicidad patrocinada y salud. No hay una meta pública de margen bruto ni un plazo explícito. [H-gerencia] S11 (Zacks y Nasdaq de feb y mar-2026, resumen del 1T)</p>
+<ul><li>Para 2026 la gerencia dijo que la expansión vendría más del apalancamiento del SG&amp;A que del margen bruto. En FY2025, ~60% vino del margen bruto. [H-gerencia] S11</li><li>Publicidad patrocinada: "a mitad de camino" hacia un potencial de 1–3% de las ventas. [H-gerencia] S7</li></ul>
+<h3>3. Puentes del EBITDA ajustado al EBIT GAAP</h3>
+<div class="scroll"><table class="md"><thead><tr><th>Año fiscal (cierre)</th><th>Ventas</th><th>EBIT GAAP</th><th>Margen EBIT</th><th>SBC (CF)</th><th>D&amp;A</th><th>EBITDA aj.</th><th>Margen EBITDA aj.</th></tr></thead><tbody><tr><td>FY2021 (30-ene-2022)</td><td>8.967*</td><td>-73,6</td><td>-0,8%</td><td>77,8</td><td>55,3</td><td>n/d</td><td>n/d</td></tr><tr><td>FY2022 (29-ene-2023)</td><td>10.119*</td><td>56,4</td><td>0,6%</td><td>158,1</td><td>83,4</td><td>n/d</td><td>~4%</td></tr><tr><td>FY2023 (28-ene-2024)</td><td>11.147,7</td><td>-23,6</td><td>-0,2%</td><td>239,1</td><td>109,7</td><td>n/d</td><td>~4%</td></tr><tr><td>FY2024 (2-feb-2025, 53 sem.)</td><td>11.861,3</td><td>112,6</td><td>0,9%</td><td>306,4</td><td>114,6</td><td>570,5</td><td>4,8%</td></tr><tr><td>FY2025 (1-feb-2026)</td><td>12.601,5</td><td>254,3</td><td><b>2,0%</b></td><td>297,9</td><td>129,3</td><td>719,2</td><td>5,7%</td></tr><tr><td>39 semanas FY2026</td><td>10.062,5</td><td>329,1</td><td>3,3%</td><td>226,6</td><td>117,5</td><td>709,6</td><td>7,1%</td></tr><tr><td>FY2026e [I]</td><td>~13.575</td><td>~415</td><td><b>~3,1%</b></td><td>~305</td><td>~160</td><td>~920</td><td>6,78%</td></tr></tbody></table></div>
+<p>\*Cifras recompuestas en el 10-K de FY2023 (S5). Las originales eran 8.890,8 y 10.098,9. [H] S5. El margen de EBITDA ajustado de FY2022-23 sale de memoria y no lo verifiqué en esta sesión. [I]</p>
+<p><b>Puente de FY2025</b> (S4, [H]): EBITDA ajustado 719,2, menos SBC y sus impuestos 311,2 (2,5% de ventas), menos D&amp;A 129,3 (1,0%), menos indemnizaciones 6,3, costos de transacción 13,2 y otros 8,5, da ~250,7. El EBIT reportado fue 254,3; la diferencia está en partidas debajo del EBIT.</p>
+<p><b>Puente de las 39 semanas de FY2026</b> (S1, [H]): 709,6, menos D&amp;A 117,5, menos SBC y sus impuestos 236,8, menos transacción, salida, indemnizaciones y otros 24,8, da 330,5. El EBIT reportado fue 329,1.</p>
+<p><b>4T FY2026e</b> [I]: EBITDA ajustado ~211 (6,0% de 3.515), menos D&amp;A ~42, menos SBC ~78, menos otros ~5, da un EBIT de ~86. <b>EBIT de FY2026e ~415 (3,1%).</b></p>
+<p>Regla práctica [I]: margen EBIT GAAP ≈ margen de EBITDA ajustado − 2,3 pp de SBC − 1,2 pp de D&amp;A − 0,2 pp de otros, o sea unos 3,7 pp menos. Con la meta de 10%, el EBIT GAAP quedaría en ~6,3%. La SBC cae como porcentaje de las ventas (2,8% en FY2024, 2,4% en FY2025, ~2,3% en FY2026), pero la D&amp;A sube por las clínicas, la automatización y la amortización de intangibles adquiridos (US$152 M de intangibles nuevos).</p>
+<h3>4. Balance, acciones y recompras (al 1-nov-2026)</h3>
+<ul><li><b>Caja</b> 610,7 y títulos negociables 1,8. [H] S1</li><li><b>Deuda financiera:</b> préstamo a plazo (Term Loan B) de <b>US$600 M</b>, firmado el 23-jun-2026, con vencimiento el 23-jun-2033, SOFR + 1,75% (tasa promedio 5,44%) y amortización de 1% anual. Valor contable neto 592,2. [H] S2</li><li><b>Revolver (ABL):</b> US$800 M, vence el 23-jun-2031, sin uso; disponible 783,6 (el resto, cartas de crédito). [H] S2</li><li><b>Deuda neta financiera ≈ 0</b> (caja 612,5 contra préstamo 600). [I] El préstamo financió las recompras y las adquisiciones de 2026.</li><li><b>Arrendamientos operativos:</b> 559,8 (corriente 42,0 + no corriente 517,8); el gasto de arrendamiento del 3T fue 31,5. Los arrendamientos financieros, de equipos, vencieron en 2026 y son inmateriales. [H] S2</li><li>Capital de trabajo negativo: proveedores 1.287,6 contra inventario 1.024,4. Es un float estructural del modelo. [H] S1</li><li><b>Acciones al 2-dic-2026:</b> clase A 216.350.642 y clase B 176.478.229, total <b>392,8 M</b>. Promedio diluido del 3T: 402,2 M (425,5 M un año antes). [H] S2</li><li>BC Partners y su grupo (CDPQ, GIC, StepStone, Longview) <b>siguen controlando la mayoría de los votos</b>: es una "controlled company". La clase B tiene 10 votos por acción. [H] S2. Las ventas secundarias siguen (S-3ASR del 14-sep-2026), y eso pesa sobre la acción. [I]</li><li><b>Recompras:</b><ul><li>FY2026, 39 semanas: <b>US$600 M</b> por 27,8 M de acciones clase A en el mercado (~US$21,6 promedio). En el 3T: 199,8 M por 10,3 M de acciones (~US$19,35). [H] S2</li><li>FY2025: 262,5 M, que incluyen <b>100 M comprados a BC Partners</b> a US$41,75 en la secundaria de jun-2025. [H] S2, S4</li><li>FY2024: 942,8 M, gran parte a BC Partners junto con las secundarias de 2024. [H] el monto (S5); [I] el detalle de la contraparte, que no verifiqué en esta sesión.</li><li><b>Autorización:</b> al 1-nov-2026 quedaban ~150,3 M. El 8-dic-2026 el directorio sumó <b>US$1.250 M</b>, así que hay <b>~US$1.400 M disponibles</b>, alrededor del 13% de la capitalización. [H] S3</li></ul></li><li><b>Adquisiciones de 2026:</b> SmartPak (equinos), US$175 M, cerrada el 2-feb-2026. <b>Modern Animal</b> (29 clínicas veterinarias), US$399,8 M, cerrada el 21-may-2026. El goodwill pasó de 39 a 334. [H] S2</li></ul>
+<h3>5. Iniciativas y capex</h3>
+<ul><li><b>Autoship:</b> 84,7% de las ventas, creciendo más rápido que el total (+9,4%). Es el núcleo de la recurrencia. [H] S1</li><li><b>Chewy+ (membresía paga):</b> lanzada en 2025 a US$49 por año. Las fuentes de terceros citan hoy US$59–79 en EE.UU., sin confirmar. Envío gratis sin mínimo y beneficios. La gerencia habla de "conversión saludable de prueba gratis a paga" tras el rediseño, pero no publica la cantidad de miembros. [H-gerencia] S7; [I] el precio actual no está verificado.</li><li><b>Veterinarias:</b> Chewy Vet Care tenía 18 locales al anunciar la compra de Modern Animal; con los 29 de Modern Animal sumaba 47 (abr-2026). Modern Animal agrega más de US$125 M de ingresos anualizados y la contribución de EBITDA se espera desde 2027; las clínicas maduran en 2 a 4 años. [H-gerencia] S9. Las de Modern Animal pasan a llamarse "Modern by Chewy" y las nuevas abren como Chewy Vet Care, que según el CEO generan entre 1,7 y 2 veces más turnos por mes que Modern Animal en las mismas ciudades. [H-gerencia] S7. Un resumen citó "14 locales de Chewy Vet Care en 5 estados", cifra que no cierra con los 18 de abril; queda sin verificar. No hay un plan público de aperturas en 2027. Alrededor del 40% de los clientes de Vet Care son nuevos para Chewy, con un NSPAC de ~US$900. [H-gerencia] S11 (1T)</li><li><b>Publicidad patrocinada:</b> principal motor del margen bruto en 2026, a mitad de camino hacia el 1–3% de las ventas. [H-gerencia] S2, S7</li><li><b>Salud y farmacia</b> (incluye SmartPak): 575 M en el trimestre, +16%. Es la categoría de mayor margen y mayor crecimiento. Chewy opera su propia red de farmacia (fulfillment de farmacia). [H] S2</li><li><b>Canadá:</b> opera desde 2023 con cobertura parcial (el mínimo para envío gratis sería CA$35 en el sur de Ontario, dato de una fuente de terceros sin verificar) y Chewy+ ya existe ahí. La gerencia no da cifras: es inmaterial para la valuación. [I]</li><li><b>Automatización:</b> centros de distribución automatizados (la gerencia cita la automatización como palanca hacia el 10%). No encontré nuevas aperturas detalladas en las fuentes accesibles. [I]</li><li><b>Capex:</b> FY2023 ~US$270 M (memoria, sin verificar), FY2024 143,8 (1,2%), FY2025 129,2 (1,0%), 39 semanas de FY2026 114,3. Guía de FY2026: ~1,2% de las ventas (~163). [H] S4, S1, S6. Las clínicas y la automatización podrían llevar el capex a 1,2–1,5% en el largo plazo. [I] Las adquisiciones (553 netas en 2026) son inversión adicional que conviene tratar aparte en el modelo. [I]</li></ul>
+<h3>6. Competencia y ventaja</h3>
+<ul><li><b>Tamaño:</b> la industria de mascotas de EE.UU. movió <b>US$158.000 M en 2025 (+3,7%)</b>, y APPA proyecta US$165.000 M para 2026 (+4,4%, unos 2 pp de inflación). Comida 68.300 M, insumos y medicamentos de venta libre 34.400 M, veterinaria 41.000 M (42.400 M en 2026). 95 M de hogares con mascota; el 22% de los dueños dice gastar menos (2025). [H] S10</li><li><b>Participación de Chewy</b> [I]: ventas de ~US$13.600 M ≈ 8–9% del total, o ~13% de comida, insumos y salud sin veterinaria (~US$117.000 M). Es el mayor jugador puro online.</li><li><b>Amazon:</b> su venta de mascotas tendría una escala comparable a la de Chewy (estimaciones de terceros) y compite en precio y Subscribe &amp; Save. [I] <b>Walmart:</b> gana en consumibles por precio y omnicanal. [I]</li><li><b>Petco:</b> ventas planas (comparables +0,7% en el 1T y +0,6% en el 2T 2026; guía 2026 de 0% a +1,5%). Pierde participación frente a Chewy. [H] S12. <b>PetSmart</b> es privada (BC Partners también fue su dueño), sin datos públicos. [I]</li><li><b>Ventaja:</b><ul><li>Autoship (84,7% de las ventas) crea costos de cambio por hábito y conveniencia, pero es débil en lo económico: cancelar es gratis. [I]</li><li>La retención se ve en clientes activos estables o en suba (21,3 M en FY2025 → 21,9 M) y NSPAC en suba. [H] S1, S4</li><li>Los diferenciales más defendibles son la farmacia (recetas, integración con veterinarias), la marca y el servicio, y la escala logística con un capital de trabajo negativo. [I]</li></ul></li><li><b>Tendencia de la categoría:</b> las adopciones pospandemia se normalizaron y el universo de hogares está estable. La gerencia apunta a 150–250 mil clientes netos nuevos por trimestre (hacia el extremo bajo en 2026). [H-gerencia] S11 (1T)</li><li><b>Precios:</b> la inflación de la categoría ronda el 2% (APPA). En 2026 hubo presión por el combustible y un consumidor "más selectivo", con menos premiumización y menos productos adicionales por pedido en el 1T. Los aranceles dieron un beneficio único en el 2T según Jefferies. [H] S10, S11; [H-gerencia] S11</li></ul>
+<h3>7. Precio, movimiento y consenso</h3>
+<ul><li><b>Precio:</b> US$26,50 al cierre del 2026-12-10 (TradingView). Capitalización ~US$10.400 M con 392,8 M de acciones, o ~US$10.650 M con el promedio diluido. Rango de 52 semanas: 17,40–34,85. Rendimiento: año a la fecha -19,6%, 12 meses -28,8%, 3 meses +27,7%. Beta a 5 años: 1,32. [H] S8</li><li><b>Valor de empresa</b> [I]: ~US$10.400–10.650 M (deuda neta ≈ 0), más ~US$560 M de arrendamientos. Equivale a ~0,78x ventas y ~11,5x EBITDA ajustado de FY2026e (~25x EBIT GAAP de FY2026e).</li><li><b>Por qué se movió:</b><ul><li>Caída de ~US$40 (mediados de 2025) a mínimos de ~US$17–18 (jun-2026): la guía de 2026 decepcionó y luego se recortó por un consumidor débil; hubo ventas secundarias de BC Partners y rotación hacia métricas GAAP. [H] S11, S8 (alertas de mínimos)</li><li>2T (9-sep-2026): la acción cayó ~7–8% porque el margen bruto quedó plano y parte del beneficio fue único (aranceles), aunque la gerencia subió la guía. [H] S11</li><li>3T (9-dic-2026): desde ~US$20,2–20,4 (cierres del 4–8 de dic) <b>subió ~19%</b> el día del resultado. Los motivos: EPS ajustado de 0,39 contra ~0,19 esperado, ventas y margen por encima de la guía, guía anual elevada y recompra de US$1.250 M. El 10-dic cedió ~1%, a ~US$26,1–26,5. [H] S8</li></ul></li><li><b>Consenso</b> [H] S8 (agregadores, cifras previas al resultado salvo indicación):<ul><li>FY2026 (ene-2027): ventas ~US$13.520 M (la guía nueva es 13.560–13.590); EPS ajustado ~US$1,54 (19 analistas, rango 1,44–1,63). Con la guía nueva, el EPS ajustado implícito es ~1,54 (1,18 de las 39 semanas + 0,36). [I]</li><li>FY2027 (ene-2028): ventas ~US$14.440 M (+6,5–7%); EPS ajustado ~US$1,57–1,68 (TD Cowen 1,60; RBC 1,68).</li><li>EPS GAAP: no hay consenso publicado. Estimo FY2026 en ~US$0,85 y FY2027 en ~US$1,0. [I]</li></ul></li><li><b>Precio objetivo:</b><ul><li>Promedio en TradingView, ya actualizado: <b>US$30,26</b> (alto 37, bajo 21). [H] S8</li><li>Previo al resultado: ~US$28,3–28,7 (TipRanks, WallStreetZen).</li><li>Después del resultado: RBC de 31 a 32, TD Cowen de 32 a 34, Baird de 28 a 30, Mizuho de 28 a 32, Rosenblatt de 24 a 26; Guggenheim reitera 35.</li><li>Recomendación: "compra moderada".</li></ul></li></ul>
+<p>---</p>
+<h3>Implicancias para escenarios</h3>
+<p>Punto de partida [I]: ventas de FY2026e ~US$13.575 M (+7,7% reportado, ~+6% orgánico). Margen EBIT GAAP de FY2026e ~3,1%, con la SBC como gasto. Inversión incremental: capex ~1,2% de las ventas y capital de trabajo negativo, que libera caja al crecer. La inversión neta por cada dólar de ventas incremental es baja (~5–10%), sin contar adquisiciones. Tasa impositiva normalizada ~26–27%.</p>
+<div class="scroll"><table class="md"><thead><tr><th>Escenario</th><th>Crecimiento de ventas a 3–5 años (CAGR)</th><th>Margen EBIT GAAP de largo plazo (después de SBC)</th><th>Justificación</th></tr></thead><tbody><tr><td><b>Bajista</b> (25%)</td><td><b>3–4%</b></td><td><b>3,5–4,0%</b></td><td>Crece con la categoría (~4% nominal, la mitad por inflación). Amazon y Walmart presionan los precios de consumibles (67% de las ventas, hoy +3,9%). Los clientes activos se estancan cerca de 22 M. Las clínicas tardan en madurar y suman D&amp;A. La publicidad se satura cerca del 1,5% de las ventas. El EBITDA ajustado se queda en ~7,5% (solo +70 pb) y la SBC baja apenas a 2,2%.</td></tr><tr><td><b>Base</b> (50%)</td><td><b>6–6,5%</b></td><td><b>5,0–5,5%</b></td><td>En línea con el consenso de FY2027 (+6,5–7%) y el orgánico actual (+6,4%). Supone 2–3 pp de ganancia de participación sobre la industria por Autoship, salud y farmacia (+16%) y hardgoods. Clientes +2–3% por año y NSPAC +3–4%. El EBITDA ajustado llega a ~8,5–9% en FY2030-31, unos 50 pb por año como en 2025-26, pero sin alcanzar el 10%. La SBC baja a ~2,0%, la D&amp;A sube a ~1,4% y quedan ~0,2 pp de otros.</td></tr><tr><td><b>Alcista</b> (25%)</td><td><b>8–9%</b></td><td><b>6,5–7,0%</b></td><td>Se cumple la meta de 10% o más de EBITDA ajustado hacia FY2030. La publicidad llega al 2–3% de las ventas con margen casi total y la red veterinaria (más de 100 clínicas) más la farmacia aportan venta cruzada (NSPAC de ~US$900 en clientes de Vet Care). Chewy+ sube la frecuencia. La SBC baja a ~1,8% de las ventas. Las adquisiciones pequeñas aportan ~1 pp de crecimiento.</td></tr></tbody></table></div>
+<p>Comentarios para el modelo [I]:</p>
+<ul><li><b>Brecha de expectativas:</b> a US$26,5, un valor de empresa de ~US$10.500 M sobre un NOPAT de FY2026e de ~US$305 M (EBIT 415 × 0,735) da ~34x el NOPAT corriente. Con WACC ~9–10% y residual sin crecimiento, el precio descuenta más o menos el escenario base: crecimiento ~6% y margen EBIT GAAP cerca de 5% hacia el año 10. El DCF inverso del modelo debe confirmarlo.</li><li>La <b>SBC</b> pesa 2,3% de las ventas, ~75% del EBIT GAAP de FY2026e. Es la diferencia clave entre "EBITDA ajustado 6,8%" y "EBIT 3,1%". Tratarla como gasto, como manda la convención, es especialmente relevante acá.</li><li><b>Recompras:</b> ~US$1.400 M autorizados contra ~US$560 M de FCF anual. Achican la cantidad de acciones (-5,5% interanual en el 3T), pero en parte compensan la SBC. Son caja que sale, no valor creado por sí mismas.</li><li><b>Riesgos de control y oferta:</b> BC Partners mantiene el control de los votos y sigue vendiendo con secundarias (S-3ASR de sep-2026). Eso pesa sobre el precio, aunque no sobre el valor intrínseco.</li><li><b>Datos a conciliar en la ficha:</b> consenso de FY2027 actualizado después del 9-dic, cantidad exacta de clínicas, miembros de Chewy+ y guía de capex de FY2027. La guía de FY2027 se espera para mar-2027.</li></ul></details>
+  </section>
+  <section class="panel"><h2>¿Qué descuenta el precio?</h2>
+<p>Con WACC de 11,6% (Rf 5,0% + beta 1,32 × 5%), el precio de US$26,6 recién se justifica con un margen EBIT GAAP de ~9,5% en los
+tres escenarios: más que la meta de la gerencia (EBITDA ajustado de 10%+, equivalente a ~6,3% de EBIT después de SBC de 2-2,5% y D&A de ~1,2%).
+El FCF TTM de US$610 M suma la SBC (~US$300 M); descontada, el FCF del accionista ronda US$310 M (~34x).</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Sensibilidad</th><th>Valor esperado</th><th>vs. precio</th></tr></thead><tbody>
+<tr><td>Ficha (beta 1,32, márgenes 3,5/5,2/6,8%)</td><td>14,6</td><td>−45%</td></tr>
+<tr><td>Beta 1,0 (WACC 10,0%)</td><td>17,7</td><td>−33%</td></tr>
+<tr><td>Beta 0,8, piso de la convención (WACC 9,0%)</td><td>20,2</td><td>−24%</td></tr>
+<tr><td>Margen 6,5% en los tres escenarios (meta de la gerencia)</td><td>18,0</td><td>−32%</td></tr>
+<tr><td>Margen 8% en los tres</td><td>22,3</td><td>−16%</td></tr>
+<tr><td>Margen 10% en los tres</td><td>27,9</td><td>+5%</td></tr>
+</tbody></table></div></section>
+</div>

@@ -144,3 +144,9 @@ todo cambio a ellos se anota acá.
 - Margen EBIT: bajista 10% (antes 8%; piso 2020-2023 tras la reestructuración), base 15% (antes 13%; nivel 2025), alcista 18%.
 - Crecimiento base: +3% en 2027 (pedidos ~C$50 M por año) y 8% -> 4% después; alcista: 12% por 5 años (meta de la gerencia).
 - Resultado: valor esperado C$6,1 (+32%), COMPRA. Sensible al WACC: con 11% el upside es ~0%; la convención (beta 0,8) da 8,9%.
+
+## 2026-12-10 — CHWY: ficha v2
+- Datos: TradingView (10-dic) y 3T FY2026 (SEC). Deuda = préstamo a plazo de US$600 M (sin arrendamientos operativos); acciones 400 M diluidas.
+- Inversión incremental 15% de ΔVentas (capex ~1,2% de ventas y capital de trabajo negativo; adquisiciones fuera). Tasa 27%. CAP 10 (solo 3 años de ROIC en la SEC).
+- Escenarios: márgenes EBIT GAAP 3,5% / 5,2% / 6,8% (la meta de 10% de EBITDA ajustado equivale a ~6,3% de EBIT tras SBC), crecimiento 3% / 6,5%->4% / 8,5%->5%.
+- Resultado: valor esperado US$14,6 (−45%), SEGUIMIENTO. El precio requiere ~9,5% de margen EBIT GAAP con WACC 11,6%.
