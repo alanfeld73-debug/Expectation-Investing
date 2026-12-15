@@ -251,3 +251,15 @@ todo cambio a ellos se anota acá.
   varias (GOOGL solo la A: 5.868 M de 12.149 M; DELL solo la C: 306 M de 624 M; también META, PLTR, CRWV, ORCL). Ahora se usan
   las acciones implícitas en la capitalización (market_cap_basic / precio). Crecimiento implícito corregido: GOOGL +3% -> +16%,
   DELL -4% -> +8%, META +19% -> +21%. Lo detectó el agente de escenarios de DELL. Es el mismo error que con Asana (Clase A).
+
+## 2026-12-15: Alphabet (GOOGL) y Dell (DELL), fichas v2 con investigación en tres frentes (números, competencia, escenarios)
+- GOOGL: 12.349 M de acciones (A+B+C + preferida convertible), EBIT normalizado 34%, caja US$174,7 mil M + SpaceX (~US$65 mil M)
+  + Anthropic (~US$111 mil M) netos de impuestos como activos no operativos, deuda US$137,3 mil M, beta 1,20, tasa de inversión
+  85-100% (joroba de capex no explícita: −US$17 en la sensibilidad). Cuatro escenarios: Disrupción IA 10% (margen 20%), Bajista 25%
+  (26%), Base 45% (31%), Alcista 20% (34%). CAP 15 por la regla (ROIC mediano 30%).
+- DELL: 631 M de acciones diluidas, EBIT TTM US$19,6 mil M (10,9%, de pico), deuda total US$38,5 mil M (incluye US$21,2 mil M de
+  DFS sin netear sus cuentas por cobrar: no se cambia la convención), caja US$13,7 mil M, beta 1,51. Cuatro escenarios del ciclo de
+  IA: Bajista 25% (4,5%), Base 45% (7,5%, pico en 2029 y −19%), Alcista 20% (9%), Pico temprano 10% (5,5%). CAP 10.
+- Motor: calcular_v2 asigna el CAP por nombre de escenario (bajista/disrupción/pico 10, base = cap, alcista = cap+5) para fichas con
+  más de 3 escenarios; con 3 escenarios en el orden habitual no cambia nada. El Excel admite hasta 5 escenarios.
+- Revisión independiente en curso antes del veredicto.

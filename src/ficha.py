@@ -199,10 +199,22 @@ def calcular_v2(f, rf, cap, k_rd=0.0, k_sga=0.0):
     r = calcular(f, rf)
     base = construir_co(f, rf)
     caps = {0: 10, 1: cap, 2: min(cap + 5, 25)}
+
+    def cap_de(nombre, i):
+        """Bajista 10, base cap, alcista cap+5 por nombre (fichas con más de 3 escenarios); si no, por posición."""
+        n = nombre.lower()
+        if n.startswith("base"):
+            return cap
+        if n.startswith("alcista"):
+            return min(cap + 5, 25)
+        if n.startswith(("bajista", "disrup", "pico")):
+            return 10
+        return caps.get(i, cap)
+
     esc2 = []
     for i, e in enumerate(f.escenarios):
         c = co_escenario(base, e)
-        n = caps.get(i, cap)
+        n = cap_de(e.nombre, i)
         v = valor_v2(c, e, n, k_rd, k_sga)
         esc2.append(dict(nombre=e.nombre, prob=e.prob, cap=n, valor=v, upside=v / f.precio - 1))
     ve = sum(x["prob"] * x["valor"] for x in esc2)

@@ -1,0 +1,181 @@
+<title>Alphabet v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: encabezado con veredicto, fila de conteos que filtran, quintiles + sectores, tabla completa. */
+:root {
+  --bg: #f6f7fa; --surface: #ffffff; --ink: #141a2a; --muted: #5b6478; --line: #dfe3ec;
+  --accent: #1f3864; --accent-soft: #e6ebf5;
+  --buy: #1d7a46; --buy-bg: #dff3e6; --hold: #8a5a00; --hold-bg: #fbefd2;
+  --sell: #b0263a; --sell-bg: #fbe3e6; --rev: #4d5566; --rev-bg: #e8eaef; --na: #8a90a0;
+  --f-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 75ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-family: var(--f-num); font-weight: 500; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* Conteos */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.count { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: left;
+  cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-left: 4px solid var(--c); }
+.count:hover { border-color: var(--c); }
+.count[aria-pressed="true"] { background: var(--cbg); border-color: var(--c); }
+.count .n { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--c); }
+.count .l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.count .d { font-size: 12px; color: var(--muted); }
+.c-COMPRA { --c: var(--buy); --cbg: var(--buy-bg); } .c-MANTENER { --c: var(--hold); --cbg: var(--hold-bg); }
+.c-VENTA { --c: var(--sell); --cbg: var(--sell-bg); } .c-REVISAR { --c: var(--rev); --cbg: var(--rev-bg); }
+.c-SIN { --c: var(--na); --cbg: var(--rev-bg); }
+/* Paneles */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+svg text { fill: var(--muted); font-family: var(--f-num); font-size: 11px; }
+svg .lbl { fill: var(--ink); font-family: var(--f-ui); font-size: 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+td.r, th.r { text-align: right; }
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filters input { flex: 1 1 220px; }
+.filters label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tabla th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+#tabla th[aria-sort="ascending"]::after { content: " ▲"; } #tabla th[aria-sort="descending"]::after { content: " ▼"; }
+#tabla tbody tr { cursor: pointer; }
+#tabla tbody tr:hover td { background: var(--accent-soft); }
+.tk { font-family: var(--f-num); font-weight: 500; }
+.nm { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px;
+  color: var(--c); background: var(--cbg); }
+.neg { color: var(--sell); } .pos { color: var(--buy); }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-family: var(--f-num);
+  font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.q1 { background: var(--buy-bg); color: var(--buy); font-weight: 600; } .q5 { background: var(--sell-bg); color: var(--sell); }
+tr.detail td { white-space: normal; background: var(--bg); color: var(--muted); font-size: 12.5px; }
+.tablewrap { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prereg { max-width: 100%; }
+.prereg h3 { font-size: 14px; margin: 18px 0 6px; color: var(--accent); }
+.prereg p, .prereg li { max-width: 92ch; color: var(--ink); }
+.prereg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.prereg code { font-family: var(--f-num); font-size: 12px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+table.md { margin: 6px 0; width: auto; } table.md td, table.md th { white-space: normal; }
+.foot { font-size: 12px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count:last-child { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); }
+.tabbtn { font-family: var(--f-num); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); text-decoration: none; background: var(--surface); }
+.tabbtn[aria-current="page"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.tabpanel { display: grid; gap: 20px; } .tabpanel[hidden] { display: none !important; }
+.chart-esc { max-width: 680px; }
+.tabhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
+.co { font-size: 26px; margin: 2px 0 0; } .co .tk { color: var(--muted); font-size: 18px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 18px; } .kpis div { display: grid; gap: 2px; }
+.kpis span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpis b { font-size: 20px; font-weight: 500; }
+.panel h3 { font-size: 15px; margin: 0 0 10px; } .panel ul { padding-left: 18px; margin: 0; display: grid; gap: 6px; }
+td.tesis { white-space: normal; min-width: 260px; color: var(--muted); font-size: 12.5px; }
+details.research summary { cursor: pointer; font-weight: 600; }
+details.research h3 { font-size: 14px; margin: 16px 0 6px; color: var(--accent); }
+details.research h4 { font-size: 13px; margin: 12px 0 4px; }
+details.research p, details.research li { max-width: 95ch; font-size: 13px; }
+.funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.funnel div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.funnel b { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--accent); }
+.funnel span { font-size: 12px; color: var(--muted); }
+.callout { border-left: 4px solid var(--hold); background: var(--hold-bg); border-radius: 10px; padding: 12px 16px; }
+.callout p { margin: 0; max-width: 90ch; }
+a.tk { color: var(--accent); font-family: var(--f-num); }
+@media (max-width: 760px) { .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel.v2 { border-color: var(--accent); }</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Expectations Investing · versión 2 · 15-12-2026</div>
+    <h1>Alphabet Inc. (GOOGL)</h1>
+    <p class="lede">Ficha completa con la versión 2 del método y cuatro escenarios (incluye disrupción por IA): investigación en tres frentes (números, competencia y escenarios), acciones de todas las clases y participaciones como activos. Rf 4,88%.</p>
+  </header>
+  
+  <section class="tabpanel" id="googl" data-tab="GOOGL" >
+    <header class="tabhead">
+      <div><div class="eyebrow">FCF · flujo libre · datos al 2026-12-15</div>
+        <h2 class="co">Alphabet Inc. <span class="tk">GOOGL</span></h2></div>
+      <div class="kpis">
+        <div><span>Precio</span><b class="num">264,06</b></div>
+        <div><span>Valor esperado</span><b class="num">157,34</b></div>
+        <div><span>Upside esperado</span><b class="num neg">-40%</b></div>
+        <div><span>Precio de entrada</span><b class="num">131,12</b></div>
+        <div><span>Veredicto</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+    </header>
+    <div class="two">
+      <div class="panel"><h3>1 · Qué descuenta el precio</h3><ul><li>Con datos normalizados, el precio descuenta un crecimiento de ventas de <b>16,3%</b> anual por 10 años con margen constante.</li><li>Con la trayectoria del escenario base, el precio exige <b>más de 40 años</b> de ventaja competitiva (MIFP: años de crecimiento con retornos sobre el costo de capital).</li><li>El valor sin crecimiento explica el <b>41%</b> del precio.</li><li>Históricamente, el <b>4%</b> de las compañías de tamaño y crecimiento previo similares lograron al menos ese crecimiento (base rate, n = 46).</li></ul>
+        <p class="note">WACC 10,6%. </p></div>
+      <div class="panel"><h3>Normalización</h3><p class="note" style="margin-top:0">EBIT TTM GAAP 160,17 mil M → normalizado 160,17 mil M (margen 34,0% sobre ventas de 471,1 mil M)</p>
+        <div class="scroll"><table><thead><tr><th class="r">USD M</th><th>Ajuste</th></tr></thead><tbody></tbody></table></div>
+        <p class="note">Ventas TTM al 3T26 US$471,1 mil M (+22%): Search +12%, Cloud +103% (US$30,7 mil M en el 3T; margen 34% TTM, incluye venta de TPU como hardware). EBIT GAAP normalizado 34% (33,3% reportado; se suman el cargo de Waymo y parte de las multas). SBC 6,5% de las ventas, como gasto. Acciones A+B+C 12.294 M más la preferida convertible (12.349 M; TradingView cuenta solo la Clase A). Caja y bonos US$174,7 mil M más SpaceX (~US$65 mil M después de impuestos) y Anthropic (~US$111 mil M) como activos no operativos; deuda US$137,3 mil M. Capex TTM US$159,8 mil M (34% de las ventas), guía 2026 US$195-205 mil M y 2027 'significativamente' mayor: la tasa de inversión incremental pasó de 25% (2016-20) a 79% (2021-25) y 184% (TTM); se usa 85-100% constante (con la joroba de capex explícita el valor baja ~US$17). En 2026 no recompró y emitió ~US$62 mil M de acciones (incluye Berkshire a ~US$350). Backlog US$567,7 mil M (55% a 24 meses; incluye partes relacionadas).</p></div>
+    </div>
+    
+    <div class="panel v2"><h3>Versión 2 · período de ventaja e intangibles</h3>
+      <div class="kpis" style="margin-bottom:12px">
+        <div><span>Años que exige el precio (MIFP)</span><b class="num">más de 40 años</b></div>
+        <div><span>Años que justifica la regla (CAP)</span><b class="num">15</b></div>
+        <div><span>Valor esperado v2</span><b class="num">170,76</b></div>
+        <div><span>Upside v1 → v2</span><b class="num">-40% → -35%</b></div>
+        <div><span>Veredicto v2</span><span class="pill c-MANTENER">Seguimiento</span></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Valor v1 (10 años)</th><th class="r">Años v2</th>
+        <th class="r">Valor v2</th><th class="r">vs precio</th></tr></thead><tbody><tr><td>Disrupción IA</td><td class="r num">89,16</td><td class="r num">10</td><td class="r num">89,86</td><td class="r num neg">-66%</td></tr><tr><td>Bajista</td><td class="r num">123,24</td><td class="r num">10</td><td class="r num">126,07</td><td class="r num neg">-52%</td></tr><tr><td>Base</td><td class="r num">166,72</td><td class="r num">15</td><td class="r num">179,36</td><td class="r num neg">-32%</td></tr><tr><td>Alcista</td><td class="r num">212,97</td><td class="r num">20</td><td class="r num">247,71</td><td class="r num neg">-6%</td></tr></tbody></table></div>
+      <p class="note">CAP: ROIC mediano 30%. Intangibles: I+D 15,2% y SG&amp;A capitalizable 3,7% de las ventas. Reglas en
+        PREREGISTRO_V2.md: bajista 10 años, base CAP, alcista CAP + 5.</p></div>
+    <div class="panel"><h3>3 · Escenarios (borrador para el analista)</h3>
+      <div class="scroll"><table class="esc"><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">g año 1</th>
+        <th class="r">g año 10</th><th class="r">Margen EBIT objetivo</th><th class="r">Valor</th>
+        <th class="r">vs precio</th><th>Tesis</th></tr></thead><tbody><tr><td><b>Disrupción IA</b></td><td class="r num">10%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">20,0% en 5 años</td><td class="r num">89,16</td><td class="r num neg">-66%</td><td class="tesis">Los asistentes de IA se llevan las consultas comerciales y el capex no rinde: margen de 20%.</td></tr><tr><td><b>Bajista</b></td><td class="r num">25%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">26,0% en 4 años</td><td class="r num">123,24</td><td class="r num neg">-53%</td><td class="tesis">Search crece 4-6% (más volumen, menos precio por consulta); Cloud baja a +15-20%; depreciación de IA: margen de 26%.</td></tr><tr><td><b>Base</b></td><td class="r num">45%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">31,0% en 3 años</td><td class="r num">166,72</td><td class="r num neg">-37%</td><td class="tesis">El backlog de Cloud se convierte y Search sostiene +8-10% con anuncios en AI Mode: margen de 31%.</td></tr><tr><td><b>Alcista</b></td><td class="r num">20%</td><td class="r num">0,0%</td><td class="r num">0,0%</td><td class="r num">34,0% en 3 años</td><td class="r num">212,97</td><td class="r num neg">-19%</td><td class="tesis">TPU como segundo estándar de cómputo y Gemini gana: margen de 34%.</td></tr></tbody></table></div>
+      <div class="chart-esc"><svg viewBox="0 0 520 194" width="100%" role="img" aria-label="Valor por escenario contra precio"><text class="lbl" x="82" y="25" text-anchor="end">Disrupción IA · 10%</text><rect x="90" y="12" width="99.8" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="195.8" y="26" style="fill:var(--ink)">89,16</text><text class="lbl" x="82" y="59" text-anchor="end">Bajista · 25%</text><rect x="90" y="46" width="138.0" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="234.0" y="60" style="fill:var(--ink)">123,24</text><text class="lbl" x="82" y="93" text-anchor="end">Base · 45%</text><rect x="90" y="80" width="186.7" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="282.7" y="94" style="fill:var(--ink)">166,72</text><text class="lbl" x="82" y="127" text-anchor="end">Alcista · 20%</text><rect x="90" y="114" width="238.5" height="20" rx="3" fill="var(--sell)" opacity=".85"/><text x="334.5" y="128" style="fill:var(--ink)">212,97</text><text class="lbl" x="82" y="161" text-anchor="end">Esperado</text><rect x="90" y="148" width="176.2" height="20" rx="3" fill="var(--accent)" opacity=".85"/><text x="272.2" y="162" style="fill:var(--ink)">157,34</text><line x1="385.7" x2="385.7" y1="2" y2="178" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="385.7" y="191" text-anchor="middle" style="fill:var(--ink)">precio 264,06</text><line x1="236.8" x2="236.8" y1="2" y2="178" stroke="var(--hold)" stroke-dasharray="2 3"/></svg></div>
+      <p class="note">Línea negra: precio actual. Línea punteada amarilla: precio de entrada con margen de seguridad de
+        20%. Los supuestos se editan en la hoja GOOGL del Excel.</p></div>
+    <div class="two">
+      <div class="panel"><h3>2 · Turbina de value triggers</h3><svg viewBox="0 0 520 128" width="100%" role="img" aria-label="Turbina de value triggers"><line x1="365.0" x2="365.0" y1="0" y2="128" stroke="var(--muted)"/><text class="lbl" x="200" y="20" text-anchor="end">Costo de capital −0,5 pp</text><rect x="365.0" y="8" width="91.2" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="462.2" y="21" text-anchor="start" style="fill:var(--ink)">+5,7%</text><text class="lbl" x="200" y="50" text-anchor="end">Ventas +1 pp por año</text><rect x="365.0" y="38" width="78.7" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="449.7" y="51" text-anchor="start" style="fill:var(--ink)">+4,9%</text><text class="lbl" x="200" y="80" text-anchor="end">Margen EBIT +1 pp</text><rect x="365.0" y="68" width="55.1" height="18" rx="3" fill="var(--buy)" opacity=".8"/><text x="426.1" y="81" text-anchor="start" style="fill:var(--ink)">+3,4%</text><text class="lbl" x="200" y="110" text-anchor="end">Inversión incremental +10 pp</text><rect x="334.4" y="98" width="30.6" height="18" rx="3" fill="var(--sell)" opacity=".8"/><text x="328.4" y="111" text-anchor="end" style="fill:var(--ink)">-1,9%</text></svg>
+        <p class="note">Cambio del valor por acción del escenario base ante cada shock. Muestra qué variable importa.</p></div>
+      <div class="panel"><h3>2 · Análisis competitivo (borrador)</h3><ul><li>Search (~90% de participación), YouTube, Android y Cloud (16% del mercado, creciendo 103%); Gemini con más de 1.000 M de usuarios.</li><li>Ventaja de escala, datos y costo de cómputo propio (TPU); el ROIC operativo fue 37-89% en 2015-25, pero el incremental bajó a 15-23%.</li><li>Riesgos: la IA baja el precio por consulta (AI Mode monetiza menos), capex de US$200-300 mil M por año y regulación (apelación en ene-27).</li></ul>
+        <h3 style="margin-top:14px">Qué vigilar</h3><ul><li>4T26 (fines de ene-2027): Search <10% con clics <=5% confirma el bajista; 13-15% con anuncios en AI Mode lo refuta.</li><li>Guía de capex 2027 (>= US$300 mil M sin aceleración de Cloud es negativo), depreciación y vuelta del FCF y las recompras.</li><li>Conversión del backlog de Cloud y su concentración (Anthropic, Meta, Crux AI).</li><li>Apelación del caso de búsqueda (audiencia en ene-2027) y acuerdo con Apple.</li></ul></div>
+    </div>
+    <details class="panel research"><summary>Investigación completa con fuentes (research_GOOGL.md)</summary></details>
+  </section>
+  <section class="panel"><h3>Lo que no está en los escenarios</h3>
+<p><b>Opciones reales</b> (Black-Scholes, de la investigación): Waymo a escala US$1,9 por acción, TPU a terceros US$1,3 e Isomorphic
+US$0,55; en conjunto suman ~US$3,7 al valor esperado. <b>Joroba de capex</b>: con la inversión de 2027-29 explícita (en vez de una tasa
+constante) el valor esperado baja ~US$17. <b>Costo de capital</b>: con la regla (beta 1,20) el WACC es ~10,9%; el mercado parece usar
+8-9%. Con un WACC de ~7,6% el valor llegaría al precio: buena parte de la brecha es la tasa, no los flujos.</p></section>
+</div>

@@ -14,7 +14,7 @@ F = Font(name=FONT)
 GREEN = Font(name=FONT, color="008000")
 MM = 1e6
 T_MAX = 25
-ESC = ["B", "C", "D"]
+ESC = ["B", "C", "D", "E", "F"]   # hasta 5 escenarios
 YRS = [L(c) for c in range(3, 3 + T_MAX)]          # C..AA = años 1..25
 LAST = YRS[-1]
 
@@ -43,7 +43,8 @@ def _resultado(ws, r, refs, b, precio_ref="B4", prob_row=None):
         _celda(ws, f"{c}{b + 1}", f"={ref}", "#,##0.00")
         _celda(ws, f"{c}{b + 2}", f"={c}{b + 1}/${precio_ref[0]}${precio_ref[1:]}-1", "0%")
     _celda(ws, f"A{b + 4}", "Valor esperado (USD)", font=BOLD)
-    _celda(ws, f"B{b + 4}", f"=SUMPRODUCT(B{prob_row}:D{prob_row},B{b + 1}:D{b + 1})", "#,##0.00", font=BOLD)
+    u = ESC[len(r["escenarios"]) - 1]
+    _celda(ws, f"B{b + 4}", f"=SUMPRODUCT(B{prob_row}:{u}{prob_row},B{b + 1}:{u}{b + 1})", "#,##0.00", font=BOLD)
     _celda(ws, f"A{b + 5}", "Upside esperado")
     _celda(ws, f"B{b + 5}", f"=B{b + 4}/{precio_ref}-1", "0%")
     _celda(ws, f"A{b + 6}", "Margen de seguridad exigido")
@@ -143,7 +144,7 @@ def hoja_fcf(wb, f, r, rf, k_rd, k_sga):
             extra = f"+({e['extra']})" if e.get("extra") else ""
             _celda(ws, f"B{b + 11}", f"=(SUM($C{b + 8}:${LAST}{b + 8})+B{b + 9}+B{b + 10}-$B$13+$B$14)/$B$5{extra}", "#,##0.00", font=BOLD)
         refs.append(f"B{b + 11}")
-    pos = _resultado(ws, r, refs, 42 + 3 * 13 + 1, prob_row=P_PROB)
+    pos = _resultado(ws, r, refs, 42 + len(r['escenarios']) * 13 + 1, prob_row=P_PROB)
     ws.column_dimensions["A"].width = 46
     for c in range(2, 3 + T_MAX):
         ws.column_dimensions[L(c)].width = 11
@@ -200,7 +201,7 @@ def hoja_equity(wb, f, r, rf):
         extra = f"+({e['extra']})" if e.get("extra") else ""
         _celda(ws, f"B{b + 11}", f"=(SUM($C{b + 6}:${LAST}{b + 6})+B{b + 9})/$B$5{extra}", "#,##0.00", font=BOLD)
         refs.append(f"B{b + 11}")
-    pos = _resultado(ws, r, refs, 42 + 3 * 13 + 1, prob_row=P_PROB)
+    pos = _resultado(ws, r, refs, 42 + len(r['escenarios']) * 13 + 1, prob_row=P_PROB)
     ws.column_dimensions["A"].width = 40
     return pos
 
