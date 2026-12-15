@@ -229,3 +229,13 @@ todo cambio a ellos se anota acá.
 - Escudo fiscal: NOL federal US$1.588 M con la misma función que CTEK (`escudo_fiscal`, 14 años), multiplicado por 0,60
   (parte del resultado en EE.UU.). No se modelan límites de la sección 382.
 - Motivo: pedido del usuario. Investigación: resultados/asan/research_ASAN.md.
+
+## 2026-12-15: Sterling Infrastructure (STRL), ficha v2
+- Precio US$293,5, 30,5 M de acciones, ventas TTM US$4.313 M, EBIT GAAP TTM US$784 M (18,2%), deuda neta ajustada ~US$140 M
+  (deuda 250, caja 110: solo la mitad de la caja de las JV), beta 2,03 acotada a 1,8, impuesto 25%.
+- Escenarios con el ciclo de data centers (pedido del usuario, gráficos de Apollo/Carnegie sobre demoras y capex como % del PIB):
+  Bajista 30% (moratoria en Texas y recorte de capex: −5%, −10%, −20%, −10%, luego +3%; margen 8%, inversión 20%),
+  Base 50% (pico 2028-29 y caída: +15%, +10%, +5%, −10%, −5%, luego +3%; margen 13%, inversión 12%),
+  Alcista 20% (ciclo largo: +25% bajando a +3%; margen 16%, inversión 6%).
+- Sensibilidad de demora: el base con 1 y 2 años de ventas corridas.
+- Investigación: resultados/strl/research_STRL.md (transcripciones de llamadas solo vía resúmenes de segunda mano).
