@@ -263,3 +263,13 @@ todo cambio a ellos se anota acá.
 - Motor: calcular_v2 asigna el CAP por nombre de escenario (bajista/disrupción/pico 10, base = cap, alcista = cap+5) para fichas con
   más de 3 escenarios; con 3 escenarios en el orden habitual no cambia nada. El Excel admite hasta 5 escenarios.
 - Revisión independiente en curso antes del veredicto.
+- Revisión independiente (mismo día) y correcciones aplicadas:
+  GOOGL: joroba de capex 2027-29 restada como extra por escenario (−US$19 a −34 por acción); Anthropic a precio de mercado
+  (cotiza desde el 18-nov: ~US$190 mil M netos, antes US$111 mil M de libros); multas devengadas US$13,8 mil M a la deuda y otras
+  acciones cotizadas US$6,7 mil M a la caja; textos de WACC (10,65%) y opciones (~US$3,1 ponderadas). CAP 20 queda como decisión
+  pendiente (exige documentar la ventaja y beta de industria; daría ~US$190). Resultado: US$148,6 (−44%).
+  DELL: en años de ventas en baja el capital de trabajo no libera caja (FY23-24 lo consumió): se anula la liberación con un extra;
+  deuda sin arrendamientos (US$37,7 mil M), caja sin restringida más inversiones estratégicas (US$2,7 mil M); 623,5 M de acciones
+  (mismo criterio que GOOGL); la tabla de demoras usa el mismo CAP y ajuste de intangibles que la ficha. Nota de DFS corregida.
+  Resultado: US$165,4 (−45%). Márgenes del bajista (4,5%) y pico temprano (5,5%) debajo del piso histórico: se mantienen
+  (cubren el riesgo de inventario con memoria cara, US$29,4 mil M).
