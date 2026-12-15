@@ -142,5 +142,152 @@
     ]
    ]
   }
+ },
+ {
+  "ticker": "GG",
+  "nombre": "Summit a plena capacidad (por encima del +10% del escenario base)",
+  "que": "Si la puesta en marcha de Summit (Nuevo M\u00e9xico) funciona, Golconda completa la rampa hasta el ritmo del PEA; si no, la frena.",
+  "supuestos": [
+   "Ritmo del PEA 2022 (9.500 oz de oro y 444.000 oz de plata por a\u00f1o) con un recorte de 40% por ser una reapertura con recurso viejo: ~US$31 M de ventas a oro US$3.500 y plata US$40",
+   "Menos lo que el escenario base ya cuenta (+10% de volumen, ~US$4,7 M): ~US$26 M de ventas adicionales",
+   "Margen EBIT de 30% (menor al 37% de Galaxy por ser una puesta en marcha) y 25% de impuestos (EE.UU.): ~US$5,8 M por a\u00f1o",
+   "7 a\u00f1os de vida (PEA), descontado al 16,9% (WACC de la ficha, con prima pa\u00eds)",
+   "Inversi\u00f3n para completar la rampa: US$10 M (el PEA estima US$13,4 M de capex de vida \u00fatil y ya se gast\u00f3 una parte)",
+   "Se decide en ~1,5 a\u00f1os (cuando Summit muestre ritmo); volatilidad 50% (oro m\u00e1s riesgo de ejecuci\u00f3n)",
+   "No incluye extender la vida de Galaxy: con el residual perpetuo de la ficha eso ya est\u00e1 contado"
+  ],
+  "moneda": "US$",
+  "v_T": 22897394.703835834,
+  "S": 18116083.08501739,
+  "X": 10000000.0,
+  "T": 1.5,
+  "sigma": 0.5,
+  "r": 0.048799999999999996,
+  "call": 9361444.559251929,
+  "p_ejercer": 0.7833913154602854,
+  "vpn_hoy": 10204229.653944496,
+  "por_accion": 0.13111266889708584,
+  "precio": 1.5943545983266207,
+  "sin_opcion": [
+   "Bajista",
+   "Base"
+  ],
+  "antes": {
+   "valor": 1.2110059175491616,
+   "upside": -0.24044129278380644,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     0.48583846402020514
+    ],
+    [
+     "Base",
+     0.5,
+     1.1910093079017514
+    ],
+    [
+     "Alcista",
+     0.2,
+     2.348748621961122
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 1.3158960526668304,
+   "upside": -0.17465283190580738,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     0.616951132917291
+    ],
+    [
+     "Base",
+     0.5,
+     1.3221219767988373
+    ],
+    [
+     "Alcista",
+     0.2,
+     2.348748621961122
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "NBIS",
+  "nombre": "Un GW adicional de capacidad (sitios propios 2027-2030) por encima del escenario base",
+  "que": "Nebius tiene 5 GW de potencia contratada y >3 GW de sitios propios en desarrollo; el base factura ~2 GW en 2030. Construir 1 GW m\u00e1s es una decisi\u00f3n que puede esperar a ver precios de GPU y demanda de inferencia.",
+  "supuestos": [
+   "1 GW = 1.000 MW a US$20 M de ventas anuales por MW (los contratos nuevos superan US$25 M; se descuenta el envejecimiento de las GPU): US$20.000 M de ventas",
+   "Margen EBIT de 22% (el del escenario base) y 21% de impuestos: ~US$3.480 M de NOPAT por a\u00f1o",
+   "15 a\u00f1os de vida (edificio y energ\u00eda; las GPU se reponen con la depreciaci\u00f3n, que ya est\u00e1 en el EBIT), descontado al 9,6% (WACC de la ficha)",
+   "Inversi\u00f3n: 1,4 x \u0394Ventas = US$28.000 M (la misma tasa neta de la ficha: capex de ~US$40 M por MW menos prepagos y depreciaci\u00f3n)",
+   "Se decide en ~3 a\u00f1os (2029, cuando se entreguen los sitios propios); volatilidad 60% (neocloud, precio de GPU)",
+   "Las participaciones (ClickHouse, Toloka, Avride) no son una opci\u00f3n: la ficha ya las resta de la deuda neta"
+  ],
+  "moneda": "US$",
+  "v_T": 27053504631.818146,
+  "S": 20549055782.70265,
+  "X": 28000000000.0,
+  "T": 3.0,
+  "sigma": 0.6,
+  "r": 0.048799999999999996,
+  "call": 7152965732.360321,
+  "p_ejercer": 0.24937686260154773,
+  "vpn_hoy": -718930370.8904152,
+  "por_accion": 24.421187205054014,
+  "precio": 84.4,
+  "sin_opcion": [
+   "Bajista",
+   "Base"
+  ],
+  "antes": {
+   "valor": 71.07313568472398,
+   "upside": -0.1579012359629861,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.35,
+     -112.51110520473311
+    ],
+    [
+     "Base",
+     0.45,
+     49.00005899244372
+    ],
+    [
+     "Alcista",
+     0.2,
+     442.0099797989044
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 90.6100854487672,
+   "upside": 0.07357921147828428,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.35,
+     -88.0899179996791
+    ],
+    [
+     "Base",
+     0.45,
+     73.42124619749774
+    ],
+    [
+     "Alcista",
+     0.2,
+     442.0099797989044
+    ]
+   ]
+  }
  }
 ]

@@ -189,3 +189,14 @@ todo cambio a ellos se anota acá.
 - CTEK: programa internacional de HALO (40 unidades por año, contribución 45%, 8 años, WACC 14%), X = C$3 M, T = 2, sigma 60%: C$0,135 por acción en bajista y base. Valor esperado +29% -> +45%.
 - LITE: CPO a escala por encima del base (US$4.000 M de ventas, EBIT 30%, 12 años, WACC 13,6%), X = US$2.500 M, T = 3, sigma 50%: US$20,5 por acción en bajista y base. Valor esperado −52% -> −49%.
 - Supuestos de las opciones en borrador; ver sensibilidad en resultados/opciones_reales/.
+
+## 2026-12-15: opciones reales para GG y NBIS
+- GG: opción de completar Summit a plena capacidad (por encima del +10% del base). PEA 2022 con 40% de recorte por reapertura
+  (~5.700 oz Au + 266.000 oz Ag por año), oro US$3.500 y plata US$40, menos lo que ya cuenta el base; margen EBIT 30%, impuesto 25%,
+  7 años, k = WACC de la ficha (16,9%), X = US$10 M (resto del capex del PEA), T = 1,5 años, σ = 50%. Precio actualizado a C$2,30
+  (USDCAD 1,4426) solo en esta prueba. No se modela la extensión de vida de Galaxy porque el residual perpetuo ya la cuenta.
+- NBIS: opción de construir 1 GW más que el base (sitios propios 2027-2030). US$20 M de ventas por MW, margen 22%, impuesto 21%,
+  15 años, k = WACC de la ficha (9,6%), X = 1,4 x ΔVentas (tasa neta de la ficha), T = 3 años, σ = 60%. Precio US$84,40.
+  El VPN del proyecto hoy es negativo (−US$0,7 mil M): todo el valor es flexibilidad, muy sensible a σ y a los flujos.
+- Ambas se suman solo a Bajista y Base (el Alcista ya incluye Summit plena / más capacidad). Motivo: pedido del usuario de
+  probar opciones reales en GG y NBIS. La ficha publicada no cambia.

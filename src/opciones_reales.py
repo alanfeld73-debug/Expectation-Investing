@@ -1,4 +1,4 @@
-"""Opciones reales (Rappaport & Mauboussin, cap. "Beyond DCF"): prueba con CTEK y LITE.
+"""Opciones reales (Rappaport & Mauboussin, cap. "Beyond DCF"): prueba con CTEK, LITE, GG y NBIS.
 
 Valor = DCF del negocio actual (la ficha v2, sin tocar) + opciones reales identificables que los escenarios no incluyen.
 Cada opción es una call europea de Black-Scholes:
@@ -52,6 +52,35 @@ OPCIONES = {
                    "Se decide en ~3 años (2029, cuando se vea la adopción); volatilidad 50%",
                    "El segundo contrato de CPO (> US$5.000 M) ya está en el escenario base: esto es lo que excede ese contrato"],
         sin_opcion=["Bajista", "Base"], moneda="US$"),
+    "GG": dict(
+        nombre="Summit a plena capacidad (por encima del +10% del escenario base)",
+        que="Si la puesta en marcha de Summit (Nuevo México) funciona, Golconda completa la rampa hasta el ritmo del PEA; si no, la frena.",
+        flujo=(0.60 * (9500 * 3500 + 444e3 * 40) - 0.10 * 1.28 * 37e6) * 0.30 * (1 - 0.25), anios=7, k=0.169, T=1.5, X=10e6,
+        sigma=0.50,
+        supuestos=["Ritmo del PEA 2022 (9.500 oz de oro y 444.000 oz de plata por año) con un recorte de 40% por ser una reapertura "
+                   "con recurso viejo: ~US$31 M de ventas a oro US$3.500 y plata US$40",
+                   "Menos lo que el escenario base ya cuenta (+10% de volumen, ~US$4,7 M): ~US$26 M de ventas adicionales",
+                   "Margen EBIT de 30% (menor al 37% de Galaxy por ser una puesta en marcha) y 25% de impuestos (EE.UU.): ~US$5,8 M por año",
+                   "7 años de vida (PEA), descontado al 16,9% (WACC de la ficha, con prima país)",
+                   "Inversión para completar la rampa: US$10 M (el PEA estima US$13,4 M de capex de vida útil y ya se gastó una parte)",
+                   "Se decide en ~1,5 años (cuando Summit muestre ritmo); volatilidad 50% (oro más riesgo de ejecución)",
+                   "No incluye extender la vida de Galaxy: con el residual perpetuo de la ficha eso ya está contado"],
+        sin_opcion=["Bajista", "Base"], moneda="US$", precio=2.30 / 1.44259),
+    "NBIS": dict(
+        nombre="Un GW adicional de capacidad (sitios propios 2027-2030) por encima del escenario base",
+        que="Nebius tiene 5 GW de potencia contratada y >3 GW de sitios propios en desarrollo; el base factura ~2 GW en 2030. "
+            "Construir 1 GW más es una decisión que puede esperar a ver precios de GPU y demanda de inferencia.",
+        flujo=1000 * 20e6 * 0.22 * (1 - 0.21), anios=15, k=0.096, T=3.0, X=1.4 * 1000 * 20e6, sigma=0.60,
+        supuestos=["1 GW = 1.000 MW a US$20 M de ventas anuales por MW (los contratos nuevos superan US$25 M; se descuenta el "
+                   "envejecimiento de las GPU): US$20.000 M de ventas",
+                   "Margen EBIT de 22% (el del escenario base) y 21% de impuestos: ~US$3.480 M de NOPAT por año",
+                   "15 años de vida (edificio y energía; las GPU se reponen con la depreciación, que ya está en el EBIT), descontado "
+                   "al 9,6% (WACC de la ficha)",
+                   "Inversión: 1,4 x ΔVentas = US$28.000 M (la misma tasa neta de la ficha: capex de ~US$40 M por MW menos prepagos y "
+                   "depreciación)",
+                   "Se decide en ~3 años (2029, cuando se entreguen los sitios propios); volatilidad 60% (neocloud, precio de GPU)",
+                   "Las participaciones (ClickHouse, Toloka, Avride) no son una opción: la ficha ya las resta de la deuda neta"],
+        sin_opcion=["Bajista", "Base"], moneda="US$", precio=84.40),
 }
 
 
@@ -61,6 +90,9 @@ def evaluar(t, f, rf):
     call, p_ej = bs_call(S, o["X"], o["T"], rf, o["sigma"])
     vpn_hoy = S - o["X"] / (1 + o["k"]) ** o["T"]   # el mismo proyecto como obligación (sin flexibilidad)
     por_accion = call / f.acciones
+    if "precio" in o:                       # precio actualizado para esta prueba (la ficha publicada queda igual)
+        f = copy.deepcopy(f)
+        f.precio = o["precio"]
     base = calcular_v2(f, rf, 10)["v2"]
     g = copy.deepcopy(f)
     for e in g.escenarios:
@@ -79,10 +111,12 @@ def evaluar(t, f, rf):
 def main():
     import canada_fichas as CF
     import opticas as O
+    import fichas_watchlist as W
     rf = rates.rf10()[0]
     f_ctek = copy.deepcopy(CF.FICHAS["CTEK"])
     CF.escudo_fiscal(f_ctek, rf, CF.NOL_CTEK)      # la ficha publicada incluye el escudo fiscal
-    res = [evaluar("CTEK", f_ctek, rf), evaluar("LITE", O.FICHAS["LITE"], rf)]
+    res = [evaluar("CTEK", f_ctek, rf), evaluar("LITE", O.FICHAS["LITE"], rf),
+           evaluar("GG", CF.FICHAS["GG"], rf), evaluar("NBIS", W.FICHAS["NBIS"], rf)]
     out = os.path.join(ROOT, "resultados", "opciones_reales")
     os.makedirs(out, exist_ok=True)
     json.dump(res, open(os.path.join(out, "opciones_reales.json"), "w"), indent=1)
@@ -109,8 +143,10 @@ def pagina(res):
     import piloto as P
     import canada_fichas as CF
     import opticas as O
+    import fichas_watchlist as W
     rf = res[0]["r"]
-    acc = {"CTEK": CF.FICHAS["CTEK"].acciones, "LITE": O.FICHAS["LITE"].acciones}
+    acc = {"CTEK": CF.FICHAS["CTEK"].acciones, "LITE": O.FICHAS["LITE"].acciones, "GG": CF.FICHAS["GG"].acciones,
+           "NBIS": W.FICHAS["NBIS"].acciones}
     mm = lambda x, m: f"{m}{x / 1e6:,.1f} M".replace(",", "X").replace(".", ",").replace("X", ".")
     bloques = ""
     for r in res:
@@ -129,7 +165,7 @@ def pagina(res):
 <p><b>Paso 2. La opción.</b> {r['que']}</p><ul>{sup}</ul>
 <p><b>Paso 3. Los cinco datos de Black-Scholes.</b> Valor del proyecto al decidir {mm(r['v_T'], m)} → hoy (S) {mm(r['S'], m)};
 inversión (X) {mm(r['X'], m)}; plazo (T) {P.num(r['T'], 1)} años; volatilidad (σ) {P.pct(r['sigma'])}; tasa libre de riesgo (r) {P.pct(rf, 2)}.</p>
-<p><b>Paso 4. El valor de la opción.</b> {mm(r['call'], m)} = {m}{P.num(r['por_accion'], 3 if t == 'CTEK' else 2)} por acción. De eso,
+<p><b>Paso 4. El valor de la opción.</b> {mm(r['call'], m)} = {m}{P.num(r['por_accion'], 3 if t in ('CTEK', 'GG') else 2)} por acción. De eso,
 {mm(intr, m)} es valor "intrínseco" (el proyecto ya vale más que lo que cuesta) y {mm(r['call'] - intr, m)} es el valor de poder esperar
 y decidir después. Probabilidad (neutral al riesgo) de que convenga lanzarlo: {P.pct(r['p_ejercer'])}.</p>
 <p><b>Paso 5. Se suma solo donde la ficha no la incluye.</b></p>
@@ -145,7 +181,7 @@ y decidir después. Probabilidad (neutral al riesgo) de que convenga lanzarlo: {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>{estilo}</style>
-<div class="wrap"><header><div class="eyebrow">Expectations Investing · opciones reales · prueba con CTEK y LITE</div>
+<div class="wrap"><header><div class="eyebrow">Expectations Investing · opciones reales · prueba con CTEK, LITE, GG y NBIS</div>
 <h1>Opciones reales: lo que el DCF no ve</h1>
 <p class="lede">Valor = DCF del negocio actual + opciones reales identificables. Cada opción es una call de Black-Scholes: el
 derecho, no la obligación, de invertir X en un proyecto que hoy vale S, decidiendo en T años. Se suma solo a los escenarios cuya
