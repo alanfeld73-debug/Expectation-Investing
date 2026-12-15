@@ -211,3 +211,12 @@ todo cambio a ellos se anota acá.
 - NVO: amicretina. Ventas pico US$10 mil M, margen 40%, impuesto 22%, ponderado por 65% de éxito de fase 3, 10 años, k = 8,5%,
   X = US$5 mil M, T = 3, σ = 55%. Bajista y Base. Precio US$39,51.
 - Motivo: pedido del usuario. Las fichas publicadas no cambian; los precios se actualizan solo en esta prueba.
+
+## 2026-12-15: MELI como cartera de opciones
+- A la opción bancaria se suman tres más, valuadas una por una y sumadas (techo: supone independencia):
+  publicidad fuera del sitio (US$3 mil M de ventas, margen 40%, X = US$1,5 mil M, T = 3, σ = 50%, Bajista y Base);
+  logística para terceros (US$4 mil M, margen 10%, X = US$2,5 mil M, T = 3, σ = 45%, Bajista y Base);
+  ecosistema completo en Chile y Colombia (US$3 mil M, margen 10%, X = US$1,5 mil M, T = 4, σ = 55%, los tres).
+  Todas a 15 años, impuesto 28%, k = 14,2%. Tamaños estimados [I]: MELI no publica ventas de publicidad ni de logística.
+- Comparación: un punto de margen del escenario base mueve el valor esperado ~US$56 por acción.
+- Motivo: el usuario señaló que con una sola opción no se ven las demás que tiene MELI.

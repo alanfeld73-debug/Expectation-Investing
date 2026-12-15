@@ -125,7 +125,66 @@ OPCIONES = {
                    "Se decide en ~3 años (datos de fase 3); volatilidad 55% (precio en EE.UU. y competencia de Lilly)",
                    "Se suma al Bajista y al Base; el Alcista ya supone un pipeline oral exitoso"],
         sin_opcion=["Bajista", "Base"], moneda="US$", precio=39.51),
+    # MELI tiene varias opciones a la vez (plataforma): se evalúan una por una y como cartera (ver `cartera`)
+    "MELI-ADS": dict(
+        nombre="MELI: publicidad fuera de la plataforma (red de medios y TV conectada)",
+        que="Mercado Ads ya crece 51% dentro del sitio (eso está en el base). La opción es vender los datos de compra de 100 M de "
+            "usuarios como red de medios fuera del sitio (alianzas de TV conectada con Netflix, Disney, Roku y HBO Max).",
+        flujo=3e9 * 0.40 * (1 - 0.28), anios=15, k=0.142, T=3.0, X=1.5e9, sigma=0.50,
+        supuestos=["US$3.000 M de ventas adicionales hacia 2029 con margen EBIT de 40% (menor que el de la publicidad en el sitio) "
+                   "y 28% de impuestos: ~US$860 M por año",
+                   "15 años, descontado al 14,2% (WACC de la ficha)",
+                   "Inversión: US$1.500 M (tecnología publicitaria, equipo comercial y compras de ad-tech)",
+                   "Se decide en ~3 años; volatilidad 50%",
+                   "Bajista y Base; el Alcista ya supone escala de publicidad"],
+        sin_opcion=["Bajista", "Base"], moneda="US$", precio=1424.0),
+    "MELI-LOG": dict(
+        nombre="MELI: Mercado Envíos como logística para terceros",
+        que="La red propia (centros Metro, robótica, flota y aviones) puede venderse a comercios fuera del marketplace, como hizo "
+            "Amazon con su logística.",
+        flujo=4e9 * 0.10 * (1 - 0.28), anios=15, k=0.142, T=3.0, X=2.5e9, sigma=0.45,
+        supuestos=["US$4.000 M de ventas adicionales con margen EBIT de 10% (negocio de logística) y 28% de impuestos: ~US$290 M por año",
+                   "15 años, descontado al 14,2%",
+                   "Inversión: US$2.500 M en centros y flota adicionales",
+                   "Se decide en ~3 años; volatilidad 45%",
+                   "Bajista y Base; el Alcista ya supone escala logística"],
+        sin_opcion=["Bajista", "Base"], moneda="US$", precio=1424.0),
+    "MELI-PAIS": dict(
+        nombre="MELI: repetir el ecosistema completo en Chile y Colombia",
+        que="En Brasil, México y Argentina MELI tiene marketplace, logística, pagos y crédito. Llevar el paquete completo a Chile y "
+            "Colombia es una decisión que puede esperar a ver la escala de cada país.",
+        flujo=3e9 * 0.10 * (1 - 0.28), anios=15, k=0.142, T=4.0, X=1.5e9, sigma=0.55,
+        supuestos=["US$3.000 M de ventas adicionales con margen EBIT de 10% y 28% de impuestos: ~US$215 M por año",
+                   "15 años, descontado al 14,2%",
+                   "Inversión: US$1.500 M (logística, capital para crédito y subsidios de entrada)",
+                   "Se decide en ~4 años; volatilidad 55%",
+                   "Los tres escenarios (ninguno lo incluye)"],
+        sin_opcion=["Bajista", "Base", "Alcista"], moneda="US$", precio=1424.0),
 }
+
+MELI_CARTERA = ["MELI", "MELI-ADS", "MELI-LOG", "MELI-PAIS"]
+
+
+def cartera(claves, f, rf):
+    """Suma varias opciones a la misma ficha (cada una solo en sus escenarios). Supone opciones independientes: es un techo,
+    porque compiten por el mismo capital y la misma gerencia, y en el bajista suelen fallar juntas."""
+    g = copy.deepcopy(f)
+    g.precio = OPCIONES[claves[0]].get("precio", f.precio)
+    base = calcular_v2(g, rf, 10)["v2"]
+    filas = []
+    for c in claves:
+        o = OPCIONES[c]
+        _, S = proyecto(o["flujo"], o["anios"], o["k"], o["T"])
+        call, p = bs_call(S, o["X"], o["T"], rf, o["sigma"])
+        filas.append((o["nombre"], call, call / f.acciones, p, o["sin_opcion"]))
+        for e in g.escenarios:
+            if e.nombre in o["sin_opcion"]:
+                e.extra += call / f.acciones
+    con = calcular_v2(g, rf, 10)["v2"]
+    necesario = 1.2 * g.precio - base["valor_esperado"]     # valor esperado por acción que falta para COMPRA
+    return dict(filas=filas, precio=g.precio, antes=base["valor_esperado"], despues=con["valor_esperado"],
+                up_antes=base["upside_esperado"], up_despues=con["upside_esperado"], veredicto=con["veredicto"],
+                necesario=necesario, necesario_total=necesario * f.acciones)
 
 
 def evaluar(t, f, rf):
@@ -162,6 +221,12 @@ def main():
     res = [evaluar("CTEK", f_ctek, rf), evaluar("LITE", O.FICHAS["LITE"], rf),
            evaluar("GG", CF.FICHAS["GG"], rf), evaluar("NBIS", W.FICHAS["NBIS"], rf)]
     res += [evaluar(t, W.FICHAS[t], rf) for t in ("MELI", "UBER", "NU", "NVO")]
+    res += [evaluar(t, W.FICHAS["MELI"], rf) for t in MELI_CARTERA[1:]]
+    cm = cartera(MELI_CARTERA, W.FICHAS["MELI"], rf)
+    print("MELI cartera", {k: v for k, v in cm.items() if k != "filas"})
+    for x in cm["filas"]:
+        print("  ", x[0][:50], round(x[1] / 1e9, 2), round(x[2], 1), round(x[3], 2))
+    res[0]["_cartera_meli"] = cm
     out = os.path.join(ROOT, "resultados", "opciones_reales")
     os.makedirs(out, exist_ok=True)
     json.dump(res, open(os.path.join(out, "opciones_reales.json"), "w"), indent=1)
@@ -182,6 +247,41 @@ def sensibilidad(t, acciones, rf):
         intr = max(S - o["X"] * math.exp(-rf * o["T"]), 0)
         filas.append((lab, S, c, intr, c - intr, c / acciones, p))
     return filas
+
+
+def margen_meli(rf, precio=1424.0):
+    """Para comparar: cuánto mueve un punto de margen del escenario base de MELI (sin opciones)."""
+    import fichas_watchlist as W
+    out = []
+    for m in (0.12, 0.13, 0.14, 0.15):
+        g = copy.deepcopy(W.FICHAS["MELI"])
+        g.precio = precio
+        g.escenarios[1].margen = m
+        v = calcular_v2(g, rf, 10)["v2"]
+        out.append((m, v["valor_esperado"], v["upside_esperado"]))
+    return out
+
+
+def seccion_cartera(cm, rf):
+    import piloto as P
+    filas = "".join(f"<tr><td>{n}</td><td class='r num'>US${c / 1e9:,.2f} mil M</td><td class='r num'>{P.num(pa)}</td>"
+                    f"<td class='r num'>{P.pct(p)}</td><td>{', '.join(so)}</td></tr>" for n, c, pa, p, so in cm["filas"])
+    tabla = margen_meli(rf, cm["precio"])
+    paso = (tabla[-1][1] - tabla[0][1]) / 3
+    mg = "".join(f"<tr><td>{P.pct(m)}</td><td class='r num'>{P.num(v)}</td><td class='r num'>{P.pct(u)}</td></tr>"
+                 for m, v, u in tabla)
+    return f"""<section class="panel"><h2>MELI como cartera de opciones</h2>
+<p>Una plataforma tiene varias opciones a la vez. Se valúan una por una y se suman, cada una solo en los escenarios que no la
+incluyen. Sumar supone que son independientes: es un techo, porque compiten por el mismo capital y en el bajista suelen fallar juntas.</p>
+<div class="scroll"><table><thead><tr><th>Opción</th><th class="r">Valor</th><th class="r">Por acción</th><th class="r">P(lanzar)</th>
+<th>Se suma en</th></tr></thead><tbody>{filas}</tbody></table></div>
+<p><b>Resultado.</b> Valor esperado US${P.num(cm['antes'])} → <b>US${P.num(cm['despues'])}</b> contra un precio de US${P.num(cm['precio'])}
+({P.pct(cm['up_antes'])} → <b>{P.pct(cm['up_despues'])}</b>), {cm['veredicto']}. Para llegar a COMPRA (+20%) faltan US${P.num(cm['necesario'])}
+por acción de valor esperado sin opciones: unos US${cm['necesario_total'] / 1e9:,.1f} mil M ponderados por probabilidad.</p>
+<p><b>Para comparar: el margen pesa más que las opciones.</b> Cada punto de margen EBIT del escenario base (sin opciones) mueve
+el valor esperado unos US${P.num(paso)} por acción, más o menos lo mismo que la mejor opción (publicidad fuera del sitio).</p>
+<div class="scroll"><table><thead><tr><th>Margen del base</th><th class="r">Valor esperado</th><th class="r">Vs precio</th></tr></thead>
+<tbody>{mg}</tbody></table></div></section>"""
 
 
 def pagina(res):
@@ -234,6 +334,7 @@ tesis no la incluye, para no contar dos veces.</p></header>
 <th class="r">Sin opciones</th><th class="r">Con opciones</th><th>Veredicto</th></tr></thead><tbody>
 {''.join(f"<tr><td><b>{r['ticker']}</b></td><td>{r['nombre']}</td><td class='r num'>{r['moneda']}{P.num(r['por_accion'], 2)}</td><td class='r num'>{P.pct(r['antes']['upside'])}</td><td class='r num'><b>{P.pct(r['despues']['upside'])}</b></td><td>{r['despues']['veredicto']}</td></tr>" for r in res)}
 </tbody></table></div></section>
+{seccion_cartera(res[0]["_cartera_meli"], rf) if "_cartera_meli" in res[0] else ""}
 {bloques}</div>"""
     open(os.path.join(ROOT, "resultados", "opciones_reales", "opciones_reales.html"), "w").write(html)
 

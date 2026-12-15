@@ -70,6 +70,60 @@
      1.9765092751729192
     ]
    ]
+  },
+  "_cartera_meli": {
+   "filas": [
+    [
+     "Mercado Pago como banco a escala (cartera de cr\u00e9dito adicional en M\u00e9xico y Brasil)",
+     1111290852.1952243,
+     21.92025144387686,
+     0.43034996844587736,
+     [
+      "Bajista",
+      "Base",
+      "Alcista"
+     ]
+    ],
+    [
+     "MELI: publicidad fuera de la plataforma (red de medios y TV conectada)",
+     2338754195.404581,
+     46.1320093901792,
+     0.765331958455336,
+     [
+      "Bajista",
+      "Base"
+     ]
+    ],
+    [
+     "MELI: Mercado Env\u00edos como log\u00edstica para terceros",
+     147990012.0023527,
+     2.9191082315361716,
+     0.12109291118496357,
+     [
+      "Bajista",
+      "Base"
+     ]
+    ],
+    [
+     "MELI: repetir el ecosistema completo en Chile y Colombia",
+     221220483.97306713,
+     4.363581886458187,
+     0.1645199830492723,
+     [
+      "Bajista",
+      "Base",
+      "Alcista"
+     ]
+    ]
+   ],
+   "precio": 1424.0,
+   "antes": 1519.8026962498734,
+   "despues": 1582.874867796495,
+   "up_antes": 0.06727717433277625,
+   "up_despues": 0.11156942963237015,
+   "veredicto": "SEGUIMIENTO",
+   "necesario": 188.99730375012655,
+   "necesario_total": 9581595142.04602
   }
  },
  {
@@ -582,6 +636,226 @@
      "Alcista",
      0.25,
      50.52442150777023
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "MELI-ADS",
+  "nombre": "MELI: publicidad fuera de la plataforma (red de medios y TV conectada)",
+  "que": "Mercado Ads ya crece 51% dentro del sitio (eso est\u00e1 en el base). La opci\u00f3n es vender los datos de compra de 100 M de usuarios como red de medios fuera del sitio (alianzas de TV conectada con Netflix, Disney, Roku y HBO Max).",
+  "supuestos": [
+   "US$3.000 M de ventas adicionales hacia 2029 con margen EBIT de 40% (menor que el de la publicidad en el sitio) y 28% de impuestos: ~US$860 M por a\u00f1o",
+   "15 a\u00f1os, descontado al 14,2% (WACC de la ficha)",
+   "Inversi\u00f3n: US$1.500 M (tecnolog\u00eda publicitaria, equipo comercial y compras de ad-tech)",
+   "Se decide en ~3 a\u00f1os; volatilidad 50%",
+   "Bajista y Base; el Alcista ya supone escala de publicidad"
+  ],
+  "moneda": "US$",
+  "v_T": 5254209333.53821,
+  "S": 3527841459.9070544,
+  "X": 1500000000.0,
+  "T": 3.0,
+  "sigma": 0.5,
+  "r": 0.048799999999999996,
+  "acciones": 50696993.8296784,
+  "call": 2338754195.404581,
+  "p_ejercer": 0.765331958455336,
+  "vpn_hoy": 2520694265.3553133,
+  "por_accion": 46.1320093901792,
+  "precio": 1424.0,
+  "sin_opcion": [
+   "Bajista",
+   "Base"
+  ],
+  "antes": {
+   "valor": 1519.8026962498734,
+   "upside": 0.06727717433277625,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.25,
+     501.94607856226
+    ],
+    [
+     "Base",
+     0.5,
+     1223.629551827808
+    ],
+    [
+     "Alcista",
+     0.25,
+     3130.0056027816177
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 1554.4017032925078,
+   "upside": 0.09157422984024421,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.25,
+     548.0780879524392
+    ],
+    [
+     "Base",
+     0.5,
+     1269.7615612179873
+    ],
+    [
+     "Alcista",
+     0.25,
+     3130.0056027816177
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "MELI-LOG",
+  "nombre": "MELI: Mercado Env\u00edos como log\u00edstica para terceros",
+  "que": "La red propia (centros Metro, rob\u00f3tica, flota y aviones) puede venderse a comercios fuera del marketplace, como hizo Amazon con su log\u00edstica.",
+  "supuestos": [
+   "US$4.000 M de ventas adicionales con margen EBIT de 10% (negocio de log\u00edstica) y 28% de impuestos: ~US$290 M por a\u00f1o",
+   "15 a\u00f1os, descontado al 14,2%",
+   "Inversi\u00f3n: US$2.500 M en centros y flota adicionales",
+   "Se decide en ~3 a\u00f1os; volatilidad 45%",
+   "Bajista y Base; el Alcista ya supone escala log\u00edstica"
+  ],
+  "moneda": "US$",
+  "v_T": 1751403111.1794033,
+  "S": 1175947153.3023515,
+  "X": 2500000000.0,
+  "T": 3.0,
+  "sigma": 0.45,
+  "r": 0.048799999999999996,
+  "acciones": 50696993.8296784,
+  "call": 147990012.0023527,
+  "p_ejercer": 0.12109291118496357,
+  "vpn_hoy": -502631504.2838836,
+  "por_accion": 2.9191082315361716,
+  "precio": 1424.0,
+  "sin_opcion": [
+   "Bajista",
+   "Base"
+  ],
+  "antes": {
+   "valor": 1519.8026962498734,
+   "upside": 0.06727717433277625,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.25,
+     501.94607856226
+    ],
+    [
+     "Base",
+     0.5,
+     1223.629551827808
+    ],
+    [
+     "Alcista",
+     0.25,
+     3130.0056027816177
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 1521.9920274235255,
+   "upside": 0.06881462599966692,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.25,
+     504.8651867937962
+    ],
+    [
+     "Base",
+     0.5,
+     1226.5486600593442
+    ],
+    [
+     "Alcista",
+     0.25,
+     3130.0056027816177
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "MELI-PAIS",
+  "nombre": "MELI: repetir el ecosistema completo en Chile y Colombia",
+  "que": "En Brasil, M\u00e9xico y Argentina MELI tiene marketplace, log\u00edstica, pagos y cr\u00e9dito. Llevar el paquete completo a Chile y Colombia es una decisi\u00f3n que puede esperar a ver la escala de cada pa\u00eds.",
+  "supuestos": [
+   "US$3.000 M de ventas adicionales con margen EBIT de 10% y 28% de impuestos: ~US$215 M por a\u00f1o",
+   "15 a\u00f1os, descontado al 14,2%",
+   "Inversi\u00f3n: US$1.500 M (log\u00edstica, capital para cr\u00e9dito y subsidios de entrada)",
+   "Se decide en ~4 a\u00f1os; volatilidad 55%",
+   "Los tres escenarios (ninguno lo incluye)"
+  ],
+  "moneda": "US$",
+  "v_T": 1313552333.3845525,
+  "S": 772294540.2598631,
+  "X": 1500000000.0,
+  "T": 4.0,
+  "sigma": 0.55,
+  "r": 0.048799999999999996,
+  "acciones": 50696993.8296784,
+  "call": 221220483.97306713,
+  "p_ejercer": 0.1645199830492723,
+  "vpn_hoy": -109620691.39665282,
+  "por_accion": 4.363581886458187,
+  "precio": 1424.0,
+  "sin_opcion": [
+   "Bajista",
+   "Base",
+   "Alcista"
+  ],
+  "antes": {
+   "valor": 1519.8026962498734,
+   "upside": 0.06727717433277625,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.25,
+     501.94607856226
+    ],
+    [
+     "Base",
+     0.5,
+     1223.629551827808
+    ],
+    [
+     "Alcista",
+     0.25,
+     3130.0056027816177
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 1524.1662781363316,
+   "upside": 0.07034148745528901,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.25,
+     506.3096604487182
+    ],
+    [
+     "Base",
+     0.5,
+     1227.9931337142662
+    ],
+    [
+     "Alcista",
+     0.25,
+     3134.369184668076
     ]
    ]
   }
