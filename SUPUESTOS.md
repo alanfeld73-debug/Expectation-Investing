@@ -220,3 +220,12 @@ todo cambio a ellos se anota acá.
   Todas a 15 años, impuesto 28%, k = 14,2%. Tamaños estimados [I]: MELI no publica ventas de publicidad ni de logística.
 - Comparación: un punto de margen del escenario base mueve el valor esperado ~US$56 por acción.
 - Motivo: el usuario señaló que con una sola opción no se ven las demás que tiene MELI.
+
+## 2026-12-15: Asana (ASAN), ficha v2
+- Precio US$7,55 (TradingView), 240 M de acciones diluidas (A + B + RSU), ventas TTM US$846,4 M, EBIT GAAP normalizado
+  −US$113,5 M (sin reestructuración ni costos de StackAI; la SBC de 22,6% queda como gasto), caja neta US$286 M, beta 0,99,
+  impuesto 21%, inversión 0% (base), +10% (bajista), −10% (alcista).
+- Escenarios: Bajista 30% (margen GAAP 3%), Base 50% (13%), Alcista 20% (20%); rampa de margen a 5 años, trayectorias explícitas.
+- Escudo fiscal: NOL federal US$1.588 M con la misma función que CTEK (`escudo_fiscal`, 14 años), multiplicado por 0,60
+  (parte del resultado en EE.UU.). No se modelan límites de la sección 382.
+- Motivo: pedido del usuario. Investigación: resultados/asan/research_ASAN.md.
