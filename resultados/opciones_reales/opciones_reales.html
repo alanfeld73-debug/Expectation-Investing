@@ -1,0 +1,163 @@
+<title>Opciones reales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: encabezado con veredicto, fila de conteos que filtran, quintiles + sectores, tabla completa. */
+:root {
+  --bg: #f6f7fa; --surface: #ffffff; --ink: #141a2a; --muted: #5b6478; --line: #dfe3ec;
+  --accent: #1f3864; --accent-soft: #e6ebf5;
+  --buy: #1d7a46; --buy-bg: #dff3e6; --hold: #8a5a00; --hold-bg: #fbefd2;
+  --sell: #b0263a; --sell-bg: #fbe3e6; --rev: #4d5566; --rev-bg: #e8eaef; --na: #8a90a0;
+  --f-ui: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-num: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f131c; --surface: #171c28; --ink: #e8ebf2; --muted: #9aa3b6; --line: #2a3142;
+  --accent: #8fb0ea; --accent-soft: #1e2840;
+  --buy: #5fd394; --buy-bg: #12301f; --hold: #f0c063; --hold-bg: #33280f;
+  --sell: #ff8a99; --sell-bg: #3a161d; --rev: #b5bccb; --rev-bg: #262c39; --na: #6f778a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+header { display: grid; gap: 8px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.1; margin: 0; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 18px; margin: 0 0 12px; font-weight: 600; }
+.lede { color: var(--muted); max-width: 75ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-family: var(--f-num); font-weight: 500; }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+/* Conteos */
+.counts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.count { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 12px 14px; text-align: left;
+  cursor: pointer; font: inherit; color: inherit; display: grid; gap: 2px; border-left: 4px solid var(--c); }
+.count:hover { border-color: var(--c); }
+.count[aria-pressed="true"] { background: var(--cbg); border-color: var(--c); }
+.count .n { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--c); }
+.count .l { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; }
+.count .d { font-size: 12px; color: var(--muted); }
+.c-COMPRA { --c: var(--buy); --cbg: var(--buy-bg); } .c-MANTENER { --c: var(--hold); --cbg: var(--hold-bg); }
+.c-VENTA { --c: var(--sell); --cbg: var(--sell-bg); } .c-REVISAR { --c: var(--rev); --cbg: var(--rev-bg); }
+.c-SIN { --c: var(--na); --cbg: var(--rev-bg); }
+/* Paneles */
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+svg text { fill: var(--muted); font-family: var(--f-num); font-size: 11px; }
+svg .lbl { fill: var(--ink); font-family: var(--f-ui); font-size: 12px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; background: var(--surface); }
+td.r, th.r { text-align: right; }
+/* Filtros */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.filters input, .filters select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.filters input { flex: 1 1 220px; }
+.filters label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.btn { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#tabla th { position: sticky; top: 0; z-index: 1; cursor: pointer; user-select: none; }
+#tabla th[aria-sort="ascending"]::after { content: " ▲"; } #tabla th[aria-sort="descending"]::after { content: " ▼"; }
+#tabla tbody tr { cursor: pointer; }
+#tabla tbody tr:hover td { background: var(--accent-soft); }
+.tk { font-family: var(--f-num); font-weight: 500; }
+.nm { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px;
+  color: var(--c); background: var(--cbg); }
+.neg { color: var(--sell); } .pos { color: var(--buy); }
+.q { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; font-family: var(--f-num);
+  font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.q1 { background: var(--buy-bg); color: var(--buy); font-weight: 600; } .q5 { background: var(--sell-bg); color: var(--sell); }
+tr.detail td { white-space: normal; background: var(--bg); color: var(--muted); font-size: 12.5px; }
+.tablewrap { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.prereg { max-width: 100%; }
+.prereg h3 { font-size: 14px; margin: 18px 0 6px; color: var(--accent); }
+.prereg p, .prereg li { max-width: 92ch; color: var(--ink); }
+.prereg ul { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.prereg code { font-family: var(--f-num); font-size: 12px; background: var(--accent-soft); padding: 1px 4px; border-radius: 4px; }
+table.md { margin: 6px 0; width: auto; } table.md td, table.md th { white-space: normal; }
+.foot { font-size: 12px; color: var(--muted); display: grid; gap: 6px; max-width: 90ch; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count:last-child { grid-column: span 2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 8px; border-bottom: 1px solid var(--line); }
+.tabbtn { font-family: var(--f-num); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); text-decoration: none; background: var(--surface); }
+.tabbtn[aria-current="page"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.tabpanel { display: grid; gap: 20px; } .tabpanel[hidden] { display: none !important; }
+.chart-esc { max-width: 680px; }
+.tabhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: end; }
+.co { font-size: 26px; margin: 2px 0 0; } .co .tk { color: var(--muted); font-size: 18px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 18px; } .kpis div { display: grid; gap: 2px; }
+.kpis span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.kpis b { font-size: 20px; font-weight: 500; }
+.panel h3 { font-size: 15px; margin: 0 0 10px; } .panel ul { padding-left: 18px; margin: 0; display: grid; gap: 6px; }
+td.tesis { white-space: normal; min-width: 260px; color: var(--muted); font-size: 12.5px; }
+details.research summary { cursor: pointer; font-weight: 600; }
+details.research h3 { font-size: 14px; margin: 16px 0 6px; color: var(--accent); }
+details.research h4 { font-size: 13px; margin: 12px 0 4px; }
+details.research p, details.research li { max-width: 95ch; font-size: 13px; }
+.funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.funnel div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; }
+.funnel b { font-family: var(--f-num); font-size: 26px; font-weight: 500; color: var(--accent); }
+.funnel span { font-size: 12px; color: var(--muted); }
+.callout { border-left: 4px solid var(--hold); background: var(--hold-bg); border-radius: 10px; padding: 12px 16px; }
+.callout p { margin: 0; max-width: 90ch; }
+a.tk { color: var(--accent); font-family: var(--f-num); }
+@media (max-width: 760px) { .funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.panel.v2 { border-color: var(--accent); }</style>
+<div class="wrap"><header><div class="eyebrow">Expectations Investing · opciones reales · prueba con CTEK y LITE</div>
+<h1>Opciones reales: lo que el DCF no ve</h1>
+<p class="lede">Valor = DCF del negocio actual + opciones reales identificables. Cada opción es una call de Black-Scholes: el
+derecho, no la obligación, de invertir X en un proyecto que hoy vale S, decidiendo en T años. Se suma solo a los escenarios cuya
+tesis no la incluye, para no contar dos veces.</p></header>
+<section class="panel"><h3>Resumen</h3><div class="scroll"><table><thead><tr><th>Ticker</th><th>Opción</th><th class="r">Por acción</th>
+<th class="r">Sin opciones</th><th class="r">Con opciones</th><th>Veredicto</th></tr></thead><tbody>
+<tr><td><b>CTEK</b></td><td>Programa internacional de HALO (contratos repetidos tipo EAU)</td><td class='r num'>C$0,13</td><td class='r num'>29%</td><td class='r num'><b>45%</b></td><td>COMPRA</td></tr><tr><td><b>LITE</b></td><td>Óptica co-empaquetada (CPO) a escala, por encima del escenario base</td><td class='r num'>US$20,55</td><td class='r num'>-52%</td><td class='r num'><b>-49%</b></td><td>SEGUIMIENTO</td></tr>
+</tbody></table></div></section>
+<section class="panel"><h2>CTEK: Programa internacional de HALO (contratos repetidos tipo EAU)</h2>
+<p><b>Paso 1. El DCF del negocio actual (la ficha, sin tocar).</b> Valor esperado C$0,86 contra un precio de
+C$0,67: 29%, COMPRA.</p>
+<p><b>Paso 2. La opción.</b> Si el cliente de EAU (o sus vecinos) repite, CTEK arma un negocio de venta internacional: ~40 HALO por año.</p><ul><li>40 unidades por año a ~C$100 mil con contribución de 45% (margen bruto 48% menos flete): C$1,8 M por año</li><li>8 años de vida del programa, descontado al 14% (WACC de la ficha)</li><li>Inversión para lanzarlo: C$3 M (capital de trabajo para ~60 unidades a C$45 mil de costo y capacidad)</li><li>Se decide en ~2 años (cuando se sepa si EAU repite); volatilidad 60% (microcap, un solo cliente)</li><li>Sin impuestos: las pérdidas fiscales de C$65 M cubren estos flujos</li></ul>
+<p><b>Paso 3. Los cinco datos de Black-Scholes.</b> Valor del proyecto al decidir C$8,3 M → hoy (S) C$6,4 M;
+inversión (X) C$3,0 M; plazo (T) 2,0 años; volatilidad (σ) 60%; tasa libre de riesgo (r) 4,88%.</p>
+<p><b>Paso 4. El valor de la opción.</b> C$4,0 M = C$0,135 por acción. De eso,
+C$3,7 M es valor "intrínseco" (el proyecto ya vale más que lo que cuesta) y C$0,3 M es el valor de poder esperar
+y decidir después. Probabilidad (neutral al riesgo) de que convenga lanzarlo: 72%.</p>
+<p><b>Paso 5. Se suma solo donde la ficha no la incluye.</b></p>
+<div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">Valor sin opción</th>
+<th class="r">Valor con opción</th><th>¿Se suma?</th></tr></thead><tbody><tr><td>Bajista</td><td class='r num'>30%</td><td class='r num'>0,16</td><td class='r num'>0,29</td><td>sí</td></tr><tr><td>Base</td><td class='r num'>50%</td><td class='r num'>0,85</td><td class='r num'>0,98</td><td>sí</td></tr><tr><td>Alcista</td><td class='r num'>20%</td><td class='r num'>1,98</td><td class='r num'>1,98</td><td>no: ya la incluye</td></tr></tbody></table></div>
+<p><b>Resultado.</b> Valor esperado C$0,86 → <b>C$0,97</b>
+(29% → <b>45%</b>), COMPRA.</p>
+<p><b>Sensibilidad.</b></p><div class="scroll"><table><thead><tr><th>Caso</th><th class="r">S (hoy)</th><th class="r">Opción</th>
+<th class="r">Intrínseco</th><th class="r">Flexibilidad</th><th class="r">Por acción</th><th class="r">P(lanzar)</th></tr></thead>
+<tbody><tr><td>Caso planteado</td><td class='r num'>C$6,4 M</td><td class='r num'>C$4,0 M</td><td class='r num'>C$3,7 M</td><td class='r num'>C$0,3 M</td><td class='r num'>0,13</td><td class='r num'>72%</td></tr><tr><td>Flujos a la mitad</td><td class='r num'>C$3,2 M</td><td class='r num'>C$1,2 M</td><td class='r num'>C$0,5 M</td><td class='r num'>C$0,7 M</td><td class='r num'>0,04</td><td class='r num'>41%</td></tr><tr><td>Volatilidad −20 pp</td><td class='r num'>C$6,4 M</td><td class='r num'>C$3,8 M</td><td class='r num'>C$3,7 M</td><td class='r num'>C$0,1 M</td><td class='r num'>0,13</td><td class='r num'>89%</td></tr><tr><td>Volatilidad +20 pp</td><td class='r num'>C$6,4 M</td><td class='r num'>C$4,3 M</td><td class='r num'>C$3,7 M</td><td class='r num'>C$0,6 M</td><td class='r num'>0,14</td><td class='r num'>58%</td></tr></tbody></table></div></section><section class="panel"><h2>LITE: Óptica co-empaquetada (CPO) a escala, por encima del escenario base</h2>
+<p><b>Paso 1. El DCF del negocio actual (la ficha, sin tocar).</b> Valor esperado US$277,52 contra un precio de
+US$575,90: -52%, SEGUIMIENTO.</p>
+<p><b>Paso 2. La opción.</b> Si CPO se vuelve estándar en los switches de IA desde 2029, Lumentum agrega un negocio de láseres de alta potencia.</p><ul><li>US$4.000 M de ventas adicionales con margen EBIT de 30% y 18% de impuestos: ~US$980 M por año</li><li>12 años de vida, descontado al 13,6% (WACC de la ficha)</li><li>Inversión: US$2.500 M en capacidad de fosfuro de indio (InP)</li><li>Se decide en ~3 años (2029, cuando se vea la adopción); volatilidad 50%</li><li>El segundo contrato de CPO (> US$5.000 M) ya está en el escenario base: esto es lo que excede ese contrato</li></ul>
+<p><b>Paso 3. Los cinco datos de Black-Scholes.</b> Valor del proyecto al decidir US$5.668,8 M → hoy (S) US$3.866,9 M;
+inversión (X) US$2.500,0 M; plazo (T) 3,0 años; volatilidad (σ) 50%; tasa libre de riesgo (r) 4,88%.</p>
+<p><b>Paso 4. El valor de la opción.</b> US$2.062,8 M = US$20,55 por acción. De eso,
+US$1.707,3 M es valor "intrínseco" (el proyecto ya vale más que lo que cuesta) y US$355,4 M es el valor de poder esperar
+y decidir después. Probabilidad (neutral al riesgo) de que convenga lanzarlo: 59%.</p>
+<p><b>Paso 5. Se suma solo donde la ficha no la incluye.</b></p>
+<div class="scroll"><table><thead><tr><th>Escenario</th><th class="r">Prob.</th><th class="r">Valor sin opción</th>
+<th class="r">Valor con opción</th><th>¿Se suma?</th></tr></thead><tbody><tr><td>Bajista</td><td class='r num'>30%</td><td class='r num'>60,40</td><td class='r num'>80,94</td><td>sí</td></tr><tr><td>Base</td><td class='r num'>50%</td><td class='r num'>242,73</td><td class='r num'>263,28</td><td>sí</td></tr><tr><td>Alcista</td><td class='r num'>20%</td><td class='r num'>690,16</td><td class='r num'>690,16</td><td>no: ya la incluye</td></tr></tbody></table></div>
+<p><b>Resultado.</b> Valor esperado US$277,52 → <b>US$293,95</b>
+(-52% → <b>-49%</b>), SEGUIMIENTO.</p>
+<p><b>Sensibilidad.</b></p><div class="scroll"><table><thead><tr><th>Caso</th><th class="r">S (hoy)</th><th class="r">Opción</th>
+<th class="r">Intrínseco</th><th class="r">Flexibilidad</th><th class="r">Por acción</th><th class="r">P(lanzar)</th></tr></thead>
+<tbody><tr><td>Caso planteado</td><td class='r num'>US$3.866,9 M</td><td class='r num'>US$2.062,8 M</td><td class='r num'>US$1.707,3 M</td><td class='r num'>US$355,4 M</td><td class='r num'>20,55</td><td class='r num'>59%</td></tr><tr><td>Flujos a la mitad</td><td class='r num'>US$1.933,4 M</td><td class='r num'>US$577,7 M</td><td class='r num'>US$0,0 M</td><td class='r num'>US$577,7 M</td><td class='r num'>5,75</td><td class='r num'>29%</td></tr><tr><td>Volatilidad −20 pp</td><td class='r num'>US$3.866,9 M</td><td class='r num'>US$1.804,0 M</td><td class='r num'>US$1.707,3 M</td><td class='r num'>US$96,6 M</td><td class='r num'>17,97</td><td class='r num'>81%</td></tr><tr><td>Volatilidad +20 pp</td><td class='r num'>US$3.866,9 M</td><td class='r num'>US$2.359,3 M</td><td class='r num'>US$1.707,3 M</td><td class='r num'>US$651,9 M</td><td class='r num'>23,50</td><td class='r num'>45%</td></tr></tbody></table></div></section></div>

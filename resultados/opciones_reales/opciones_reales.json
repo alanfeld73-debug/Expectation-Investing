@@ -1,0 +1,146 @@
+[
+ {
+  "ticker": "CTEK",
+  "nombre": "Programa internacional de HALO (contratos repetidos tipo EAU)",
+  "que": "Si el cliente de EAU (o sus vecinos) repite, CTEK arma un negocio de venta internacional: ~40 HALO por a\u00f1o.",
+  "supuestos": [
+   "40 unidades por a\u00f1o a ~C$100 mil con contribuci\u00f3n de 45% (margen bruto 48% menos flete): C$1,8 M por a\u00f1o",
+   "8 a\u00f1os de vida del programa, descontado al 14% (WACC de la ficha)",
+   "Inversi\u00f3n para lanzarlo: C$3 M (capital de trabajo para ~60 unidades a C$45 mil de costo y capacidad)",
+   "Se decide en ~2 a\u00f1os (cuando se sepa si EAU repite); volatilidad 60% (microcap, un solo cliente)",
+   "Sin impuestos: las p\u00e9rdidas fiscales de C$65 M cubren estos flujos"
+  ],
+  "moneda": "C$",
+  "v_T": 8349955.009061651,
+  "S": 6425019.243660857,
+  "X": 3000000.0,
+  "T": 2.0,
+  "sigma": 0.6,
+  "r": 0.048799999999999996,
+  "call": 3976542.395311279,
+  "p_ejercer": 0.7218338288320826,
+  "vpn_hoy": 4116616.6582499617,
+  "por_accion": 0.1348437570468389,
+  "precio": 0.67,
+  "sin_opcion": [
+   "Bajista",
+   "Base"
+  ],
+  "antes": {
+   "valor": 0.8649807550361849,
+   "upside": 0.29101605229281313,
+   "veredicto": "COMPRA",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     0.15536513808602037
+    ],
+    [
+     "Base",
+     0.5,
+     0.8461387171515897
+    ],
+    [
+     "Alcista",
+     0.2,
+     1.9765092751729192
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 0.972855760673656,
+   "upside": 0.45202352339351637,
+   "veredicto": "COMPRA",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     0.2902088951328593
+    ],
+    [
+     "Base",
+     0.5,
+     0.9809824741984285
+    ],
+    [
+     "Alcista",
+     0.2,
+     1.9765092751729192
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "LITE",
+  "nombre": "\u00d3ptica co-empaquetada (CPO) a escala, por encima del escenario base",
+  "que": "Si CPO se vuelve est\u00e1ndar en los switches de IA desde 2029, Lumentum agrega un negocio de l\u00e1seres de alta potencia.",
+  "supuestos": [
+   "US$4.000 M de ventas adicionales con margen EBIT de 30% y 18% de impuestos: ~US$980 M por a\u00f1o",
+   "12 a\u00f1os de vida, descontado al 13,6% (WACC de la ficha)",
+   "Inversi\u00f3n: US$2.500 M en capacidad de fosfuro de indio (InP)",
+   "Se decide en ~3 a\u00f1os (2029, cuando se vea la adopci\u00f3n); volatilidad 50%",
+   "El segundo contrato de CPO (> US$5.000 M) ya est\u00e1 en el escenario base: esto es lo que excede ese contrato"
+  ],
+  "moneda": "US$",
+  "v_T": 5668845284.468358,
+  "S": 3866870341.449152,
+  "X": 2500000000.0,
+  "T": 3.0,
+  "sigma": 0.5,
+  "r": 0.048799999999999996,
+  "call": 2062762424.5416834,
+  "p_ejercer": 0.5947044653732952,
+  "vpn_hoy": 2161553761.3496304,
+  "por_accion": 20.545442475514776,
+  "precio": 575.9,
+  "sin_opcion": [
+   "Bajista",
+   "Base"
+  ],
+  "antes": {
+   "valor": 277.51658902184766,
+   "upside": -0.518116705987415,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     60.396862294971854
+    ],
+    [
+     "Base",
+     0.5,
+     242.73099667429597
+    ],
+    [
+     "Alcista",
+     0.2,
+     690.1601599810407
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 293.9529430022595,
+   "upside": -0.48957641430411614,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     80.94230477048663
+    ],
+    [
+     "Base",
+     0.5,
+     263.27643914981076
+    ],
+    [
+     "Alcista",
+     0.2,
+     690.1601599810407
+    ]
+   ]
+  }
+ }
+]

@@ -183,3 +183,9 @@ todo cambio a ellos se anota acá.
   1) Año 1 = consenso del próximo ejercicio / TTM − 1 cuando el TTM ya superó al último ejercicio (el screen usaba consenso / último ejercicio y contaba dos veces el crecimiento ya ocurrido).
   2) Normalización de las marcadas [revisar] por hipercrecimiento: margen EBIT que converge en 3 años a la mitad entre el actual y la mediana de 10 ejercicios de la SEC.
 - Prioridad: ficha v2 (valor de la ficha / precio de hoy) > screen. Excluidas por no confiables: SKHY y SMSN (memoria en el pico sin historia para normalizar) y SMCI (EV/EBIT ~3x por riesgo contable).
+
+## 2026-12-15 — Opciones reales (prueba con CTEK y LITE; src/opciones_reales.py)
+- Regla: valor = ficha v2 sin tocar + opciones reales identificables (call europea de Black-Scholes: S = VP hoy de los flujos del proyecto, X = inversión, T = años hasta decidir, sigma = volatilidad del proyecto, r = UST 10 años). Se suman como `extra` solo en los escenarios cuya tesis no incluye el proyecto (contra el doble conteo). No cambia ninguna convención; es una capa aparte.
+- CTEK: programa internacional de HALO (40 unidades por año, contribución 45%, 8 años, WACC 14%), X = C$3 M, T = 2, sigma 60%: C$0,135 por acción en bajista y base. Valor esperado +29% -> +45%.
+- LITE: CPO a escala por encima del base (US$4.000 M de ventas, EBIT 30%, 12 años, WACC 13,6%), X = US$2.500 M, T = 3, sigma 50%: US$20,5 por acción en bajista y base. Valor esperado −52% -> −49%.
+- Supuestos de las opciones en borrador; ver sensibilidad en resultados/opciones_reales/.
