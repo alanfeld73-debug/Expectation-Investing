@@ -34,7 +34,7 @@ LAMINA = {
 }
 # Margen supuesto cuando el EBIT GAAP de los últimos 12 meses no sirve (y por qué)
 MARGEN_MANUAL = {"CRWV": (0.20, "pérdidas: margen de madurez de neocloud (NBIS base 22%)")}
-COLS = ["close", "total_shares_outstanding", "total_revenue_ttm", "oper_income_ttm", "total_debt",
+COLS = ["close", "total_shares_outstanding", "market_cap_basic", "total_revenue_ttm", "oper_income_ttm", "total_debt",
         "cash_n_short_term_invest_fq", "beta_5_year", "revenue_forecast_next_fy", "total_revenue_fy", "Perf.3M"]
 
 
@@ -45,8 +45,14 @@ def tv(tickers):
     return {d["s"]: dict(zip(COLS, d["d"])) for d in json.load(urllib.request.urlopen(req))["data"]}
 
 
+def acciones(d):
+    """Acciones de todas las clases. TradingView da en total_shares_outstanding solo una clase en compañías con varias
+    (GOOGL A, DELL C, META A, PLTR A, CRWV A): se usan las implícitas en la capitalización (market_cap_basic / precio)."""
+    return max(d["total_shares_outstanding"], (d["market_cap_basic"] or 0) / d["close"])
+
+
 def g_impl(t, p, d, margen, tax, inv, w):
-    inp = Inputs(t, p, d["total_shares_outstanding"] / 1e6, d["total_revenue_ttm"] / 1e6, margen, tax, inv, w,
+    inp = Inputs(t, p, acciones(d) / 1e6, d["total_revenue_ttm"] / 1e6, margen, tax, inv, w,
                  d["cash_n_short_term_invest_fq"] / 1e6, d["total_debt"] / 1e6)
     try:
         return implied_growth(inp)
@@ -76,7 +82,7 @@ def main():
         g = g_impl(t, p, d, m_ttm, tax, inv, w)
         gn = g_impl(t, p, d, m_ciclo, tax, inv, w) if m_ciclo and m_ciclo < m_ttm - 0.02 else float("nan")
         pb = prob(d["total_revenue_ttm"], g)[0] if g == g else float("nan")
-        filas.append(dict(ticker=t, capa=capa, precio=p, cae_3m=d["Perf.3M"] / 100, ventas_bn=d["total_revenue_ttm"] / 1e9,
+        filas.append(dict(ticker=t, capa=capa, precio=p, acciones_m=acciones(d) / 1e6, cae_3m=d["Perf.3M"] / 100, ventas_bn=d["total_revenue_ttm"] / 1e9,
                           margen_ttm=m_ttm, margen_10a=m_ciclo, wacc=w, tasa=tax, inv=inv, g_impl=g, p_base=pb, g_norm=gn,
                           fwd=d["revenue_forecast_next_fy"] / d["total_revenue_fy"] - 1 if d["revenue_forecast_next_fy"] else None,
                           pe27=p / eps27 if eps27 > 0 else None, cagr_eps=cagr, nota=nota))

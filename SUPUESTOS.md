@@ -247,3 +247,7 @@ todo cambio a ellos se anota acá.
   beta de industria). CRWV: margen supuesto de 20% (pérdidas). CEG y VST: EBIT GAAP distorsionado por coberturas (problema conocido).
 - Lectura relativa: por las convenciones (10 años, residual sin crecimiento, WACC 10-14%) los crecimientos implícitos son más
   altos que los que calcularía el mercado; sirven para ordenar, no como número absoluto.
+- CORRECCIÓN (2026-12-15, mismo día): TradingView (total_shares_outstanding) da una sola clase de acciones en compañías con
+  varias (GOOGL solo la A: 5.868 M de 12.149 M; DELL solo la C: 306 M de 624 M; también META, PLTR, CRWV, ORCL). Ahora se usan
+  las acciones implícitas en la capitalización (market_cap_basic / precio). Crecimiento implícito corregido: GOOGL +3% -> +16%,
+  DELL -4% -> +8%, META +19% -> +21%. Lo detectó el agente de escenarios de DELL. Es el mismo error que con Asana (Clase A).
