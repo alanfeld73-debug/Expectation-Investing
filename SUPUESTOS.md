@@ -200,3 +200,14 @@ todo cambio a ellos se anota acá.
   El VPN del proyecto hoy es negativo (−US$0,7 mil M): todo el valor es flexibilidad, muy sensible a σ y a los flujos.
 - Ambas se suman solo a Bajista y Base (el Alcista ya incluye Summit plena / más capacidad). Motivo: pedido del usuario de
   probar opciones reales en GG y NBIS. La ficha publicada no cambia.
+
+## 2026-12-15: opciones reales para MELI, UBER, NU y NVO
+- MELI: Mercado Pago como banco a escala. US$20 mil M de cartera adicional, capital 15% (X = US$3 mil M), ROE 25%, 15 años,
+  k = 14,2%, T = 3, σ = 45%. Se suma a los tres escenarios. Precio US$1.424.
+- UBER: plataforma de flotas autónomas. US$8 mil M de ventas adicionales, margen 20%, impuesto 23%, 15 años, k = 10,7%,
+  X = US$6 mil M, T = 4, σ = 60%. Solo en el Base (el Bajista es desintermediación por AV y el Alcista ya la incluye). Precio US$60,23.
+- NU: Nu en EE.UU. 15 M de clientes x US$40 de utilidad, 15 años, k = 12,2%, X = US$2 mil M, T = 3, σ = 70%. Los tres escenarios.
+  Precio US$12,54.
+- NVO: amicretina. Ventas pico US$10 mil M, margen 40%, impuesto 22%, ponderado por 65% de éxito de fase 3, 10 años, k = 8,5%,
+  X = US$5 mil M, T = 3, σ = 55%. Bajista y Base. Precio US$39,51.
+- Motivo: pedido del usuario. Las fichas publicadas no cambian; los precios se actualizan solo en esta prueba.

@@ -1,4 +1,4 @@
-"""Opciones reales (Rappaport & Mauboussin, cap. "Beyond DCF"): prueba con CTEK, LITE, GG y NBIS.
+"""Opciones reales (Rappaport & Mauboussin, cap. "Beyond DCF"): prueba con CTEK, LITE, GG, NBIS, MELI, UBER, NU y NVO.
 
 Valor = DCF del negocio actual (la ficha v2, sin tocar) + opciones reales identificables que los escenarios no incluyen.
 Cada opción es una call europea de Black-Scholes:
@@ -81,6 +81,50 @@ OPCIONES = {
                    "Se decide en ~3 años (2029, cuando se entreguen los sitios propios); volatilidad 60% (neocloud, precio de GPU)",
                    "Las participaciones (ClickHouse, Toloka, Avride) no son una opción: la ficha ya las resta de la deuda neta"],
         sin_opcion=["Bajista", "Base"], moneda="US$", precio=84.40),
+    "MELI": dict(
+        nombre="Mercado Pago como banco a escala (cartera de crédito adicional en México y Brasil)",
+        que="Con licencia bancaria, Mercado Pago puede captar depósitos y prestar mucho más que hoy. Es una decisión por etapas: "
+            "si la mora y el fondeo acompañan, pone el capital; si no, se queda en el ritmo actual.",
+        flujo=20e9 * 0.15 * 0.25, anios=15, k=0.142, T=3.0, X=20e9 * 0.15, sigma=0.45,
+        supuestos=["US$20.000 M de cartera adicional hacia 2029 (hoy la cartera es de ~US$18.000 M y crece 62% por año; el escenario "
+                   "base ya cuenta la maduración del crédito actual)",
+                   "Capital requerido: 15% de la cartera = US$3.000 M (es la inversión X)",
+                   "ROE de 25% sobre ese capital: US$750 M de utilidad por año durante 15 años, descontado al 14,2% (WACC de la ficha)",
+                   "Se decide en ~3 años; volatilidad 45% (mora, tasas y competencia de Nu y la banca)"],
+        sin_opcion=["Bajista", "Base", "Alcista"], moneda="US$", precio=1424.0),
+    "UBER": dict(
+        nombre="Plataforma de flotas autónomas (demanda + gestión de flotas de terceros)",
+        que="Si los vehículos autónomos (AV) escalan y Uber logra ser el canal de demanda y el operador de las flotas de Waymo, Nuro, "
+            "Lucid y otros, agrega un negocio nuevo. Puede esperar a ver la economía por viaje antes de invertir.",
+        flujo=8e9 * 0.20 * (1 - 0.23), anios=15, k=0.107, T=4.0, X=6e9, sigma=0.60,
+        supuestos=["US$8.000 M de ventas adicionales hacia 2030 (~150.000 AV en la red con comisión más gestión de flota)",
+                   "Margen EBIT de 20% y 23% de impuestos: ~US$1.230 M por año durante 15 años, descontado al 10,7% (WACC de la ficha)",
+                   "Inversión: US$6.000 M en depósitos, operación de flotas y participaciones (los vehículos los financian terceros)",
+                   "Se decide en ~4 años (2030); volatilidad 60% (tecnología y regulación)",
+                   "Solo en el Base: el Bajista supone que los AV desintermedian a Uber (la opción no vale) y el Alcista ya la incluye"],
+        sin_opcion=["Base"], moneda="US$", precio=60.23),
+    "NU": dict(
+        nombre="Nu en Estados Unidos (lanzado en sep-2026 con Lead Bank; charter de la OCC en trámite)",
+        que="Nu replica su modelo en EE.UU. empezando por la comunidad latina. Si la adopción funciona, pone capital para escalar; si no, "
+            "lo cierra con poco costo. Ningún escenario de la ficha lo incluye.",
+        flujo=15e6 * 40, anios=15, k=0.122, T=3.0, X=2.0e9, sigma=0.70,
+        supuestos=["15 M de clientes en EE.UU. con US$40 de utilidad neta por cliente por año: US$600 M por año",
+                   "15 años, descontado al 12,2% (costo de capital de la ficha)",
+                   "Inversión: US$2.000 M de capital y adquisición de clientes",
+                   "Se decide en ~3 años; volatilidad 70% (los bancos digitales extranjeros casi nunca ganaron escala en EE.UU.)"],
+        sin_opcion=["Bajista", "Base", "Alcista"], moneda="US$", precio=12.54),
+    "NVO": dict(
+        nombre="Amicretina (fase 3 de obesidad): lanzamiento si los datos acompañan",
+        que="La ficha incluye Wegovy pill y CagriSema, pero no la amicretina. Novo puede decidir el lanzamiento y la capacidad "
+            "industrial cuando vea la fase 3.",
+        flujo=10e9 * 0.40 * (1 - 0.22) * 0.65, anios=10, k=0.085, T=3.0, X=5e9, sigma=0.55,
+        supuestos=["Ventas pico de US$10.000 M con margen EBIT de 40% y 22% de impuestos: US$3.120 M por año",
+                   "Ponderado por 65% de probabilidad de éxito de la fase 3 (incretinas): US$2.030 M por año",
+                   "10 años de vida comercial (hasta la patente), descontado al 8,5% (WACC de la ficha)",
+                   "Inversión: US$5.000 M (resto de la fase 3, lanzamiento y capacidad de producción)",
+                   "Se decide en ~3 años (datos de fase 3); volatilidad 55% (precio en EE.UU. y competencia de Lilly)",
+                   "Se suma al Bajista y al Base; el Alcista ya supone un pipeline oral exitoso"],
+        sin_opcion=["Bajista", "Base"], moneda="US$", precio=39.51),
 }
 
 
@@ -100,7 +144,7 @@ def evaluar(t, f, rf):
             e.extra += por_accion
     con = calcular_v2(g, rf, 10)["v2"]
     return dict(ticker=t, nombre=o["nombre"], que=o["que"], supuestos=o["supuestos"], moneda=o["moneda"], v_T=v_T, S=S, X=o["X"],
-                T=o["T"], sigma=o["sigma"], r=rf, call=call, p_ejercer=p_ej, vpn_hoy=vpn_hoy, por_accion=por_accion,
+                T=o["T"], sigma=o["sigma"], r=rf, acciones=f.acciones, call=call, p_ejercer=p_ej, vpn_hoy=vpn_hoy, por_accion=por_accion,
                 precio=f.precio, sin_opcion=o["sin_opcion"],
                 antes=dict(valor=base["valor_esperado"], upside=base["upside_esperado"], veredicto=base["veredicto"],
                            esc=[(e["nombre"], e["prob"], e["valor"]) for e in base["escenarios"]]),
@@ -117,6 +161,7 @@ def main():
     CF.escudo_fiscal(f_ctek, rf, CF.NOL_CTEK)      # la ficha publicada incluye el escudo fiscal
     res = [evaluar("CTEK", f_ctek, rf), evaluar("LITE", O.FICHAS["LITE"], rf),
            evaluar("GG", CF.FICHAS["GG"], rf), evaluar("NBIS", W.FICHAS["NBIS"], rf)]
+    res += [evaluar(t, W.FICHAS[t], rf) for t in ("MELI", "UBER", "NU", "NVO")]
     out = os.path.join(ROOT, "resultados", "opciones_reales")
     os.makedirs(out, exist_ok=True)
     json.dump(res, open(os.path.join(out, "opciones_reales.json"), "w"), indent=1)
@@ -145,8 +190,7 @@ def pagina(res):
     import opticas as O
     import fichas_watchlist as W
     rf = res[0]["r"]
-    acc = {"CTEK": CF.FICHAS["CTEK"].acciones, "LITE": O.FICHAS["LITE"].acciones, "GG": CF.FICHAS["GG"].acciones,
-           "NBIS": W.FICHAS["NBIS"].acciones}
+    acc = {r["ticker"]: r["acciones"] for r in res}
     mm = lambda x, m: f"{m}{x / 1e6:,.1f} M".replace(",", "X").replace(".", ",").replace("X", ".")
     bloques = ""
     for r in res:
@@ -181,7 +225,7 @@ y decidir después. Probabilidad (neutral al riesgo) de que convenga lanzarlo: {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>{estilo}</style>
-<div class="wrap"><header><div class="eyebrow">Expectations Investing · opciones reales · prueba con CTEK, LITE, GG y NBIS</div>
+<div class="wrap"><header><div class="eyebrow">Expectations Investing · opciones reales · prueba con 8 compañías</div>
 <h1>Opciones reales: lo que el DCF no ve</h1>
 <p class="lede">Valor = DCF del negocio actual + opciones reales identificables. Cada opción es una call de Black-Scholes: el
 derecho, no la obligación, de invertir X en un proyecto que hoy vale S, decidiendo en T años. Se suma solo a los escenarios cuya

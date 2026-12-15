@@ -17,6 +17,7 @@
   "T": 2.0,
   "sigma": 0.6,
   "r": 0.048799999999999996,
+  "acciones": 29490000.0,
   "call": 3976542.395311279,
   "p_ejercer": 0.7218338288320826,
   "vpn_hoy": 4116616.6582499617,
@@ -89,6 +90,7 @@
   "T": 3.0,
   "sigma": 0.5,
   "r": 0.048799999999999996,
+  "acciones": 100400000.0,
   "call": 2062762424.5416834,
   "p_ejercer": 0.5947044653732952,
   "vpn_hoy": 2161553761.3496304,
@@ -163,6 +165,7 @@
   "T": 1.5,
   "sigma": 0.5,
   "r": 0.048799999999999996,
+  "acciones": 71400000.0,
   "call": 9361444.559251929,
   "p_ejercer": 0.7833913154602854,
   "vpn_hoy": 10204229.653944496,
@@ -236,6 +239,7 @@
   "T": 3.0,
   "sigma": 0.6,
   "r": 0.048799999999999996,
+  "acciones": 292900000.0,
   "call": 7152965732.360321,
   "p_ejercer": 0.24937686260154773,
   "vpn_hoy": -718930370.8904152,
@@ -286,6 +290,298 @@
      "Alcista",
      0.2,
      442.0099797989044
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "MELI",
+  "nombre": "Mercado Pago como banco a escala (cartera de cr\u00e9dito adicional en M\u00e9xico y Brasil)",
+  "que": "Con licencia bancaria, Mercado Pago puede captar dep\u00f3sitos y prestar mucho m\u00e1s que hoy. Es una decisi\u00f3n por etapas: si la mora y el fondeo acompa\u00f1an, pone el capital; si no, se queda en el ritmo actual.",
+  "supuestos": [
+   "US$20.000 M de cartera adicional hacia 2029 (hoy la cartera es de ~US$18.000 M y crece 62% por a\u00f1o; el escenario base ya cuenta la maduraci\u00f3n del cr\u00e9dito actual)",
+   "Capital requerido: 15% de la cartera = US$3.000 M (es la inversi\u00f3n X)",
+   "ROE de 25% sobre ese capital: US$750 M de utilidad por a\u00f1o durante 15 a\u00f1os, descontado al 14,2% (WACC de la ficha)",
+   "Se decide en ~3 a\u00f1os; volatilidad 45% (mora, tasas y competencia de Nu y la banca)"
+  ],
+  "moneda": "US$",
+  "v_T": 4560945602.029696,
+  "S": 3062362378.3915405,
+  "X": 3000000000.0,
+  "T": 3.0,
+  "sigma": 0.45,
+  "r": 0.048799999999999996,
+  "acciones": 50696993.8296784,
+  "call": 1111290852.1952243,
+  "p_ejercer": 0.43034996844587736,
+  "vpn_hoy": 1048067989.2880583,
+  "por_accion": 21.92025144387686,
+  "precio": 1424.0,
+  "sin_opcion": [
+   "Bajista",
+   "Base",
+   "Alcista"
+  ],
+  "antes": {
+   "valor": 1519.8026962498734,
+   "upside": 0.06727717433277625,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.25,
+     501.94607856226
+    ],
+    [
+     "Base",
+     0.5,
+     1223.629551827808
+    ],
+    [
+     "Alcista",
+     0.25,
+     3130.0056027816177
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 1541.7229476937503,
+   "upside": 0.08267060933549875,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.25,
+     523.8663300061369
+    ],
+    [
+     "Base",
+     0.5,
+     1245.5498032716848
+    ],
+    [
+     "Alcista",
+     0.25,
+     3151.9258542254947
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "UBER",
+  "nombre": "Plataforma de flotas aut\u00f3nomas (demanda + gesti\u00f3n de flotas de terceros)",
+  "que": "Si los veh\u00edculos aut\u00f3nomos (AV) escalan y Uber logra ser el canal de demanda y el operador de las flotas de Waymo, Nuro, Lucid y otros, agrega un negocio nuevo. Puede esperar a ver la econom\u00eda por viaje antes de invertir.",
+  "supuestos": [
+   "US$8.000 M de ventas adicionales hacia 2030 (~150.000 AV en la red con comisi\u00f3n m\u00e1s gesti\u00f3n de flota)",
+   "Margen EBIT de 20% y 23% de impuestos: ~US$1.230 M por a\u00f1o durante 15 a\u00f1os, descontado al 10,7% (WACC de la ficha)",
+   "Inversi\u00f3n: US$6.000 M en dep\u00f3sitos, operaci\u00f3n de flotas y participaciones (los veh\u00edculos los financian terceros)",
+   "Se decide en ~4 a\u00f1os (2030); volatilidad 60% (tecnolog\u00eda y regulaci\u00f3n)",
+   "Solo en el Base: el Bajista supone que los AV desintermedian a Uber (la opci\u00f3n no vale) y el Alcista ya la incluye"
+  ],
+  "moneda": "US$",
+  "v_T": 9007836630.941738,
+  "S": 5998325340.363305,
+  "X": 6000000000.0,
+  "T": 4.0,
+  "sigma": 0.6,
+  "r": 0.048799999999999996,
+  "acciones": 2041900000.0,
+  "call": 3028210854.681464,
+  "p_ejercer": 0.3308504766914466,
+  "vpn_hoy": 2002920725.8352098,
+  "por_accion": 1.4830358267699026,
+  "precio": 60.23,
+  "sin_opcion": [
+   "Base"
+  ],
+  "antes": {
+   "valor": 78.44749610595606,
+   "upside": 0.3024654840769727,
+   "veredicto": "COMPRA",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     42.65375976706372
+    ],
+    [
+     "Base",
+     0.45,
+     76.28973798557578
+    ],
+    [
+     "Alcista",
+     0.25,
+     125.2839443293114
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 79.11486222800252,
+   "upside": 0.31354577831649544,
+   "veredicto": "COMPRA",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     42.65375976706372
+    ],
+    [
+     "Base",
+     0.45,
+     77.77277381234569
+    ],
+    [
+     "Alcista",
+     0.25,
+     125.2839443293114
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "NU",
+  "nombre": "Nu en Estados Unidos (lanzado en sep-2026 con Lead Bank; charter de la OCC en tr\u00e1mite)",
+  "que": "Nu replica su modelo en EE.UU. empezando por la comunidad latina. Si la adopci\u00f3n funciona, pone capital para escalar; si no, lo cierra con poco costo. Ning\u00fan escenario de la ficha lo incluye.",
+  "supuestos": [
+   "15 M de clientes en EE.UU. con US$40 de utilidad neta por cliente por a\u00f1o: US$600 M por a\u00f1o",
+   "15 a\u00f1os, descontado al 12,2% (costo de capital de la ficha)",
+   "Inversi\u00f3n: US$2.000 M de capital y adquisici\u00f3n de clientes",
+   "Se decide en ~3 a\u00f1os; volatilidad 70% (los bancos digitales extranjeros casi nunca ganaron escala en EE.UU.)"
+  ],
+  "moneda": "US$",
+  "v_T": 4043253349.5569134,
+  "S": 2862545406.1003976,
+  "X": 2000000000.0,
+  "T": 3.0,
+  "sigma": 0.7,
+  "r": 0.048799999999999996,
+  "acciones": 4838547701.815372,
+  "call": 1690109789.2686293,
+  "p_ejercer": 0.4247601779712833,
+  "vpn_hoy": 1446583971.7697518,
+  "por_accion": 0.3493010492868589,
+  "precio": 12.54,
+  "sin_opcion": [
+   "Bajista",
+   "Base",
+   "Alcista"
+  ],
+  "antes": {
+   "valor": 12.294680831698765,
+   "upside": -0.01956293208143811,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     6.400769062243588
+    ],
+    [
+     "Base",
+     0.45,
+     11.224733593203597
+    ],
+    [
+     "Alcista",
+     0.25,
+     21.29327998433628
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 12.643981880985624,
+   "upside": 0.00829201602756191,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     6.750070111530447
+    ],
+    [
+     "Base",
+     0.45,
+     11.574034642490457
+    ],
+    [
+     "Alcista",
+     0.25,
+     21.642581033623138
+    ]
+   ]
+  }
+ },
+ {
+  "ticker": "NVO",
+  "nombre": "Amicretina (fase 3 de obesidad): lanzamiento si los datos acompa\u00f1an",
+  "que": "La ficha incluye Wegovy pill y CagriSema, pero no la amicretina. Novo puede decidir el lanzamiento y la capacidad industrial cuando vea la fase 3.",
+  "supuestos": [
+   "Ventas pico de US$10.000 M con margen EBIT de 40% y 22% de impuestos: US$3.120 M por a\u00f1o",
+   "Ponderado por 65% de probabilidad de \u00e9xito de la fase 3 (incretinas): US$2.030 M por a\u00f1o",
+   "10 a\u00f1os de vida comercial (hasta la patente), descontado al 8,5% (WACC de la ficha)",
+   "Inversi\u00f3n: US$5.000 M (resto de la fase 3, lanzamiento y capacidad de producci\u00f3n)",
+   "Se decide en ~3 a\u00f1os (datos de fase 3); volatilidad 55% (precio en EE.UU. y competencia de Lilly)",
+   "Se suma al Bajista y al Base; el Alcista ya supone un pipeline oral exitoso"
+  ],
+  "moneda": "US$",
+  "v_T": 13306413862.413837,
+  "S": 10417699173.954714,
+  "X": 5000000000.0,
+  "T": 3.0,
+  "sigma": 0.55,
+  "r": 0.048799999999999996,
+  "acciones": 4417000000.0,
+  "call": 6670982726.458994,
+  "p_ejercer": 0.6729010418206935,
+  "vpn_hoy": 6503158681.801067,
+  "por_accion": 1.510297198654968,
+  "precio": 39.51,
+  "sin_opcion": [
+   "Bajista",
+   "Base"
+  ],
+  "antes": {
+   "valor": 28.333214308571414,
+   "upside": -0.2828849833315258,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     13.120426942810955
+    ],
+    [
+     "Base",
+     0.45,
+     26.146624108412375
+    ],
+    [
+     "Alcista",
+     0.25,
+     50.52442150777023
+    ]
+   ]
+  },
+  "despues": {
+   "valor": 29.46593720756264,
+   "upside": -0.2542157122864429,
+   "veredicto": "SEGUIMIENTO",
+   "esc": [
+    [
+     "Bajista",
+     0.3,
+     14.630724141465922
+    ],
+    [
+     "Base",
+     0.45,
+     27.656921307067343
+    ],
+    [
+     "Alcista",
+     0.25,
+     50.52442150777023
     ]
    ]
   }
