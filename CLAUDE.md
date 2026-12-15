@@ -64,6 +64,7 @@ Investing (Rappaport & Mauboussin). Destino final: dashboard confiable para deci
   `src/canada_fichas.py`: fichas v2 de BRM, CTZ, TCW, CTEK y GG (resultados/<ticker>/ y resultados/canada/fichas.html).
 - `src/opticas.py`: fichas v2 de CRDO, CIEN, AAOI, VIAV, VISN, LITE, COHR y MU (resultados/<ticker>/ y resultados/opticas/fichas.html).
 - `src/cadena_ia.py`: cadena de valor de la IA (lámina de CEDEARs, 10 eslabones): brecha del screen normalizada o de la ficha v2 (resultados/cadena_ia/).
+- `src/implicito_ia.py`: DCF inverso (qué descuenta el precio) de la cadena de IA de la lámina de Equity Taste (data/implicito_ia.csv).
 - `src/opciones_reales.py`: opciones reales (Black-Scholes) sumadas a la ficha v2 sin tocarla; prueba con CTEK, LITE, GG, NBIS, MELI, UBER, NU y NVO (resultados/opciones_reales/).
 - `src/betas.py`: beta de la industria (mediana de pares, 60 meses vs SPY, precios de Yahoo).
 - `src/config.py`: User-Agent de la SEC (sobreescribible con la variable SEC_USER_AGENT).

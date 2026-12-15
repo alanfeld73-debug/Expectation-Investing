@@ -239,3 +239,11 @@ todo cambio a ellos se anota acá.
   Alcista 20% (ciclo largo: +25% bajando a +3%; margen 16%, inversión 6%).
 - Sensibilidad de demora: el base con 1 y 2 años de ventas corridas.
 - Investigación: resultados/strl/research_STRL.md (transcripciones de llamadas solo vía resúmenes de segunda mano).
+
+## 2026-12-15: qué descuenta el precio en la cadena de IA (src/implicito_ia.py)
+- DCF inverso para 18 compañías de la lámina de Equity Taste (consenso Koyfin al 15-dic-2026), salteando TSM, AVGO, MU, NVDA,
+  ASML, STRL y NBIS. Crecimiento de ventas a 10 años que justifica el precio con el margen EBIT de 12 meses; tasas impositivas
+  (acotadas 10-25%) y de inversión (acotadas 0-1) de data/defaults_compania.csv, 18% y 21,7% si faltan; beta acotada 0,8-1,8 (sin
+  beta de industria). CRWV: margen supuesto de 20% (pérdidas). CEG y VST: EBIT GAAP distorsionado por coberturas (problema conocido).
+- Lectura relativa: por las convenciones (10 años, residual sin crecimiento, WACC 10-14%) los crecimientos implícitos son más
+  altos que los que calcularía el mercado; sirven para ordenar, no como número absoluto.
