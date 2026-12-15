@@ -3,12 +3,10 @@
 Fuentes: TradingView (15-dic-2026), 10-Q y 8-K del 3T FY27 y XBRL (SEC), resultados/asan/research_ASAN.md.
 Escenarios y probabilidades: BORRADOR. Uso: python asan.py
 """
-import copy
-
 import canada_fichas as CF
 import individual as I
 import rates
-from ficha import Escenario as S, Ficha, calcular_v2
+from ficha import Escenario as S, Ficha
 
 M = 1e6
 NOL_ASAN = 1588 * M          # pérdidas fiscales federales (10-K FY26)
@@ -53,12 +51,12 @@ def escudo(f, rf):
 
 def main():
     rf = rates.rf10()[0]
-    sin = calcular_v2(copy.deepcopy(FICHA), rf, 10)["v2"]
     escudo(FICHA, rf)
+    pond = sum(e.prob * e.extra for e in FICHA.escenarios)
     extra = (f"<section class='panel'><h3>Escudo fiscal (pérdidas acumuladas)</h3><p>Asana tiene US$1.588 M de pérdidas fiscales "
              f"federales. Mientras dure el EBIT positivo de cada escenario no paga impuesto federal sobre el 60% del resultado (EE.UU.). "
              f"Valor por acción: " + ", ".join(f"{e.nombre} US${e.extra:.2f}" for e in FICHA.escenarios) +
-             f". Sin el escudo, el valor esperado sería US${sin['valor_esperado']:.2f} ({sin['upside_esperado']:+.0%}).</p></section>")
+             f". En el valor esperado suma US${pond:.2f} por acción ({pond / FICHA.precio:.0%} del precio).</p></section>")
     return I.publicar(FICHA, "Asana v2",
                       "Ficha completa con la versión 2 del método: EBIT GAAP normalizado (la SBC es gasto), rampa de margen a 5 años "
                       "y escudo fiscal de las pérdidas acumuladas.", COMP, VIG, fecha="15-12-2026", extra_html=extra)
